@@ -1,0 +1,141 @@
+body {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px 40px;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.swishy__set--desktop {
+  --swishy-ratio: 1920 / 800;
+}
+
+.swishy__set--mobile {
+  --swishy-ratio: 800 / 1000;
+}
+
+#downloads,
+#markup {
+  font-family: ui-monospace, monospace;
+}
+
+#markup {
+  overflow-x: auto;
+  padding: 12px;
+  background: #f3f4f6;
+}
+
+#settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px 16px;
+}
+
+#settings label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+
+#settings input,
+#settings select,
+#settings button {
+  font: inherit;
+  padding: 6px 8px;
+}
+
+#settings .actions {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+#stats {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #f9fafb;
+}
+
+#stats h2 {
+  margin-top: 0;
+  font-size: 18px;
+}
+
+#stats .stats-scroll {
+  overflow-x: auto;
+}
+
+#stats table {
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+#stats th {
+  padding: 2px 16px 2px 0;
+  text-align: left;
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+#stats td {
+  font-family: ui-monospace, monospace;
+  white-space: nowrap;
+}
+
+#stats .note,
+#autoplay .note {
+  margin-bottom: 0;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+/* One-line rows keep their height (CLS 0); on a narrow screen the panel scrolls sideways instead. */
+#autoplay {
+  overflow-x: auto;
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #f9fafb;
+  font-size: 14px;
+}
+
+#autoplay h2 {
+  margin-top: 0;
+  font-size: 18px;
+}
+
+#autoplay-state {
+  margin: 0 0 8px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.autoplay-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #e5e7eb;
+}
+
+/* Only transform changes: the bar shrinks from the left as the timer runs down. */
+#autoplay-bar {
+  height: 100%;
+  background: #2563eb;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* Six lines, always the same height, newest first. */
+#autoplay-log {
+  height: 9em;
+  margin: 8px 0;
+  padding-left: 2.5em;
+  overflow: hidden;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}

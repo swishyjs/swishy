@@ -1,0 +1,40 @@
+/* The site's own CSS on the CMS-shaped page (not Swishy's). */
+body {
+  margin: 0;
+  font:
+    16px / 1.4 system-ui,
+    sans-serif;
+}
+
+.site {
+  height: 60px;
+}
+
+/* Checklist #1: the caption strip changes with the slide, so it has a fixed height and overlays the banner. */
+.cms-caption {
+  grid-area: 1 / 1;
+  align-self: start;
+  z-index: 3;
+  box-sizing: border-box;
+  height: 40px;
+  margin: 0;
+  padding: 8px 16px;
+  overflow: hidden;
+  white-space: nowrap;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+}
+
+.swishy__slide {
+  position: relative;
+}
+
+.cms-badge {
+  position: absolute;
+  top: 48px;
+  right: 8px;
+}
+
+.content {
+  height: 3000px;
+}

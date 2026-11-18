@@ -1,0 +1,72 @@
+{
+  "name": "swishy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tiny, fast, zero-dependency hero slider with independent desktop and mobile slide sets.",
+  "license": "MIT",
+  "author": "MJ",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/swishyjs/swishy.git"
+  },
+  "keywords": [
+    "slider",
+    "carousel",
+    "hero",
+    "banner",
+    "responsive",
+    "lightweight",
+    "accessible",
+    "vanilla"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/swishy.iife.js",
+  "jsdelivr": "./dist/swishy.iife.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/swishy.js"
+    },
+    "./swipe": {
+      "types": "./dist/swipe.d.ts",
+      "default": "./dist/swipe.js"
+    },
+    "./autoplay": {
+      "types": "./dist/autoplay.d.ts",
+      "default": "./dist/autoplay.js"
+    },
+    "./css": "./dist/swishy.css",
+    "./css/base": "./dist/base.css",
+    "./css/controls": "./dist/controls.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "dev": "node scripts/build.mjs --serve",
+    "build": "node scripts/build.mjs",
+    "site": "node scripts/build.mjs --site --serve",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "check": "biome check && tsc && npm run build && npm test"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=24"
+    }
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "@playwright/test": "1.65.1",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}

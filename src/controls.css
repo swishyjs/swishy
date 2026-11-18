@@ -1,0 +1,121 @@
+/* Controls (built by JS). .swishy__nav is display: contents, so arrows and dots are grid items in the slides'
+   cell: an overlay above the active slide that never changes the slider's size (CLS 0). The autoplay toggle is
+   a grid item there too. Icons are CSS only. */
+.swishy__nav {
+  display: contents;
+}
+
+.swishy__arrow,
+.swishy__dots,
+.swishy__toggle {
+  grid-area: 1 / 1;
+  z-index: 2;
+  margin: 8px;
+}
+
+.swishy__arrow,
+.swishy__dot,
+.swishy__toggle {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: var(--swishy-color, #fff);
+  cursor: pointer;
+}
+
+/* Never below a 24 px target (WCAG 2.5.8), whatever the theme sets. */
+.swishy__arrow,
+.swishy__toggle {
+  width: var(--swishy-size, 44px);
+  height: var(--swishy-size, 44px);
+  min-width: 24px;
+  min-height: 24px;
+  border-radius: 50%;
+  background: var(--swishy-bg, rgb(0 0 0 / 0.45));
+}
+
+.swishy__arrow {
+  align-self: center;
+  width: var(--swishy-arrow-w, var(--swishy-size, 44px));
+  height: var(--swishy-arrow-h, var(--swishy-size, 44px));
+}
+
+.swishy__arrow--next {
+  justify-self: end;
+}
+
+.swishy__arrow::before {
+  content: "";
+  width: 25%;
+  height: 25%;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateX(15%) rotate(45deg);
+}
+
+.swishy__arrow--next::before {
+  transform: translateX(-15%) rotate(-135deg);
+}
+
+.swishy__arrow:disabled {
+  opacity: 0.4;
+}
+
+.swishy__dots {
+  align-self: end;
+  justify-self: center;
+  display: flex;
+  border-radius: 12px;
+  background: var(--swishy-bg, rgb(0 0 0 / 0.45));
+}
+
+/* 24 px hit area (WCAG 2.5.8), smaller visual dot. */
+.swishy__dot {
+  width: 24px;
+  height: 24px;
+  background: none;
+}
+
+.swishy__dot::before {
+  content: "";
+  width: var(--swishy-dot, 10px);
+  height: var(--swishy-dot, 10px);
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.swishy__dot[aria-current]::before {
+  background: var(--swishy-accent, #fff);
+  opacity: 1;
+}
+
+/* Autoplay toggle, bottom left: two bars (pause) or a triangle (play) while paused. */
+.swishy__toggle {
+  align-self: end;
+}
+
+.swishy__toggle::before {
+  content: "";
+  width: 12%;
+  height: 32%;
+  border: solid currentColor;
+  border-width: 0 3px;
+}
+
+.swishy__toggle--paused::before {
+  width: 0;
+  height: 0;
+  margin-left: 4px;
+  border-width: 7px 0 7px 12px;
+  border-color: transparent currentColor;
+}
+
+/* One class + one pseudo-class, so a theme overrides it at the same specificity. */
+.swishy__arrow:focus-visible,
+.swishy__dot:focus-visible,
+.swishy__toggle:focus-visible {
+  outline: 2px solid var(--swishy-focus, currentColor);
+  outline-offset: 2px;
+}

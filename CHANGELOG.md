@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-11-18
+
+The first release. Files are attached to the GitHub release; npm comes later.
+
+### Added
+
+- Separate desktop and mobile slide sets (768 px by default, or your own media query). The set that doesn't match the screen downloads nothing, and crossing the breakpoint starts the other set at its first slide.
+- Banner 1 is plain HTML and CSS: visible without JavaScript, at a reserved height, with no layout shift.
+- Lazy loading: the active slide at once, the next `preload` slides after the page's load event once the slider is near the screen.
+- Arrows, dots and ←/→ keys; `slide` and `fade` effects; `loop`, `speed`, `preload` and label options, as attributes or in JavaScript.
+- Optional modules: `swipe` (with the banner following the finger) and `autoplay` (with a play/pause button; pauses on hover, keyboard focus, in a hidden tab and off screen).
+- Accessibility: WAI-ARIA carousel semantics, a live region that is quiet while autoplay rotates, focus that follows the arrow keys, reduced motion, 24 px minimum targets.
+- Methods `next`, `prev`, `goTo`, `index`, `play`, `pause`, `destroy`, `on`, `off`; events `init`, `change`, `play`, `pause`, `destroy`; a small module API.
+- CSS custom properties for size, colours, fit, speed and arrows; every selector has at most two classes.
+- Builds: `swishy.iife.js` (everything, 3.7 kB), `swishy.core.iife.js` (core, 2.6 kB), ES modules and split CSS (1 kB). Zero dependencies.

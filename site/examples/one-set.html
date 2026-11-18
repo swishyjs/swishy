@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <title>One set for every screen: Swishy example</title>
+  <link rel="stylesheet" href="../dist/swishy.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="examples.css">
+  <script defer src="../dist/swishy.iife.js"></script>
+</head>
+<body>
+  <header class="top wrap">
+    <a class="mark" href="../">Swishy</a>
+    <nav aria-label="Site">
+      <a href="../docs.html">Docs</a>
+      <a href="../compare.html">Compare</a>
+      <a href="./">Examples</a>
+      <a href="../demo/">Demo</a>
+      <a href="https://github.com/swishyjs/swishy">GitHub</a>
+    </nav>
+  </header>
+  <main class="wrap example">
+    <h1>One set for every screen</h1>
+    <p>The same three banners on every screen size, in one set with no modifier.</p>
+  <section class="swishy" data-swishy aria-label="Example banners">
+    <div class="swishy__set">
+      <div class="swishy__slide"><img src="../demo/img/desktop-1.svg" width="1920" height="800" fetchpriority="high" alt="Banner 1"></div>
+      <div class="swishy__slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="../demo/img/desktop-2.svg" width="1920" height="800" decoding="async" alt="Desktop banner 2"></div>
+      <div class="swishy__slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="../demo/img/desktop-3.svg" width="1920" height="800" decoding="async" alt="Desktop banner 3"></div>
+    </div>
+  </section>
+    <p class="hint">Open your browser's network panel and reload: only the banners for this screen size download. View the page source for the markup.</p>
+  </main>
+</body>
+</html>

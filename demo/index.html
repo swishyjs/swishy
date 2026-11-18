@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
+  <title>Swishy demo</title>
+  <link rel="preload" as="image" href="img/desktop-1.svg" media="(min-width: 768px)" fetchpriority="high">
+  <link rel="preload" as="image" href="img/mobile-1.svg" media="(max-width: 767.98px)" fetchpriority="high">
+  <link rel="stylesheet" href="../dist/swishy.css">
+  <link rel="stylesheet" href="demo.css">
+  <!-- demo.js runs first (deferred scripts run in order), so it can set the attributes before Swishy reads them. -->
+  <script defer src="demo.js"></script>
+  <script defer src="../dist/swishy.iife.js"></script>
+</head>
+<body>
+  <h1>Swishy</h1>
+  <p>Tiny, fast, and smart about every screen. Change any option below and watch what downloads.</p>
+
+  <section id="stats" aria-labelledby="stats-title">
+    <h2 id="stats-title">What Swishy costs on this page</h2>
+    <!-- Rows are in the HTML from the start and each value stays on one line, so filling them in never moves
+         the page (CLS 0). On a narrow screen the panel scrolls sideways instead. -->
+    <div class="stats-scroll">
+      <table>
+        <tbody>
+          <tr><th>Swishy JS</th><td id="stat-js">measuring…</td></tr>
+          <tr><th>Swishy CSS</th><td id="stat-css">measuring…</td></tr>
+          <tr><th>Swishy total</th><td id="stat-total">measuring…</td></tr>
+          <tr><th>Banners downloaded</th><td id="stat-banners">measuring…</td></tr>
+          <tr><th>Requests by Swishy</th><td id="stat-requests">measuring…</td></tr>
+          <tr><th>LCP (largest element shown)</th><td id="stat-lcp">measuring…</td></tr>
+          <tr><th>CLS (layout shift)</th><td id="stat-cls">measuring…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Sizes are gzipped, as a real server sends them (computed in this browser; the build table uses
+      maximum compression, so it can be a few bytes smaller). The dev server itself sends files uncompressed.</p>
+  </section>
+
+  <h2>Desktop + mobile sets</h2>
+  <p>Desktop has 5 banners, mobile has 3. Banner 2 loads in advance after the page has loaded; the others load
+    when you go to them. Switch banners with the arrows, the dots, the ← / → keys (after clicking an arrow) or a swipe.</p>
+  <section class="swishy" id="demo" data-swishy aria-label="Demo: desktop and mobile sets">
+    <div class="swishy__set swishy__set--desktop">
+      <div class="swishy__slide">
+        <picture>
+          <source media="(max-width: 767.98px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+          <img src="img/desktop-1.svg" width="1920" height="800" fetchpriority="high" alt="Desktop 1">
+        </picture>
+      </div>
+      <div class="swishy__slide">
+        <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/desktop-2.svg"
+             width="1920" height="800" decoding="async" alt="Desktop 2">
+      </div>
+      <div class="swishy__slide">
+        <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/desktop-3.svg"
+             width="1920" height="800" decoding="async" alt="Desktop 3">
+      </div>
+      <div class="swishy__slide">
+        <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/desktop-4.svg"
+             width="1920" height="800" decoding="async" alt="Desktop 4">
+      </div>
+      <div class="swishy__slide">
+        <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/desktop-5.svg"
+             width="1920" height="800" decoding="async" alt="Desktop 5">
+      </div>
+    </div>
+    <div class="swishy__set swishy__set--mobile">
+      <div class="swishy__slide">
+        <picture>
+          <source media="(min-width: 768px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+          <img src="img/mobile-1.svg" width="800" height="1000" fetchpriority="high" alt="Mobile 1">
+        </picture>
+      </div>
+      <div class="swishy__slide">
+        <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/mobile-2.svg"
+             width="800" height="1000" decoding="async" alt="Mobile 2">
+      </div>
+      <div class="swishy__slide">
+        <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/mobile-3.svg"
+             width="800" height="1000" decoding="async" alt="Mobile 3">
+      </div>
+    </div>
+  </section>
+
+  <section id="autoplay" aria-labelledby="autoplay-title">
+    <h2 id="autoplay-title">Autoplay timer (live)</h2>
+    <!-- Swishy's real timer, not a copy of its rules: demo.js watches the setTimeout / clearTimeout calls Swishy
+         makes. Every line here has a fixed height, so updates never move the page (CLS 0). -->
+    <p id="autoplay-state">Autoplay is off.</p>
+    <div class="autoplay-bar"><div id="autoplay-bar"></div></div>
+    <ol id="autoplay-log" reversed></ol>
+    <p class="note">Try it: hover the slider (the timer stops), move away (it starts again from the full delay),
+      click an arrow (full delay again), press the round toggle, switch tabs, or scroll the slider off screen.</p>
+  </section>
+
+  <h2>Settings</h2>
+  <p>Leave a field empty to use the default (shown in grey). Wrong values (like <code>fast</code>) are allowed on
+    purpose: Swishy must ignore them.</p>
+  <form id="settings" method="get">
+    <label>Target
+      <select name="target">
+        <option value="root">Whole slider</option>
+        <option value="desktop">Desktop set only</option>
+        <option value="mobile">Mobile set only</option>
+      </select>
+    </label>
+    <label>effect
+      <select name="effect">
+        <option value="">(default: slide)</option>
+        <option>slide</option>
+        <option>fade</option>
+        <option>up</option>
+        <option>down</option>
+        <option>zoom</option>
+      </select>
+    </label>
+    <label>speed (ms) <input name="speed" placeholder="500"></label>
+    <label>autoplay (ms) <input name="autoplay" placeholder="0 = off"></label>
+    <label>preload <input name="preload" placeholder="1"></label>
+    <label>loop
+      <select name="loop"><option value="">(default: true)</option><option>true</option><option>false</option></select>
+    </label>
+    <label>arrows
+      <select name="arrows"><option value="">(default: true)</option><option>true</option><option>false</option></select>
+    </label>
+    <label>dots
+      <select name="dots"><option value="">(default: true)</option><option>true</option><option>false</option></select>
+    </label>
+    <label>swipe
+      <select name="swipe"><option value="">(default: true)</option><option>true</option><option>false</option></select>
+    </label>
+    <label>stop-on-focus
+      <select name="stop-on-focus"><option value="">(default: false)</option><option>true</option><option>false</option></select>
+    </label>
+    <label>label-prev <input name="label-prev" placeholder="Previous"></label>
+    <label>label-next <input name="label-next" placeholder="Next"></label>
+    <label>label-play <input name="label-play" placeholder="Play"></label>
+    <label>label-pause <input name="label-pause" placeholder="Pause"></label>
+    <label>label-slide <input name="label-slide" placeholder="{n} / {total}"></label>
+    <label>label-dot <input name="label-dot" placeholder="Slide {n}"></label>
+    <p class="actions"><button type="submit">Apply</button> <a href="./">Reset</a></p>
+  </form>
+
+  <h2>Resulting HTML</h2>
+  <p>The attributes the slider has now: exactly what you would write on a real site.</p>
+  <pre id="markup"></pre>
+
+  <h2>Downloaded images <small id="width"></small></h2>
+  <p>Live list of every banner this page has downloaded. Resize across 768 px and watch it.</p>
+  <p>Note: the dev server sends no cache headers, so you always see your latest build. A banner can therefore be
+    downloaded again after many switches. On a real site with normal cache headers it comes from the cache instead.</p>
+  <ul id="downloads"></ul>
+</body>
+</html>

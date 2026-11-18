@@ -1,0 +1,34 @@
+# Contributing to Swishy
+
+Thanks for helping. Swishy stays tiny, fast, accessible and safe, and every change is measured against those four.
+
+## Set up
+
+```sh
+nvm use          # Node 24, from .nvmrc
+npm ci
+npx playwright install chromium webkit firefox
+npm run check    # lint, types, build with size budgets, unit tests
+npm run test:browser
+```
+
+`npm run dev` serves the demo on http://localhost:8000/demo/ with a live rebuild; `npm run site` builds and serves the docs site.
+
+## The rules
+
+- **Size budgets** (minified and gzipped, enforced by `npm run build`): core ≤ 3 kB, everything ≤ 5 kB, CSS ≤ 1.5 kB. Put the build's size table in your pull request, before and after.
+- **Zero runtime dependencies.**
+- **Performance:** animate only `transform` and `opacity`; no layout reads; no timers, listeners or observers left running for a set that isn't showing or a hidden tab.
+- **Accessibility:** follow the WAI-ARIA carousel pattern; keep the pause button, keyboard support and reduced motion working; the first slide must show without JavaScript.
+- **Security:** no `eval`, `new Function` or `innerHTML`; it must work under a strict Content Security Policy.
+- **Tests first:** add a failing test, then the code. Browser tests run in Chromium, WebKit and Firefox.
+- **Clean:** remove what a change replaces; no commented-out code or unused files.
+- **Your own work only:** never copy code from another project.
+
+## Pull requests
+
+Branch from `main` (`feature/…`, `fix/…`, `chore/…`) and open a pull request into `main`. CI runs the whole suite.
+
+## Releases
+
+Add the changes under a new version in `CHANGELOG.md`, set the version in `package.json`, then push a `v*` tag. The release workflow runs every check and attaches the built files to a GitHub release.

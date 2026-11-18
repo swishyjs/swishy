@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <title>Swishy examples</title>
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="examples.css">
+</head>
+<body>
+  <header class="top wrap">
+    <a class="mark" href="../">Swishy</a>
+    <nav aria-label="Site">
+      <a href="../docs.html">Docs</a>
+      <a href="../compare.html">Compare</a>
+      <a href="./" aria-current="page">Examples</a>
+      <a href="../demo/">Demo</a>
+      <a href="https://github.com/swishyjs/swishy">GitHub</a>
+    </nav>
+  </header>
+  <main class="wrap example">
+    <h1>Examples</h1>
+    <p>Each page shows one way to set Swishy up. They use the same labelled banners as the demo, so you can see in the network panel which ones download.</p>
+    <ul class="example-list">
+      <li><a href="desktop-and-mobile.html">Desktop and mobile slides</a>: Three desktop banners and three mobile banners. Each screen size downloads only its own set.</li>
+      <li><a href="one-set.html">One set for every screen</a>: The same three banners on every screen size, in one set with no modifier.</li>
+      <li><a href="autoplay-and-fade.html">Autoplay, with a fade on phones</a>: Autoplay every 4 seconds with a play/pause button. The mobile set overrides the effect with <code>data-swishy-effect="fade"</code>.</li>
+      <li><a href="below-the-fold.html">A slider below the fold</a>: This slider sits below a tall block of content. Its first banner has <code>loading="lazy"</code>, so nothing downloads until you scroll near it.</li>
+      <li><a href="../demo/">The demo</a>: every option in a form, with a live panel of the files, bytes, requests and layout shift on the page.</li>
+    </ul>
+  </main>
+</body>
+</html>

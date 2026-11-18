@@ -1,0 +1,108 @@
+/* No-JS base: slides stack in one grid cell, the first is visible, the height comes from the ratio (CLS 0).
+   The cell is fixed to the set's size, so no slide's content (a 1x1 placeholder is square) can stretch it. */
+.swishy__set {
+  display: grid;
+  grid-template: 100% / 100%;
+  aspect-ratio: var(--swishy-ratio, 16 / 9);
+  overflow: hidden;
+}
+
+.swishy__slide {
+  grid-area: 1 / 1;
+}
+
+.swishy__slide ~ .swishy__slide {
+  visibility: hidden;
+}
+
+/* Live set (JS). Only the active and the leaving slide transition; every other slide changes instantly, so a
+   slide cut off mid-animation by a quick click jumps straight to hidden. The leaving slide hides itself after
+   --swishy-speed through the visibility delay: no timer, no transitionend. The active slide's delay is 0, so it
+   shows at once (a visibility transition from hidden would show it a frame late). */
+/* Swipe: the browser keeps vertical scrolling and pinch-zoom (plain pan-y would block zooming, WCAG 1.4.4). */
+.swishy__set--live {
+  touch-action: pan-y pinch-zoom;
+}
+
+.swishy__set--live > .swishy__slide {
+  visibility: hidden;
+}
+
+.swishy__set--live > .swishy__slide--active,
+.swishy__set--live > .swishy__slide--leave {
+  transition:
+    transform var(--swishy-speed, 500ms) var(--swishy-ease, ease),
+    opacity var(--swishy-speed, 500ms) var(--swishy-ease, ease),
+    visibility 0s var(--swishy-speed, 500ms);
+}
+
+.swishy__set--live > .swishy__slide--active {
+  z-index: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* A slide that got focus from the arrow keys (focus rule a). Inset, because the set clips anything outside it. */
+.swishy__slide:focus-visible {
+  outline: 2px solid var(--swishy-focus, currentColor);
+  outline-offset: -2px;
+}
+
+/* Reduced motion: no animation. A value on the slide itself wins over a --swishy-speed inherited from the set
+   (including the speed option's inline value), so the duration and the visibility delay are both 0. */
+@media (prefers-reduced-motion: reduce) {
+  .swishy__set--live > .swishy__slide {
+    --swishy-speed: 0s;
+  }
+}
+
+/* Drag-follow: while dragging, nothing transitions and the neighbour on that side peeks in. */
+.swishy__set--drag > .swishy__slide {
+  transition: none;
+}
+
+.swishy__set--live > .swishy__slide--peek {
+  visibility: visible;
+}
+
+/* Effects. --swishy-dir is 1 forward and -1 back (the engine sets swishy--back). */
+.swishy--back {
+  --swishy-dir: -1;
+}
+
+.swishy--slide .swishy__slide--enter {
+  transform: translateX(calc(var(--swishy-dir, 1) * 100%));
+}
+
+.swishy--slide .swishy__slide--leave {
+  transform: translateX(calc(var(--swishy-dir, 1) * -100%));
+}
+
+.swishy--fade .swishy__slide--enter {
+  opacity: 0;
+}
+
+/* Only the banner image: img or picture > img, directly in the slide or in a direct-child link. Icons and
+   logos deeper inside keep the site's own styles. */
+.swishy__slide > img,
+.swishy__slide > picture > img,
+.swishy__slide > a > img,
+.swishy__slide > a > picture > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: var(--swishy-fit, cover);
+}
+
+/* Sets: the same 768 px queries as the JS defaults, so the right set shows before JS runs. */
+@media (max-width: 767.98px) {
+  .swishy__set--desktop {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .swishy__set--mobile {
+    display: none;
+  }
+}

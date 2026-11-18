@@ -1,0 +1,290 @@
+{
+  "date": "2026-11-18",
+  "method": {
+    "browser": "Chromium (Playwright 1.65)",
+    "phone": "390×844, slow 4G (150 ms latency, 1.6 Mbps), CPU 4× slower",
+    "desktop": "1366×768, same network and CPU",
+    "runs": "9 on the phone, 5 on the desktop",
+    "statistic": "median",
+    "window": "6 s after the load event",
+    "jquery": "3.7.1 for Slick and Owl Carousel"
+  },
+  "libraries": {
+    "swishy": {
+      "name": "Swishy",
+      "version": "0.1.0",
+      "released": "2026-11-18",
+      "runtime_dependencies": "None",
+      "license": "MIT"
+    },
+    "blaze": {
+      "name": "Blaze Slider",
+      "version": "1.9.3",
+      "released": "2023-04-23",
+      "runtime_dependencies": "None",
+      "license": "MIT"
+    },
+    "keen": {
+      "name": "Keen Slider",
+      "version": "6.8.6",
+      "released": "2023-07-05",
+      "runtime_dependencies": "None",
+      "license": "MIT"
+    },
+    "glide": {
+      "name": "Glide",
+      "version": "3.7.1",
+      "released": "2024-11-22",
+      "runtime_dependencies": "None",
+      "license": "MIT"
+    },
+    "embla": {
+      "name": "Embla Carousel",
+      "version": "8.6.0",
+      "released": "2025-04-04",
+      "runtime_dependencies": "None",
+      "license": "MIT"
+    },
+    "flickity": {
+      "name": "Flickity",
+      "version": "3.0.0",
+      "released": "2022-03-05",
+      "runtime_dependencies": "5 packages (bundled)",
+      "license": "GPL-3.0 or paid"
+    },
+    "splide": {
+      "name": "Splide",
+      "version": "4.1.4",
+      "released": "2022-11-09",
+      "runtime_dependencies": "None",
+      "license": "MIT"
+    },
+    "swiper": {
+      "name": "Swiper",
+      "version": "14.4.0",
+      "released": "2026-10-30",
+      "runtime_dependencies": "None",
+      "license": "MIT"
+    },
+    "slick": {
+      "name": "Slick",
+      "version": "2.0.0",
+      "released": "2026-09-13",
+      "runtime_dependencies": "jQuery",
+      "license": "MIT"
+    },
+    "owl": {
+      "name": "Owl Carousel",
+      "version": "2.3.4",
+      "released": "2018-04-20",
+      "runtime_dependencies": "jQuery",
+      "license": "MIT"
+    }
+  },
+  "sizes_gzip_bytes": {
+    "swishy": {
+      "js": 3709,
+      "css": 1000
+    },
+    "swiper": {
+      "js": 26261,
+      "css": 2110
+    },
+    "splide": {
+      "js": 13836,
+      "css": 1305
+    },
+    "embla": {
+      "js": 8595,
+      "css": 20
+    },
+    "glide": {
+      "js": 8115,
+      "css": 752
+    },
+    "keen": {
+      "js": 6413,
+      "css": 258
+    },
+    "blaze": {
+      "js": 2907,
+      "css": 245
+    },
+    "flickity": {
+      "js": 11950,
+      "css": 697
+    },
+    "slick": {
+      "js": 40270,
+      "css": 1054
+    },
+    "owl": {
+      "js": 41351,
+      "css": 1150
+    }
+  },
+  "phone": {
+    "swishy": {
+      "kB": 18.2,
+      "requests": 7,
+      "lcp": 408,
+      "cls": 0,
+      "tbt": 0,
+      "scriptMs": 5.3
+    },
+    "blaze": {
+      "kB": 22.6,
+      "requests": 7,
+      "lcp": 404,
+      "cls": 0.01,
+      "tbt": 0,
+      "scriptMs": 5.4
+    },
+    "keen": {
+      "kB": 26.2,
+      "requests": 7,
+      "lcp": 424,
+      "cls": 0.326,
+      "tbt": 0,
+      "scriptMs": 13
+    },
+    "glide": {
+      "kB": 28.3,
+      "requests": 7,
+      "lcp": 412,
+      "cls": 0,
+      "tbt": 0,
+      "scriptMs": 12.1
+    },
+    "embla": {
+      "kB": 28.1,
+      "requests": 7,
+      "lcp": 412,
+      "cls": 0,
+      "tbt": 0,
+      "scriptMs": 15.9
+    },
+    "flickity": {
+      "kB": 31.9,
+      "requests": 7,
+      "lcp": 416,
+      "cls": 0.422,
+      "tbt": 0,
+      "scriptMs": 16.8
+    },
+    "splide": {
+      "kB": 34.3,
+      "requests": 7,
+      "lcp": 476,
+      "cls": 1.256,
+      "tbt": 0,
+      "scriptMs": 19.4
+    },
+    "swiper": {
+      "kB": 47.3,
+      "requests": 7,
+      "lcp": 420,
+      "cls": 0,
+      "tbt": 0,
+      "scriptMs": 44.9
+    },
+    "slick": {
+      "kB": 63.5,
+      "requests": 9,
+      "lcp": 412,
+      "cls": 0.382,
+      "tbt": 26,
+      "scriptMs": 63.2
+    },
+    "owl": {
+      "kB": 61.1,
+      "requests": 7,
+      "lcp": 644,
+      "cls": 0.651,
+      "tbt": 16,
+      "scriptMs": 66.9
+    }
+  },
+  "desktop": {
+    "swishy": {
+      "kB": 18.3,
+      "requests": 7,
+      "lcp": 412,
+      "cls": 0,
+      "tbt": 0,
+      "scriptMs": 5
+    },
+    "blaze": {
+      "kB": 22.8,
+      "requests": 7,
+      "lcp": 412,
+      "cls": 0.004,
+      "tbt": 0,
+      "scriptMs": 5.5
+    },
+    "keen": {
+      "kB": 26.3,
+      "requests": 7,
+      "lcp": 424,
+      "cls": 0.219,
+      "tbt": 0,
+      "scriptMs": 12.3
+    },
+    "glide": {
+      "kB": 28.4,
+      "requests": 7,
+      "lcp": 412,
+      "cls": 0,
+      "tbt": 0,
+      "scriptMs": 11.9
+    },
+    "embla": {
+      "kB": 28.3,
+      "requests": 7,
+      "lcp": 412,
+      "cls": 0,
+      "tbt": 0,
+      "scriptMs": 17.7
+    },
+    "flickity": {
+      "kB": 32,
+      "requests": 7,
+      "lcp": 412,
+      "cls": 0.216,
+      "tbt": 0,
+      "scriptMs": 16.3
+    },
+    "splide": {
+      "kB": 34.4,
+      "requests": 7,
+      "lcp": 476,
+      "cls": 0.629,
+      "tbt": 0,
+      "scriptMs": 19.1
+    },
+    "swiper": {
+      "kB": 47.4,
+      "requests": 7,
+      "lcp": 420,
+      "cls": 0,
+      "tbt": 0,
+      "scriptMs": 48.8
+    },
+    "slick": {
+      "kB": 63.6,
+      "requests": 9,
+      "lcp": 412,
+      "cls": 0.174,
+      "tbt": 26,
+      "scriptMs": 63.1
+    },
+    "owl": {
+      "kB": 61.2,
+      "requests": 7,
+      "lcp": 644,
+      "cls": 0.462,
+      "tbt": 15,
+      "scriptMs": 67.4
+    }
+  }
+}

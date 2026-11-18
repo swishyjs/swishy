@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' 'sha256-xszl1CzoIeG+8YrMB9DvBoUxs5B5l28AH7rKIBCCJn8='">
+  <title>Fixture: a CMS-shaped page with two sliders</title>
+  <link rel="stylesheet" href="/dist/swishy.css">
+  <link rel="stylesheet" href="/tests/fixtures/cms.css">
+  <script type="module" src="/tests/fixtures/cms-plugin.js"></script>
+</head>
+<body>
+  <header class="site">Site header</header>
+  <!-- Slider 1, above the fold: autoplay, a caption strip, a terms dialog, an expired first slide. -->
+  <section class="swishy" id="top" data-swishy data-swishy-autoplay="5000" aria-label="Offers">
+    <div class="swishy__set swishy__set--desktop">
+      <p class="cms-caption">Expired</p>
+      <div class="swishy__slide" data-expires="2020-01-01" data-caption="Expired"><a href="#d0"><picture><source media="(max-width: 767.98px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><img src="/img/d0.jpg" width="1600" height="900" fetchpriority="high" alt="Expired offer"></picture></a></div>
+      <div class="swishy__slide" data-caption="Desktop offer 1"><a href="#d1"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/img/d1.jpg" width="1600" height="900" alt="Desktop offer 1"><span class="cms-badge"><img src="/img/icon.svg" width="24" height="24" alt=""></span></a></div>
+      <div class="swishy__slide" data-caption="Desktop offer 2"><a href="#d2"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/img/d2.jpg" width="1600" height="900" alt="Desktop offer 2"></a></div>
+      <div class="swishy__slide" data-caption="Desktop offer 3"><a href="#d3"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/img/d3.jpg" width="1600" height="900" alt="Desktop offer 3"></a></div>
+    </div>
+    <div class="swishy__set swishy__set--mobile">
+      <p class="cms-caption">Expired</p>
+      <div class="swishy__slide" data-expires="2020-01-01" data-caption="Expired"><a href="#m0"><picture><source media="(min-width: 768px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><img src="/img/m0.jpg" width="800" height="1000" fetchpriority="high" alt="Expired offer"></picture></a></div>
+      <div class="swishy__slide" data-caption="Mobile offer 1"><a href="#m1"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/img/m1.jpg" width="800" height="1000" alt="Mobile offer 1"></a></div>
+      <div class="swishy__slide" data-caption="Mobile offer 2"><a href="#m2"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/img/m2.jpg" width="800" height="1000" alt="Mobile offer 2"></a></div>
+    </div>
+    <button class="cms-info" type="button">Terms</button>
+  </section>
+  <script>for(const s of document.querySelectorAll('#top .swishy__slide[data-expires]'))if(Date.parse(s.dataset.expires)<Date.now())s.remove();for(const set of document.querySelectorAll('#top .swishy__set')){if(getComputedStyle(set).display==='none')continue;const first=set.querySelector(':scope>.swishy__slide');set.querySelector('.cms-caption').textContent=first?.dataset.caption??'';for(const i of first?.querySelectorAll('img[data-src]')??[]){i.fetchPriority='high';i.src=i.dataset.src;delete i.dataset.src}}</script>
+  <main class="content">Page content</main>
+  <!-- Slider 2, far below the fold: slide 1 lazy (recipe 2.7), no autoplay. -->
+  <section class="swishy" id="far" data-swishy aria-label="More offers">
+    <div class="swishy__set">
+      <div class="swishy__slide"><img src="/img/f1.jpg" loading="lazy" width="1600" height="900" alt="More 1"></div>
+      <div class="swishy__slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/img/f2.jpg" width="1600" height="900" alt="More 2"></div>
+      <div class="swishy__slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/img/f3.jpg" width="1600" height="900" alt="More 3"></div>
+    </div>
+  </section>
+  <dialog id="cms-terms"><p>Terms and conditions.</p><form method="dialog"><button type="submit">Close</button></form></dialog>
+</body>
+</html>

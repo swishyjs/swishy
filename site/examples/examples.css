@@ -1,0 +1,41 @@
+/* Example pages: the slider at its natural width, and a tall spacer for the below-the-fold example. */
+.example h1 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 2.2rem;
+}
+
+.example > p {
+  max-width: 65ch;
+  color: var(--muted);
+}
+
+.example .swishy {
+  margin: 1.5rem 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.example .swishy__set {
+  --swishy-ratio: 1920 / 800;
+}
+
+.example .swishy__set--mobile {
+  --swishy-ratio: 800 / 1000;
+}
+
+.spacer {
+  display: grid;
+  place-items: center;
+  height: 150vh;
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+}
+
+.hint {
+  font-size: 0.95rem;
+}
+
+.example-list li {
+  margin: 0.6rem 0;
+}

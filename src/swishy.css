@@ -1,0 +1,4 @@
+/* All of Swishy's CSS: the base (layout, effects, sets, swipe) and the ready-styled controls. Sites that style
+   their own arrows and dots load swishy/css/base only. */
+@import "./base.css";
+@import "./controls.css";

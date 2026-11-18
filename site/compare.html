@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>Swishy compared</title>
+  <meta property="og:title" content="Swishy compared">
+  <meta property="og:description" content="Swishy measured against nine popular sliders on a phone and a desktop.">
+  <meta property="og:image" content="https://swishyjs.github.io/swishy/og.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="description" content="Swishy measured against Blaze Slider, Keen Slider, Glide, Embla, Flickity, Splide, Swiper, Slick and Owl Carousel on a phone and a desktop.">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="top wrap">
+    <a class="mark" href="./">Swishy</a>
+    <nav aria-label="Site">
+      <a href="docs.html">Docs</a>
+      <a href="compare.html" aria-current="page">Compare</a>
+      <a href="examples/">Examples</a>
+      <a href="demo/">Demo</a>
+      <a href="https://github.com/swishyjs/swishy">GitHub</a>
+    </nav>
+  </header>
+  <main class="wrap compare">
+    <h1>Swishy compared</h1>
+    <p class="lead">The same hero banner built with ten slider libraries and loaded like a real phone and a real desktop. Lower is better in every chart. These are measurements, not estimates, and the raw data is in <a href="benchmark.json">benchmark.json</a>.</p>
+    <ul class="wins">
+      <li><strong>Least downloaded</strong> on a phone: 18.2 kB, against 38.1 kB on average for the other nine.</li>
+      <li><strong>Least JavaScript time</strong>: 5.3 ms, against 28.6 ms on average.</li>
+      <li><strong>No layout shift</strong>, and a largest paint tied with the fastest: Swishy, Blaze Slider, Glide, Embla and Slick all land within 404–412 ms, and a 4 ms gap is run-to-run noise (Blaze measured 404 ms in one series of 9 runs and 412 ms in the next).</li>
+      <li><strong>Small and modular</strong>: from 3.2 kB (core, unstyled) to 4.7 kB with everything styled. Only Blaze Slider (3.2 kB) ships less than Swishy with everything, because it leaves out styles and features that Swishy includes (see the note under the first chart).</li>
+    </ul>
+<figure class="chart" id="size"><figcaption><strong>JavaScript + CSS a site ships</strong> <span>gzipped; Swishy is modular, so it has three rows</span></figcaption>
+<svg viewBox="0 0 420 416" role="img"><title>JavaScript and CSS a site ships, gzipped: Blaze Slider 1.9.3 3.2 kB, Swishy core, unstyled 3.2 kB, Swishy all, unstyled 4.2 kB, Swishy, everything 4.7 kB, Keen Slider 6.8.6 6.7 kB, Embla Carousel 8.6.0 8.6 kB, Glide 3.7.1 8.9 kB, Flickity 3.0.0 12.6 kB, Splide 4.1.4 15.1 kB, Swiper 14.4.0 28.4 kB, Slick 2.0.0 41.3 kB, Owl Carousel 2.3.4 42.5 kB</title>
+<text class="lbl" x="0" y="23">Blaze Slider 1.9.3 *</text><rect class="bar-them" x="165" y="8" width="14.1" height="22" rx="4"/><text class="val" x="187.1" y="23">3.2 kB</text>
+<text class="lbl" x="0" y="57">Swishy core, unstyled</text><rect class="bar-us-light" x="165" y="42" width="14.2" height="22" rx="4"/><text class="val" x="187.2" y="57">3.2 kB</text>
+<text class="lbl" x="0" y="91">Swishy all, unstyled</text><rect class="bar-us-light" x="165" y="76" width="19.0" height="22" rx="4"/><text class="val" x="192.0" y="91">4.2 kB</text>
+<text class="lbl" x="0" y="125">Swishy, everything</text><rect class="bar-us" x="165" y="110" width="21.1" height="22" rx="4"/><text class="val" x="194.1" y="125">4.7 kB</text>
+<text class="lbl" x="0" y="159">Keen Slider 6.8.6</text><rect class="bar-them" x="165" y="144" width="29.8" height="22" rx="4"/><text class="val" x="202.8" y="159">6.7 kB</text>
+<text class="lbl" x="0" y="193">Embla Carousel 8.6.0</text><rect class="bar-them" x="165" y="178" width="38.5" height="22" rx="4"/><text class="val" x="211.5" y="193">8.6 kB</text>
+<text class="lbl" x="0" y="227">Glide 3.7.1</text><rect class="bar-them" x="165" y="212" width="39.6" height="22" rx="4"/><text class="val" x="212.6" y="227">8.9 kB</text>
+<text class="lbl" x="0" y="261">Flickity 3.0.0</text><rect class="bar-them" x="165" y="246" width="56.5" height="22" rx="4"/><text class="val" x="229.5" y="261">12.6 kB</text>
+<text class="lbl" x="0" y="295">Splide 4.1.4</text><rect class="bar-them" x="165" y="280" width="67.7" height="22" rx="4"/><text class="val" x="240.7" y="295">15.1 kB</text>
+<text class="lbl" x="0" y="329">Swiper 14.4.0</text><rect class="bar-them" x="165" y="314" width="126.8" height="22" rx="4"/><text class="val" x="299.8" y="329">28.4 kB</text>
+<text class="lbl" x="0" y="363">Slick 2.0.0</text><rect class="bar-them" x="165" y="348" width="184.7" height="22" rx="4"/><text class="val" x="357.7" y="363">41.3 kB</text>
+<text class="lbl" x="0" y="397">Owl Carousel 2.3.4</text><rect class="bar-them" x="165" y="382" width="190.0" height="22" rx="4"/><text class="val" x="363.0" y="397">42.5 kB</text>
+</svg>
+<p class="chart-note"><strong>Swishy core, unstyled:</strong> arrows, dots, keys, desktop/mobile sets and lazy loading, with the control styles left to you. <strong>Swishy all, unstyled:</strong> everything, including swipe and autoplay, with the control styles left to you, like Blaze Slider (measured on a phone: 17.8 kB downloaded, LCP 412 ms, the same as Blaze). <strong>Swishy, everything:</strong> everything with ready-styled arrows, dots and pause button: the hero measured in the other charts.</p>
+<p class="chart-note">* Blaze Slider is smaller because it leaves out what Swishy includes: its CSS only lays out the track (no styles for arrows or dots), and it has no pause button, no lazy loading, no keyboard support, no reduced-motion handling and no carousel roles for screen readers.</p>
+</figure>
+<figure class="chart" id="bytes-phone"><figcaption><strong>Downloaded on a phone</strong> <span>everything: HTML, CSS, JavaScript, fonts and banners</span></figcaption>
+<svg viewBox="0 0 420 348" role="img"><title>Downloaded on a phone: Swishy 18.2 kB, Blaze Slider 22.6 kB, Keen Slider 26.2 kB, Embla Carousel 28.1 kB, Glide 28.3 kB, Flickity 31.9 kB, Splide 34.3 kB, Swiper 47.3 kB, Owl Carousel 61.1 kB, Slick 63.5 kB</title>
+<text class="lbl" x="0" y="23">Swishy 0.1.0</text><rect class="bar-us" x="165" y="8" width="54.5" height="22" rx="4"/><text class="val" x="227.5" y="23">18.2 kB</text>
+<text class="lbl" x="0" y="57">Blaze Slider 1.9.3 *</text><rect class="bar-them" x="165" y="42" width="67.6" height="22" rx="4"/><text class="val" x="240.6" y="57">22.6 kB</text>
+<text class="lbl" x="0" y="91">Keen Slider 6.8.6</text><rect class="bar-them" x="165" y="76" width="78.4" height="22" rx="4"/><text class="val" x="251.4" y="91">26.2 kB</text>
+<text class="lbl" x="0" y="125">Embla Carousel 8.6.0</text><rect class="bar-them" x="165" y="110" width="84.1" height="22" rx="4"/><text class="val" x="257.1" y="125">28.1 kB</text>
+<text class="lbl" x="0" y="159">Glide 3.7.1</text><rect class="bar-them" x="165" y="144" width="84.7" height="22" rx="4"/><text class="val" x="257.7" y="159">28.3 kB</text>
+<text class="lbl" x="0" y="193">Flickity 3.0.0</text><rect class="bar-them" x="165" y="178" width="95.4" height="22" rx="4"/><text class="val" x="268.4" y="193">31.9 kB</text>
+<text class="lbl" x="0" y="227">Splide 4.1.4</text><rect class="bar-them" x="165" y="212" width="102.6" height="22" rx="4"/><text class="val" x="275.6" y="227">34.3 kB</text>
+<text class="lbl" x="0" y="261">Swiper 14.4.0</text><rect class="bar-them" x="165" y="246" width="141.5" height="22" rx="4"/><text class="val" x="314.5" y="261">47.3 kB</text>
+<text class="lbl" x="0" y="295">Owl Carousel 2.3.4</text><rect class="bar-them" x="165" y="280" width="182.8" height="22" rx="4"/><text class="val" x="355.8" y="295">61.1 kB</text>
+<text class="lbl" x="0" y="329">Slick 2.0.0</text><rect class="bar-them" x="165" y="314" width="190.0" height="22" rx="4"/><text class="val" x="363.0" y="329">63.5 kB</text>
+</svg>
+</figure>
+<figure class="chart" id="js-phone"><figcaption><strong>JavaScript time on a phone</strong> <span>main thread, first 6 seconds, CPU 4× slower</span></figcaption>
+<svg viewBox="0 0 420 348" role="img"><title>JavaScript time on a phone: Swishy 5.3 ms, Blaze Slider 5.4 ms, Glide 12.1 ms, Keen Slider 13 ms, Embla Carousel 15.9 ms, Flickity 16.8 ms, Splide 19.4 ms, Swiper 44.9 ms, Slick 63.2 ms, Owl Carousel 66.9 ms</title>
+<text class="lbl" x="0" y="23">Swishy 0.1.0</text><rect class="bar-us" x="165" y="8" width="15.1" height="22" rx="4"/><text class="val" x="188.1" y="23">5.3 ms</text>
+<text class="lbl" x="0" y="57">Blaze Slider 1.9.3 *</text><rect class="bar-them" x="165" y="42" width="15.3" height="22" rx="4"/><text class="val" x="188.3" y="57">5.4 ms</text>
+<text class="lbl" x="0" y="91">Glide 3.7.1</text><rect class="bar-them" x="165" y="76" width="34.4" height="22" rx="4"/><text class="val" x="207.4" y="91">12.1 ms</text>
+<text class="lbl" x="0" y="125">Keen Slider 6.8.6</text><rect class="bar-them" x="165" y="110" width="36.9" height="22" rx="4"/><text class="val" x="209.9" y="125">13 ms</text>
+<text class="lbl" x="0" y="159">Embla Carousel 8.6.0</text><rect class="bar-them" x="165" y="144" width="45.2" height="22" rx="4"/><text class="val" x="218.2" y="159">15.9 ms</text>
+<text class="lbl" x="0" y="193">Flickity 3.0.0</text><rect class="bar-them" x="165" y="178" width="47.7" height="22" rx="4"/><text class="val" x="220.7" y="193">16.8 ms</text>
+<text class="lbl" x="0" y="227">Splide 4.1.4</text><rect class="bar-them" x="165" y="212" width="55.1" height="22" rx="4"/><text class="val" x="228.1" y="227">19.4 ms</text>
+<text class="lbl" x="0" y="261">Swiper 14.4.0</text><rect class="bar-them" x="165" y="246" width="127.5" height="22" rx="4"/><text class="val" x="300.5" y="261">44.9 ms</text>
+<text class="lbl" x="0" y="295">Slick 2.0.0</text><rect class="bar-them" x="165" y="280" width="179.5" height="22" rx="4"/><text class="val" x="352.5" y="295">63.2 ms</text>
+<text class="lbl" x="0" y="329">Owl Carousel 2.3.4</text><rect class="bar-them" x="165" y="314" width="190.0" height="22" rx="4"/><text class="val" x="363.0" y="329">66.9 ms</text>
+</svg>
+</figure>
+<figure class="chart" id="cls-phone"><figcaption><strong>Layout shift on a phone</strong> <span>CLS; Google counts under 0.1 as good</span></figcaption>
+<svg viewBox="0 0 420 348" role="img"><title>Layout shift on a phone: Swishy 0.000, Glide 0.000, Embla Carousel 0.000, Swiper 0.000, Blaze Slider 0.010, Keen Slider 0.326, Slick 0.382, Flickity 0.422, Owl Carousel 0.651, Splide 1.256</title>
+<text class="lbl" x="0" y="23">Swishy 0.1.0</text><rect class="bar-us" x="165" y="8" width="2.0" height="22" rx="4"/><text class="val" x="175.0" y="23">0.000 </text>
+<text class="lbl" x="0" y="57">Glide 3.7.1</text><rect class="bar-them" x="165" y="42" width="2.0" height="22" rx="4"/><text class="val" x="175.0" y="57">0.000 </text>
+<text class="lbl" x="0" y="91">Embla Carousel 8.6.0</text><rect class="bar-them" x="165" y="76" width="2.0" height="22" rx="4"/><text class="val" x="175.0" y="91">0.000 </text>
+<text class="lbl" x="0" y="125">Swiper 14.4.0</text><rect class="bar-them" x="165" y="110" width="2.0" height="22" rx="4"/><text class="val" x="175.0" y="125">0.000 </text>
+<text class="lbl" x="0" y="159">Blaze Slider 1.9.3 *</text><rect class="bar-them" x="165" y="144" width="2.0" height="22" rx="4"/><text class="val" x="175.0" y="159">0.010 </text>
+<text class="lbl" x="0" y="193">Keen Slider 6.8.6</text><rect class="bar-them" x="165" y="178" width="49.3" height="22" rx="4"/><text class="val" x="222.3" y="193">0.326 </text>
+<text class="lbl" x="0" y="227">Slick 2.0.0</text><rect class="bar-them" x="165" y="212" width="57.8" height="22" rx="4"/><text class="val" x="230.8" y="227">0.382 </text>
+<text class="lbl" x="0" y="261">Flickity 3.0.0</text><rect class="bar-them" x="165" y="246" width="63.8" height="22" rx="4"/><text class="val" x="236.8" y="261">0.422 </text>
+<text class="lbl" x="0" y="295">Owl Carousel 2.3.4</text><rect class="bar-them" x="165" y="280" width="98.5" height="22" rx="4"/><text class="val" x="271.5" y="295">0.651 </text>
+<text class="lbl" x="0" y="329">Splide 4.1.4</text><rect class="bar-them" x="165" y="314" width="190.0" height="22" rx="4"/><text class="val" x="363.0" y="329">1.256 </text>
+</svg>
+</figure>
+<figure class="chart" id="lcp-phone"><figcaption><strong>Largest paint on a phone</strong> <span>LCP, slow 4G; differences under 8 ms are noise</span></figcaption>
+<svg viewBox="0 0 420 348" role="img"><title>Largest paint on a phone: Blaze Slider 404 ms, Swishy 408 ms, Glide 412 ms, Embla Carousel 412 ms, Slick 412 ms, Flickity 416 ms, Swiper 420 ms, Keen Slider 424 ms, Splide 476 ms, Owl Carousel 644 ms</title>
+<text class="lbl" x="0" y="23">Blaze Slider 1.9.3 *</text><rect class="bar-them" x="165" y="8" width="119.2" height="22" rx="4"/><text class="val" x="292.2" y="23">404 ms</text>
+<text class="lbl" x="0" y="57">Swishy 0.1.0</text><rect class="bar-us" x="165" y="42" width="120.4" height="22" rx="4"/><text class="val" x="293.4" y="57">408 ms</text>
+<text class="lbl" x="0" y="91">Glide 3.7.1</text><rect class="bar-them" x="165" y="76" width="121.6" height="22" rx="4"/><text class="val" x="294.6" y="91">412 ms</text>
+<text class="lbl" x="0" y="125">Embla Carousel 8.6.0</text><rect class="bar-them" x="165" y="110" width="121.6" height="22" rx="4"/><text class="val" x="294.6" y="125">412 ms</text>
+<text class="lbl" x="0" y="159">Slick 2.0.0</text><rect class="bar-them" x="165" y="144" width="121.6" height="22" rx="4"/><text class="val" x="294.6" y="159">412 ms</text>
+<text class="lbl" x="0" y="193">Flickity 3.0.0</text><rect class="bar-them" x="165" y="178" width="122.7" height="22" rx="4"/><text class="val" x="295.7" y="193">416 ms</text>
+<text class="lbl" x="0" y="227">Swiper 14.4.0</text><rect class="bar-them" x="165" y="212" width="123.9" height="22" rx="4"/><text class="val" x="296.9" y="227">420 ms</text>
+<text class="lbl" x="0" y="261">Keen Slider 6.8.6</text><rect class="bar-them" x="165" y="246" width="125.1" height="22" rx="4"/><text class="val" x="298.1" y="261">424 ms</text>
+<text class="lbl" x="0" y="295">Splide 4.1.4</text><rect class="bar-them" x="165" y="280" width="140.4" height="22" rx="4"/><text class="val" x="313.4" y="295">476 ms</text>
+<text class="lbl" x="0" y="329">Owl Carousel 2.3.4</text><rect class="bar-them" x="165" y="314" width="190.0" height="22" rx="4"/><text class="val" x="363.0" y="329">644 ms</text>
+</svg>
+</figure>
+
+    <h2>The libraries</h2>
+    <p>The versions measured, when each last released on npm, and what each needs to run.</p>
+    <div class="table-scroll"><table><thead><tr><th>Library</th><th>Version</th><th>Last release</th><th>Needs at runtime</th><th>Licence</th><th>Notes</th></tr></thead><tbody><tr class=us><th scope="row">Swishy</th><td>0.1.0</td><td>2026-11-18</td><td>None</td><td>MIT</td><td></td></tr><tr><th scope="row">Swiper</th><td>14.4.0</td><td>2026-10-30</td><td>None</td><td>MIT</td><td></td></tr><tr><th scope="row">Slick</th><td>2.0.0</td><td>2026-09-13</td><td>jQuery</td><td>MIT</td><td>Needs jQuery (3.7.1 here, counted in its size). Its theme also loads an icon font.</td></tr><tr><th scope="row">Embla Carousel</th><td>8.6.0</td><td>2025-04-04</td><td>None</td><td>MIT</td><td>No built-in arrows or dots, autoplay is a plugin: the page includes the code from its docs.</td></tr><tr><th scope="row">Glide</th><td>3.7.1</td><td>2024-11-22</td><td>None</td><td>MIT</td><td></td></tr><tr><th scope="row">Keen Slider</th><td>6.8.6</td><td>2023-07-05</td><td>None</td><td>MIT</td><td>No built-in arrows, dots or autoplay: the page includes the code from its docs.</td></tr><tr><th scope="row">Blaze Slider</th><td>1.9.3</td><td>2023-04-23</td><td>None</td><td>MIT</td><td>Blaze Slider is smaller because it leaves out what Swishy includes: its CSS only lays out the track (no styles for arrows or dots), and it has no pause button, no lazy loading, no keyboard support, no reduced-motion handling and no carousel roles for screen readers.</td></tr><tr><th scope="row">Splide</th><td>4.1.4</td><td>2022-11-09</td><td>None</td><td>MIT</td><td></td></tr><tr><th scope="row">Flickity</th><td>3.0.0</td><td>2022-03-05</td><td>5 packages (bundled)</td><td>GPL-3.0 or paid</td><td>Free only for GPL-3.0 projects; commercial sites need a paid licence.</td></tr><tr><th scope="row">Owl Carousel</th><td>2.3.4</td><td>2018-04-20</td><td>jQuery</td><td>MIT</td><td>Needs jQuery (3.7.1 here, counted in its size). Last release in 2018.</td></tr></tbody></table></div>
+
+    <h2>All results</h2>
+    <h3>Phone (390 × 844)</h3>
+    <div class="table-scroll"><table><thead><tr><th>Library</th><th>JS + CSS (gzip)</th><th>Downloaded</th><th>LCP</th><th>CLS</th><th>JS time</th></tr></thead><tbody><tr class=us><th scope="row">Swishy 0.1.0</th><td>4,709 B</td><td>18.2 kB</td><td>408 ms</td><td>0.000</td><td>5.3 ms</td></tr><tr><th scope="row">Blaze Slider 1.9.3 *</th><td>3,152 B</td><td>22.6 kB</td><td>404 ms</td><td>0.010</td><td>5.4 ms</td></tr><tr><th scope="row">Keen Slider 6.8.6</th><td>6,671 B</td><td>26.2 kB</td><td>424 ms</td><td>0.326</td><td>13 ms</td></tr><tr><th scope="row">Embla Carousel 8.6.0</th><td>8,615 B</td><td>28.1 kB</td><td>412 ms</td><td>0.000</td><td>15.9 ms</td></tr><tr><th scope="row">Glide 3.7.1</th><td>8,867 B</td><td>28.3 kB</td><td>412 ms</td><td>0.000</td><td>12.1 ms</td></tr><tr><th scope="row">Flickity 3.0.0</th><td>12,647 B</td><td>31.9 kB</td><td>416 ms</td><td>0.422</td><td>16.8 ms</td></tr><tr><th scope="row">Splide 4.1.4</th><td>15,141 B</td><td>34.3 kB</td><td>476 ms</td><td>1.256</td><td>19.4 ms</td></tr><tr><th scope="row">Swiper 14.4.0</th><td>28,371 B</td><td>47.3 kB</td><td>420 ms</td><td>0.000</td><td>44.9 ms</td></tr><tr><th scope="row">Owl Carousel 2.3.4</th><td>42,501 B</td><td>61.1 kB</td><td>644 ms</td><td>0.651</td><td>66.9 ms</td></tr><tr><th scope="row">Slick 2.0.0</th><td>41,324 B</td><td>63.5 kB</td><td>412 ms</td><td>0.382</td><td>63.2 ms</td></tr></tbody></table></div>
+    <h3>Desktop (1366 × 768)</h3>
+    <div class="table-scroll"><table><thead><tr><th>Library</th><th>JS + CSS (gzip)</th><th>Downloaded</th><th>LCP</th><th>CLS</th><th>JS time</th></tr></thead><tbody><tr class=us><th scope="row">Swishy 0.1.0</th><td>4,709 B</td><td>18.3 kB</td><td>412 ms</td><td>0.000</td><td>5 ms</td></tr><tr><th scope="row">Blaze Slider 1.9.3 *</th><td>3,152 B</td><td>22.8 kB</td><td>412 ms</td><td>0.004</td><td>5.5 ms</td></tr><tr><th scope="row">Keen Slider 6.8.6</th><td>6,671 B</td><td>26.3 kB</td><td>424 ms</td><td>0.219</td><td>12.3 ms</td></tr><tr><th scope="row">Embla Carousel 8.6.0</th><td>8,615 B</td><td>28.3 kB</td><td>412 ms</td><td>0.000</td><td>17.7 ms</td></tr><tr><th scope="row">Glide 3.7.1</th><td>8,867 B</td><td>28.4 kB</td><td>412 ms</td><td>0.000</td><td>11.9 ms</td></tr><tr><th scope="row">Flickity 3.0.0</th><td>12,647 B</td><td>32 kB</td><td>412 ms</td><td>0.216</td><td>16.3 ms</td></tr><tr><th scope="row">Splide 4.1.4</th><td>15,141 B</td><td>34.4 kB</td><td>476 ms</td><td>0.629</td><td>19.1 ms</td></tr><tr><th scope="row">Swiper 14.4.0</th><td>28,371 B</td><td>47.4 kB</td><td>420 ms</td><td>0.000</td><td>48.8 ms</td></tr><tr><th scope="row">Owl Carousel 2.3.4</th><td>42,501 B</td><td>61.2 kB</td><td>644 ms</td><td>0.462</td><td>67.4 ms</td></tr><tr><th scope="row">Slick 2.0.0</th><td>41,324 B</td><td>63.6 kB</td><td>412 ms</td><td>0.174</td><td>63.1 ms</td></tr></tbody></table></div>
+
+    <h2>How it was measured</h2>
+    <ul>
+      <li><strong>The same hero for every library:</strong> 3 banners with separate desktop and mobile images, arrows, dots, autoplay every 5 s and swipe, set up the way each library's docs show.</li>
+      <li><strong>Best practice for the others:</strong> each slide is a <code>&lt;picture&gt;</code> with a desktop and a mobile source, so a phone downloads only phone images, and slides 2 and 3 use native <code>loading="lazy"</code>. Swishy uses its own desktop and mobile sets.</li>
+      <li><strong>Conditions:</strong> Chromium through Playwright, slow 4G (150 ms latency, 1.6 Mbps), CPU 4× slower, files served gzipped with no cache. Each number is the median of 9 page loads on the phone and 5 on the desktop, measured for 6 seconds after the load event.</li>
+      <li><strong>Metrics:</strong> bytes from the browser's network log; LCP and CLS from the browser's own Web Vitals entries; JavaScript time from Chrome's <code>ScriptDuration</code>, which includes start-up and the first autoplay step. On start-up alone, Blaze Slider is about 0.4 ms faster than Swishy on a 4× slower CPU. File sizes are the minified files gzipped at level 9; Slick and Owl Carousel include jQuery 3.7.1, which they need.</li>
+      <li><strong>Measured on 2026-11-18</strong> with the latest version of each library on npm that day. The numbers change with new versions, so we rerun this for every Swishy release.</li>
+    </ul>
+  </main>
+
+  <footer class="foot wrap">
+    <p><a href="https://github.com/swishyjs/swishy/edit/main/site/compare.html">Edit this page on GitHub</a>. Swishy is MIT licensed.</p>
+  </footer>
+</body>
+</html>

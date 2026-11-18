@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
+  <title>Fixture: a set with children that are not slides</title>
+  <link rel="stylesheet" href="/dist/swishy.css">
+  <script defer src="/dist/swishy.iife.js"></script>
+</head>
+<body>
+  <section class="swishy" data-swishy aria-label="Fixture slider">
+    <div class="swishy__set">
+      <div class="extra" hidden>Before the slides</div>
+      <div class="swishy__slide"><a href="#link-1"><img src="/img/s1.jpg" width="1600" height="900" alt="Slide 1"></a></div>
+      <div class="extra" hidden>Between slides 1 and 2</div>
+      <div class="swishy__slide"><a href="#link-2"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/img/s2.jpg" width="1600" height="900" alt="Slide 2"></a></div>
+      <div class="swishy__slide"><a href="#link-3"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/img/s3.jpg" width="1600" height="900" alt="Slide 3"></a></div>
+      <div class="extra" hidden>After the slides</div>
+    </div>
+  </section>
+</body>
+</html>
