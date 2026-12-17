@@ -21,7 +21,7 @@ const PEEK = 'swishy__slide--peek';
  */
 export const swipe: Module = ({ root, set, slides, options: o, signal, index, goTo, load, leave }) => {
   const total = slides.length;
-  if (!o.swipe || total < 2) return;
+  if (!o.swipe || total < 2 || !set.classList.contains('swishy__set--live')) return;
   let x: number | undefined;
   let y = 0;
   let moved = false;

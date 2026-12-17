@@ -1,3 +1,5 @@
+import type { Engine } from './set.js';
+
 /** Options for one slider. Each one can also be set as a `data-swishy-{option}` attribute (kebab-case). */
 export interface Options {
   /** Becomes the class `swishy--{effect}`: 'slide', 'fade', 'up', 'down', or a CSS-only effect of your own. */
@@ -70,5 +72,11 @@ export interface Context {
   pause?: (reason: number, on: boolean) => void;
 }
 
-/** An optional module, such as `swipe` from `swishy/swipe`. */
-export type Module = (ctx: Context) => void;
+/**
+ * An optional module, such as `swipe` from `swishy/swipe`. A module with `row` (only `swishy/row`) starts card
+ * rows: roots with the class `swishy` and no `data-swishy`, whose direct children are the slides. A row runs the
+ * other modules too, with `set` = `root` (autoplay works on rows; swipe skips them: rows scroll natively).
+ */
+export type Module = ((ctx: Context) => void) & {
+  row?: (root: HTMLElement, o: Options, modules: Module[]) => Engine;
+};

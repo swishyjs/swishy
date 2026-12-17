@@ -82,6 +82,8 @@ export const OFFSCREEN = 8;
 export const MEDIA = 16;
 export const USER = 32;
 export const MOTION = 64;
+/** A card row is scrolling: the timer waits for the move to end, then runs its full delay. */
+export const MOVING = 128;
 /**
  * The user's state, which the toggle shows and play() clears: USER | MOTION (paused by the user, or reduced
  * motion). A literal, because an expression here can't be tree-shaken from files that don't use it.

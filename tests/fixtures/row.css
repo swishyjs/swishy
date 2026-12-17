@@ -1,0 +1,41 @@
+/* Fixture layout only: cards per view set by the site with normal media queries (Swishy reads none of it in JS). */
+body {
+  margin: 0;
+  font:
+    16px / 1.4 system-ui,
+    sans-serif;
+}
+
+.cards {
+  --swishy-per-view: 1;
+  --swishy-gap: 16px;
+  margin: 0 0 40px;
+}
+
+@media (min-width: 768px) {
+  .cards {
+    --swishy-per-view: 3;
+  }
+}
+
+.cards article {
+  padding: 12px;
+  background: #eef;
+}
+
+.cards img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* A lazy image's 1×1 placeholder would show square until the real image arrives: the site sets the ratio. */
+  aspect-ratio: 16 / 9;
+}
+
+.step-one {
+  --swishy-step: 1;
+}
+
+[data-swishy-effect="focus"] article {
+  height: 120px;
+  background: #fee;
+}

@@ -24,7 +24,8 @@
   touch-action: pan-y pinch-zoom;
 }
 
-.swishy__set--live > .swishy__slide {
+/* Slides of a live set: .swishy__slide in banners, every child of a plain-HTML slider (not the controls). */
+.swishy__set--live > :not(.swishy__nav, .swishy__toggle) {
   visibility: hidden;
 }
 
@@ -51,13 +52,13 @@
 /* Reduced motion: no animation. A value on the slide itself wins over a --swishy-speed inherited from the set
    (including the speed option's inline value), so the duration and the visibility delay are both 0. */
 @media (prefers-reduced-motion: reduce) {
-  .swishy__set--live > .swishy__slide {
+  .swishy__set--live > :not(.swishy__nav, .swishy__toggle) {
     --swishy-speed: 0s;
   }
 }
 
 /* Drag-follow: while dragging, nothing transitions and the neighbour on that side peeks in. */
-.swishy__set--drag > .swishy__slide {
+.swishy__set--drag > :not(.swishy__nav, .swishy__toggle) {
   transition: none;
 }
 
@@ -104,5 +105,138 @@
 @media (min-width: 768px) {
   .swishy__set--mobile {
     display: none;
+  }
+}
+
+/* Card rows: class swishy without data-swishy (banners keep data-swishy). Every direct child is a slide, laid out
+   here, so the first paint is final (CLS 0) and the row works without JS. The browser's own scroll moves it, so
+   touch swipe, momentum and snapping are native. The site sets cards per view, gap, side peek, alignment and step
+   (--swishy-step: 1, read by JS on click) with its own media queries. A per-view that isn't a number (auto) leaves
+   each card its own width. Gap and peek need a unit (16px, not 16). */
+.swishy:not([data-swishy]) {
+  display: flex;
+  gap: var(--swishy-gap, 0px);
+  padding-inline: var(--swishy-peek, 0px);
+  scroll-padding-inline: var(--swishy-peek, 0px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  overflow-anchor: none;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.swishy:not([data-swishy])::-webkit-scrollbar {
+  display: none;
+}
+
+.swishy:not([data-swishy]) > * {
+  box-sizing: border-box;
+  flex: none;
+  flex-basis: calc(
+    (100% - (var(--swishy-per-view, 1) - 1) * var(--swishy-gap, 0px)) /
+    var(--swishy-per-view, 1)
+  );
+  min-width: 0;
+  scroll-snap-align: var(--swishy-align, start);
+}
+
+/* Only the buttons in the controls' overlay take clicks. */
+.swishy:not([data-swishy]) > .swishy__nav > * {
+  pointer-events: auto;
+}
+
+/* The controls: the row's first child, a sticky overlay of the visible part. Its negative end margin cancels its
+   own width and the gap after it, so it moves no card. */
+.swishy:not([data-swishy]) > .swishy__nav {
+  position: sticky;
+  /* Sticky offsets count from inside the row's padding (the peek), so 0 puts the nav over the card area. */
+  inset-inline-start: 0;
+  z-index: 2;
+  display: grid;
+  flex: 0 0 100%;
+  margin-inline-end: calc(-100% - var(--swishy-gap, 0px));
+  scroll-snap-align: none;
+  pointer-events: none;
+}
+
+/* Everything fits: no controls (and no loop). */
+.swishy--static.swishy > .swishy__nav {
+  display: none;
+}
+
+/* Mouse drag: the row follows the pointer, so snapping and smooth scrolling are off until release. */
+.swishy.swishy--drag {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  cursor: grabbing;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swishy:not([data-swishy]) {
+    scroll-behavior: auto;
+  }
+}
+
+/* Row autoplay toggle: a sticky overlay at the bottom left of the visible part; the negative margin takes its
+   width (and the gap after it) back, so it moves no card. */
+.swishy:not([data-swishy]) > .swishy__toggle {
+  position: sticky;
+  inset-inline-start: calc(8px + var(--swishy-shift));
+  z-index: 3;
+  flex: none;
+  align-self: end;
+  margin: 0 calc(-1 * var(--swishy-size, 44px) - var(--swishy-gap, 0px)) 8px 0;
+  scroll-snap-align: none;
+}
+
+/* Plain HTML with a stacking effect (fade, up, down, or your own): the root is the set, every slide in one grid
+   cell (its height is the tallest slide's, as in the row before JS). */
+.swishy.swishy__set--live:not([data-swishy]) {
+  display: grid;
+  overflow: hidden;
+}
+
+.swishy.swishy__set--live:not([data-swishy]) > * {
+  grid-area: 1 / 1;
+}
+
+.swishy.swishy__set--live:not([data-swishy]) > .swishy__nav {
+  margin: 0;
+}
+
+.swishy.swishy__set--live:not([data-swishy]) > .swishy__toggle {
+  margin: 8px;
+}
+
+/* Focus effect for rows (data-swishy-effect="focus"): the centred slide is in focus; the others shrink, fade and blur
+   by their distance from the centre while the row scrolls. CSS scroll-driven animation, no JS. Browsers without
+   it show a plain row. One slide per view with peek at both sides, so every slide (the first too) can sit in the
+   centre; the site's own variables still win. */
+.swishy[data-swishy-effect="focus"] {
+  --swishy-per-view: 1;
+  --swishy-peek: 15%;
+  --swishy-align: center;
+}
+
+@keyframes swishy-focus {
+  0%,
+  100% {
+    scale: var(--swishy-focus-scale, 0.85);
+    opacity: var(--swishy-focus-fade, 0.4);
+    filter: blur(var(--swishy-focus-blur, 8px));
+  }
+  50% {
+    scale: 1;
+    opacity: 1;
+    filter: none;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .swishy[data-swishy-effect="focus"] > :not(.swishy__nav, .swishy__toggle) {
+    animation: swishy-focus linear both;
+    animation-timeline: view(inline);
   }
 }

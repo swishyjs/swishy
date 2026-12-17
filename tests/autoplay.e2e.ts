@@ -219,13 +219,14 @@ test('reduced motion: autoplay never starts, the toggle offers play, and play wo
   expect(await userEvents(page)).toEqual(['play:shared']);
 });
 
-test('without loop it stops at the last slide and leaves no timer', async ({ page }) => {
+test('without loop, after the last slide it goes back to the first and keeps playing', async ({ page }) => {
   await start(page, { attrs: 'data-swishy-loop="false"' });
   await tick(page);
   await tick(page);
-  await tick(page);
   expect(await active(page)).toEqual([2]);
-  expect(await timers(page)).toBe(0);
+  await tick(page);
+  expect(await active(page)).toEqual([0]);
+  expect(await timers(page)).toBe(1);
 });
 
 test('another module can pause autoplay through ctx.pause (the MEDIA reason), with no events', async ({

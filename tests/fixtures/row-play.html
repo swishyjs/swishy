@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
+  <title>Fixture: card rows with autoplay and the focus effect</title>
+  <link rel="stylesheet" href="/dist/swishy.css">
+  <link rel="stylesheet" href="/tests/fixtures/row.css">
+  <script defer src="/dist/swishy.iife.js"></script>
+</head>
+<body>
+  <section class="cards swishy" id="play" data-swishy-autoplay="700" aria-label="Autoplay with loop">
+    <article><p>Play 1</p></article>
+    <article><p>Play 2</p></article>
+    <article><p>Play 3</p></article>
+    <article><p>Play 4</p></article>
+    <article><p>Play 5</p></article>
+    <article><p>Play 6</p></article>
+  </section>
+
+  <section class="cards swishy step-one" id="back" data-swishy-loop="false" data-swishy-autoplay="700" aria-label="Autoplay without loop">
+    <article><p>Back 1</p></article>
+    <article><p>Back 2</p></article>
+    <article><p>Back 3</p></article>
+    <article><p>Back 4</p></article>
+  </section>
+
+  <section class="swishy" id="focus" data-swishy-effect="focus" aria-label="Focus effect">
+    <article><p>Focus 1</p></article>
+    <article><p>Focus 2</p></article>
+    <article><p>Focus 3</p></article>
+    <article><p>Focus 4</p></article>
+    <article><p>Focus 5</p></article>
+  </section>
+</body>
+</html>

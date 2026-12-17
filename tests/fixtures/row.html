@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
+  <title>Fixture: card rows</title>
+  <link rel="stylesheet" href="/dist/swishy.css">
+  <link rel="stylesheet" href="/tests/fixtures/row.css">
+  <script defer src="/dist/swishy.iife.js"></script>
+</head>
+<body>
+  <section class="cards swishy" id="loop" aria-label="Looping cards">
+    <article id="card-1"><a href="#c1"><img src="/img/r1.jpg" width="160" height="90" alt="Card 1"></a><p>Card 1</p></article>
+    <article><a href="#c2"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/img/r2.jpg" width="160" height="90" alt="Card 2"></a><p>Card 2</p></article>
+    <article><a href="#c3"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/img/r3.jpg" width="160" height="90" alt="Card 3"></a><p>Card 3</p></article>
+    <article><a href="#c4"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/img/r4.jpg" width="160" height="90" alt="Card 4"></a><p>Card 4</p></article>
+    <article><a href="#c5"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/img/r5.jpg" width="160" height="90" alt="Card 5"></a><p>Card 5</p></article>
+    <article><a href="#c6"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/img/r6.jpg" width="160" height="90" alt="Card 6"></a><p>Card 6</p></article>
+  </section>
+
+  <section class="cards swishy" id="stop" data-swishy-loop="false" aria-label="Cards that stop at the ends">
+    <article><p>Stop 1</p></article>
+    <article><p>Stop 2</p></article>
+    <article><p>Stop 3</p></article>
+    <article><p>Stop 4</p></article>
+    <article><p>Stop 5</p></article>
+  </section>
+
+  <section class="cards swishy step-one" id="one" aria-label="Cards one at a time">
+    <article><p>One 1</p></article>
+    <article><p>One 2</p></article>
+    <article><p>One 3</p></article>
+    <article><p>One 4</p></article>
+  </section>
+
+  <section class="cards swishy" id="fits" aria-label="Cards that all fit">
+    <article><p>Fits 1</p></article>
+    <article><p>Fits 2</p></article>
+    <article><p>Fits 3</p></article>
+  </section>
+</body>
+</html>

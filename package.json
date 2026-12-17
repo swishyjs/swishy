@@ -43,6 +43,10 @@
       "types": "./dist/autoplay.d.ts",
       "default": "./dist/autoplay.js"
     },
+    "./row": {
+      "types": "./dist/row.d.ts",
+      "default": "./dist/row.js"
+    },
     "./css": "./dist/swishy.css",
     "./css/base": "./dist/base.css",
     "./css/controls": "./dist/controls.css",
