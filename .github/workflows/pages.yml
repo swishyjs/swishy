@@ -1,6 +1,7 @@
 name: Pages
 
 # Publishes the docs site (site/ + its own build + demo/, assembled into _site/) to GitHub Pages from main.
+# No npm cache: what is published is built only from the lockfile.
 on:
   push:
     branches: [main]
@@ -24,7 +25,6 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-          cache: npm
       - run: npm ci
       - run: node scripts/build.mjs --site
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0

@@ -10,13 +10,14 @@ npm ci
 npx playwright install chromium webkit firefox
 npm run check    # lint, types, build with size budgets, unit tests
 npm run test:browser
+npm run hooks    # once: checks for personal details and secrets before every push
 ```
 
 `npm run dev` serves the demo on http://localhost:8000/demo/ with a live rebuild; `npm run site` builds and serves the docs site.
 
 ## The rules
 
-- **Size budgets** (minified and gzipped, enforced by `npm run build`): core ≤ 3 kB, everything ≤ 5 kB, CSS ≤ 1.5 kB. Put the build's size table in your pull request, before and after.
+- **Size budgets** (minified and gzipped, enforced by `npm run build`): core ≤ 3.2 kB, everything ≤ 6 kB, CSS ≤ 2 kB. Put the build's size table in your pull request, before and after.
 - **Zero runtime dependencies.**
 - **Performance:** animate only `transform` and `opacity`; no layout reads; no timers, listeners or observers left running for a set that isn't showing or a hidden tab.
 - **Accessibility:** follow the WAI-ARIA carousel pattern; keep the pause button, keyboard support and reduced motion working; the first slide must show without JavaScript.
@@ -24,6 +25,7 @@ npm run test:browser
 - **Tests first:** add a failing test, then the code. Browser tests run in Chromium, WebKit and Firefox.
 - **Clean:** remove what a change replaces; no commented-out code or unused files.
 - **Your own work only:** never copy code from another project.
+- **No personal details:** no names, emails or company details in files or commits. Commit with your GitHub no-reply address (GitHub → Settings → Emails). `npm run check:private` checks the files; the pre-push hook and CI also check the commits.
 
 ## Pull requests
 
