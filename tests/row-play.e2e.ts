@@ -25,6 +25,12 @@ const log = (page: Page, id: string) =>
 const blur = (filter: string) => Number(/blur\(([-\d.e]+)px\)/.exec(filter)?.[1] ?? 0);
 
 test.describe('autoplay on card rows', () => {
+  // The mouse starts at (0, 0), which is on #play (the first row, no page margin). Chromium on Linux counts that as
+  // hovering, and autoplay rightly pauses on hover, so park the mouse below the rows first.
+  test.beforeEach(async ({ page }) => {
+    await page.mouse.move(1279, 719);
+  });
+
   test('with loop: moves one page each time and keeps going forward through the loop', async ({ page }) => {
     await open(page, 'row-play', 1280);
     await record(page, 'play');
@@ -52,10 +58,25 @@ test.describe('autoplay on card rows', () => {
   test('a scroll event after the scroll ended never leaves autoplay paused', async ({ page }) => {
     await open(page, 'row-play', 1280);
     await record(page, 'play');
-    await expect.poll(() => log(page, 'play')).toEqual([3]);
-    // A stray scroll event with no end event after it (event order on a slow device).
-    await page.evaluate(() => document.getElementById('play')?.dispatchEvent(new Event('scroll')));
-    await expect.poll(async () => (await log(page, 'play')).slice(0, 2), { timeout: 4000 }).toEqual([3, 0]);
+    // Right after a move has settled, a stray scroll event with no end event after it (event order on a slow
+    // device). Autoplay must still make its next move.
+    const n = await page.evaluate(
+      () =>
+        new Promise<number>((done) => {
+          const el = document.getElementById('play') as HTMLElement;
+          const w = window as unknown as LogWindow;
+          el.addEventListener(
+            'swishy:change',
+            () =>
+              setTimeout(() => {
+                el.dispatchEvent(new Event('scroll'));
+                done(w.log.play?.length ?? 0);
+              }, 50),
+            { once: true },
+          );
+        }),
+    );
+    await expect.poll(async () => (await log(page, 'play')).length, { timeout: 4000 }).toBeGreaterThan(n);
   });
 
   test('without loop: the arrows stop at the end, autoplay rewinds to the first slide', async ({ page }) => {
