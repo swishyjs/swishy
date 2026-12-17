@@ -33,6 +33,31 @@ test.describe('autoplay on card rows', () => {
       .toEqual([3, 0, 3]);
   });
 
+  // Slow devices: events can arrive late or out of order. Both are recreated here with synthetic events.
+  test('a late scroll-end event during a smooth scroll reports no in-between slide', async ({ page }) => {
+    await open(page, 'row', 1280);
+    await record(page, 'loop');
+    await page.evaluate(async () => {
+      const el = document.getElementById('loop') as HTMLElement;
+      el.querySelector<HTMLButtonElement>('.swishy__arrow--next')?.click();
+      // Mid-scroll, an end event arrives (as the end of the copies' instant jump does on a slow device).
+      await new Promise((r) => setTimeout(r, 120));
+      el.dispatchEvent(new Event('scrollend'));
+    });
+    await expect.poll(() => log(page, 'loop')).toEqual([3]);
+    await page.waitForTimeout(600);
+    expect(await log(page, 'loop')).toEqual([3]);
+  });
+
+  test('a scroll event after the scroll ended never leaves autoplay paused', async ({ page }) => {
+    await open(page, 'row-play', 1280);
+    await record(page, 'play');
+    await expect.poll(() => log(page, 'play')).toEqual([3]);
+    // A stray scroll event with no end event after it (event order on a slow device).
+    await page.evaluate(() => document.getElementById('play')?.dispatchEvent(new Event('scroll')));
+    await expect.poll(async () => (await log(page, 'play')).slice(0, 2), { timeout: 4000 }).toEqual([3, 0]);
+  });
+
   test('without loop: the arrows stop at the end, autoplay rewinds to the first slide', async ({ page }) => {
     await open(page, 'row-play', 1280);
     await record(page, 'back');

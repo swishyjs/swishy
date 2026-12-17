@@ -208,9 +208,17 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
     );
 
   // When a scroll ends: on copies, jump one set's width to the same slides for real; then the index and one
-  // `change` event. Never during a mouse drag.
+  // `change` event. Never during a mouse drag. Only once the row has stood still for two frames: on a slow device
+  // the end event of an earlier instant jump (making the copies) can arrive while a smooth scroll is under way.
   const settle = (): void => {
-    if (x0 !== undefined) return;
+    const x = root.scrollLeft;
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (!signal.aborted && x0 === undefined && Math.abs(root.scrollLeft - x) < 1) still();
+      }),
+    );
+  };
+  const still = (): void => {
     if (after.length) {
       const d = rect(root).left - rect(first).left;
       const p = rect(after[0] as HTMLElement).left - rect(first).left;
@@ -227,14 +235,15 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
     ctx.pause?.(MOVING, false);
   };
   if ('onscrollend' in root) on('scrollend', settle);
-  // Older Safari: the end of a scroll is 150 ms without a scroll event.
+  // Also 150 ms without a scroll event: older Safari has no scrollend, and an end event that comes before the last
+  // scroll event must not leave autoplay paused.
   on('scroll', () => {
     // Trackpad and wheel scrolling make the copies too, only after the last slide (adding before would move the
     // row in the middle of a scroll).
     ensure(true);
     ctx.pause?.(MOVING, true);
     clearTimeout(timer);
-    if (!('onscrollend' in root)) timer = setTimeout(settle, 150);
+    timer = setTimeout(settle, 150);
   });
 
   if (total > 1) {
