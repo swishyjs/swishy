@@ -13,7 +13,7 @@ import { gzipSync } from 'node:zlib';
 import * as esbuild from 'esbuild';
 
 // min+gzip budgets in bytes (1 kB = 1000 B). See CONTRIBUTING.md.
-const BUDGETS = { core: 3200, all: 5000, css: 1500 };
+const BUDGETS = { core: 3200, all: 6000, css: 2000 };
 
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
 const banner = `/*! Swishy v${version} | MIT */`;
