@@ -64,8 +64,7 @@
 
 .swishy__arrow::before {
   content: "";
-  width: 25%;
-  height: 25%;
+  padding: min(12.5%, var(--swishy-arrow-h, var(--swishy-size, 44px)) / 8);
   border: solid currentColor;
   border-width: 0 0 2px 2px;
   transform: translateX(15%) rotate(45deg);
