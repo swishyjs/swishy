@@ -33,30 +33,15 @@ const area = (value, label) => {
   return box;
 };
 
-/**
- * The edited HTML as nodes that are safe to put in the page. It is parsed in a separate, inert document (nothing
- * there runs or downloads), and scripts, inline event handlers and script URLs are removed before it joins the page.
- */
-const clean = (body) => {
-  for (const el of body.querySelectorAll('script, object, embed')) el.remove();
-  for (const el of body.querySelectorAll('*'))
-    for (const a of [...el.attributes])
-      if (
-        /^on/i.test(a.name) ||
-        a.name === 'srcdoc' ||
-        /^\s*(javascript:|vbscript:|data:text\/html)/i.test(a.value)
-      )
-        el.removeAttribute(a.name);
-  return [...body.childNodes];
-};
-
 /** Destroys the demo's sliders, puts the edited code in, runs the edited JS, then starts Swishy on it again. */
 function rebuild(demo) {
   clearTimeout(demo.timer);
   const { live, markup, code, msg } = demo;
   if (!window.Swishy) return;
   for (const el of live.querySelectorAll(SLIDERS)) Swishy.swishy(el).destroy();
-  live.replaceChildren(...clean(new DOMParser().parseFromString(`<body>${markup.value}`, 'text/html').body));
+  // Built by safe-html.js: only the tags and attributes the demos need, so nothing typed in the HTML box runs.
+  const { nodes, skipped } = safeHtml(markup.value);
+  live.replaceChildren(nodes);
   let error = '';
   const onError = (e) => {
     error = e.message;
@@ -69,7 +54,9 @@ function rebuild(demo) {
     const t = performance.now();
     const n = Swishy.init(live).length;
     if (!error)
-      msg.textContent = `Rebuilt: ${n} slider${n === 1 ? '' : 's'} started in ${(performance.now() - t).toFixed(1)} ms.`;
+      msg.textContent = `Rebuilt: ${n} slider${n === 1 ? '' : 's'} started in ${(performance.now() - t).toFixed(1)} ms.${
+        skipped.length ? ` Left out: ${skipped.join(', ')}.` : ''
+      }`;
   } catch (e) {
     error ||= e.message;
   }
@@ -78,12 +65,9 @@ function rebuild(demo) {
 }
 
 for (const live of document.querySelectorAll('.demo .live')) {
-  // An inert copy: a clone of the live DOM would start downloading its images in some browsers (WebKit).
-  const copy = document.createElement('template');
-  copy.innerHTML = live.innerHTML;
-  const scripts = [...copy.content.querySelectorAll('script')];
-  for (const s of scripts) s.remove();
-  const html = dedent(copy.innerHTML);
+  // Read as text, never cloned: a clone of the live DOM would start downloading its images in some browsers.
+  const scripts = [...live.querySelectorAll('script')];
+  const html = dedent(live.innerHTML.replace(/\s*<script\b[\s\S]*?<\/script>/gi, ''));
   const js = scripts.length ? dedent(scripts.map((s) => s.textContent).join('\n')) : '';
 
   const markup = area(html, 'HTML and CSS');

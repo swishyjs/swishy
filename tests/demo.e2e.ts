@@ -33,6 +33,27 @@ test.describe('demo page', () => {
     expect(errors).toEqual([]);
   });
 
+  test("every demo's code is rebuilt in full: no tag or attribute is left out, and the HTML stays the same", async ({
+    page,
+  }) => {
+    await page.goto(`${SITE}/demo/`);
+    const report = await page.$$eval('.demo textarea[name="html"]', (boxes) =>
+      boxes.map((box) => {
+        const value = (box as HTMLTextAreaElement).value;
+        const { nodes, skipped } = (
+          window as unknown as { safeHtml: (h: string) => { nodes: Node; skipped: string[] } }
+        ).safeHtml(value);
+        const out = document.createElement('div');
+        out.append(nodes);
+        const plain = (html: string) => html.replace(/\s+/g, ' ').trim();
+        return skipped.length || plain(out.innerHTML) !== plain(value)
+          ? `${box.closest('.demo')?.id}: ${skipped.join(', ') || 'changed'}`
+          : '';
+      }),
+    );
+    expect(report.filter(Boolean)).toEqual([]);
+  });
+
   test('editing the code rebuilds the slider; Reset puts it back', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(`${SITE}/demo/`);
@@ -172,6 +193,7 @@ test.describe('playground', () => {
     await page.locator('#live a').click();
     expect(await page.evaluate(() => (window as unknown as { ran?: number }).ran)).toBeUndefined();
     expect(await page.locator('#live script').count()).toBe(0);
+    await expect(page.locator('#msg')).toContainText('Left out: onerror, <script>, href.');
     await expect(page.locator('#live .swishy .swishy__nav')).toHaveCount(1);
   });
 
