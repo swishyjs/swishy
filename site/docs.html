@@ -148,13 +148,12 @@ init();</code></pre>
 .thumbs { --swishy-per-view: 4; --swishy-min-width: 0px; }   /* always 4 */</code></pre>
 
       <h3>Your own steps</h3>
-      <p>To choose exactly how many slides show from which width, add up to 5 steps: <code>--swishy-from-N</code> is the slider width, <code>--swishy-per-view-N</code> how many slides from that width on (N is 1 to 5, in any order; fractions work). <code>--swishy-per-view</code> is the number below the first step. Steps only add slides as the slider gets wider.</p>
+      <p>To choose exactly how many slides show from which width, add up to 5 steps: <code>--swishy-from-N</code> is the slider width, <code>--swishy-per-view-N</code> how many slides from that width on. Number them from 1 (N is 1 to 5; the widths can be in any order), and fractions work. <code>--swishy-per-view</code> is the number below the first step. Steps only add slides as the slider gets wider. Your steps are exact: with steps, <code>--swishy-min-width</code> doesn't apply.</p>
       <pre><code>.products {
   --swishy-per-view: 1;                          /* below 600px */
   --swishy-from-1: 600px;  --swishy-per-view-1: 2;
   --swishy-from-2: 900px;  --swishy-per-view-2: 3;
   --swishy-from-3: 1200px; --swishy-per-view-3: 4;
-  --swishy-min-width: 0px;                       /* exactly these steps */
 }</code></pre>
       <p>Your own media queries work too, for breakpoints on the screen width, and for gap, peek and step, which have no steps of their own:</p>
       <pre><code>.products { --swishy-gap: 8px; }
@@ -165,8 +164,8 @@ init();</code></pre>
         <thead><tr><th>Custom property</th><th>Default</th><th>What it sets</th></tr></thead>
         <tbody>
           <tr><td><code>--swishy-per-view</code></td><td><code>1</code></td><td>Slides in view on a wide slider (fewer on a narrow one, see <code>--swishy-min-width</code>). Fractions show part of the next slide (<code>1.25</code>); <code>auto</code> lets every slide keep its own width.</td></tr>
-          <tr><td><code>--swishy-min-width</code></td><td><code>240px</code> (less for 5+ per view)</td><td>The narrowest a slide gets: a narrower slider shows fewer, at least 1. <code>0px</code> always shows the full per view.</td></tr>
-          <tr><td><code>--swishy-from-1</code> … <code>-5</code><br><code>--swishy-per-view-1</code> … <code>-5</code></td><td>none</td><td>Your own steps: from this slider width (<code>600px</code>), this many slides (<code>2</code>)</td></tr>
+          <tr><td><code>--swishy-min-width</code></td><td><code>240px</code> (less for 5+ per view)</td><td>The narrowest a slide gets: a narrower slider shows fewer, at least 1. <code>0px</code> always shows the full per view. Not used with your own steps.</td></tr>
+          <tr><td><code>--swishy-from-1</code> … <code>-5</code><br><code>--swishy-per-view-1</code> … <code>-5</code></td><td>none</td><td>Your own steps, numbered from 1: from this slider width (<code>600px</code>), exactly this many slides (<code>2</code>)</td></tr>
           <tr><td><code>--swishy-gap</code></td><td><code>0px</code></td><td>Space between slides</td></tr>
           <tr><td><code>--swishy-peek</code></td><td><code>0px</code></td><td>Room at both sides, where the previous and next slides peek in</td></tr>
           <tr><td><code>--swishy-align</code></td><td><code>start</code></td><td><code>center</code> keeps the current slide in the middle</td></tr>

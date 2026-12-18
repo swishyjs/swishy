@@ -117,6 +117,7 @@ const WHY = {
   dots: 'Dots are off.',
   noArrows: 'Arrows are off.',
   auto: 'Per view auto: every slide keeps its own width.',
+  steps: 'Your own steps are exact: no minimum width.',
 };
 const navOff = (s) => !s.arrows && !s.autoplay && 'arrows';
 const first = (sel) => (el) => el.querySelector(sel);
@@ -191,7 +192,8 @@ const PANEL = [
         def: '',
         now: (el) =>
           Math.round(Math.min(240, 960 / num(getComputedStyle(el).getPropertyValue('--swishy-per-view'), 1))),
-        off: (s) => (STACKED(s) && 'scroll') || (s.perView === 'auto' && 'auto'),
+        off: (s) =>
+          (STACKED(s) && 'scroll') || (s.perView === 'auto' && 'auto') || (s.steps.length > 0 && 'steps'),
       },
       {
         k: 'steps',
@@ -998,10 +1000,17 @@ function refresh() {
       const w = row.clientWidth - num(cs.paddingLeft, 0) - num(cs.paddingRight, 0);
       const gap = num(cs.columnGap, 0);
       const n = Math.round(((w + gap) / (slide.getBoundingClientRect().width + gap)) * 100) / 100;
+      const pv = cs.getPropertyValue('--swishy-per-view').trim();
+      // Fewer than Per view without steps: the minimum slide width did it. Say so, with the minimum in use.
+      const min = num(cs.getPropertyValue('--swishy-min-width'), Math.min(240, 960 / num(pv, 1)));
+      const fewer =
+        !cs.getPropertyValue('--swishy-from-1').trim() && n < num(pv, 1) - 0.01
+          ? `. Fewer than ${num(pv, 1)}, so a slide stays at least ${Math.round(min)} px wide: lower Min slide width, or add steps`
+          : '';
       text =
-        cs.getPropertyValue('--swishy-per-view').trim() === 'auto'
+        pv === 'auto'
           ? `Showing: every slide at its own width (slider ${Math.round(w)} px)`
-          : `Showing now: ${n} per view (slider ${Math.round(w)} px wide)`;
+          : `Showing now: ${n} per view (slider ${Math.round(w)} px wide)${fewer}`;
     }
     if (shown.textContent !== text) shown.textContent = text;
   }, 300);

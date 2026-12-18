@@ -117,6 +117,16 @@ test.describe('layout', () => {
         },
         { 599.5: 1, 600: 2, 899: 2, 900: 3, 1199: 3, 1200: 4, 1400: 4 },
       ],
+      // With steps there is no minimum width: 3.45 stays 3.45 at 742 px, and 3 below the step stays 3.
+      [
+        {
+          '--swishy-per-view': '3',
+          '--swishy-gap': '15px',
+          '--swishy-from-1': '600px',
+          '--swishy-per-view-1': '3.45',
+        },
+        { 320: 3, 599: 3, 600: 3.45, 742: 3.45 },
+      ],
     ];
     const got = await page.evaluate((cases) => {
       const host = document.createElement('div');

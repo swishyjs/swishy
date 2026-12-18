@@ -131,8 +131,6 @@
 /* A size container takes no width from its slides, so the row fills the width it is given, also as a flex item or in
    a centred column. :where(): any width of the site's own wins. */
 :where(.swishy:not([data-swishy])) {
-  width: -moz-available;
-  /* biome-ignore lint/suspicious/noDuplicateProperties: Firefox before 145 knows only the line above */
   width: -webkit-fill-available;
 }
 
@@ -151,10 +149,11 @@
 /* Responsive per view, in CSS only (no JS, final at first paint), from the row's own width (100cqw). tan(atan2(a, b))
    is a / b as a plain number.
    Wanted (--swishy-n): --swishy-per-view, raised to --swishy-per-view-N once the row is --swishy-from-N wide (N = 1
-   to 5, in any order; a step not reached comes out below 0, so max() skips it).
+   to 5, numbered from 1, widths in any order; a step not reached comes out below 0, so max() skips it).
    Shown: as many as fit at --swishy-min-width each, at least 1, at most the wanted count, which keeps its fraction
    (1.25 stays a quarter of a peek). The count is 1 / tan(atan2(min, width)), so a minimum of 0 fits any number (off).
    The default minimum is 240px, or 960px / per view for 5 and more, so those keep their count on a desktop row.
+   With steps (--swishy-from-1 set) there is no minimum: the last max() term is then huge, so your steps are exact.
    Browsers without these functions keep a fixed per view (the rule above). */
 @supports (width: mod(1cqw, 1px)) {
   .swishy:not([data-swishy]) > * {
@@ -179,7 +178,8 @@
             ) -
             0.499,
             1
-          )
+          ),
+          tan(atan2(99999px - var(--swishy-from-1, 1e5px), 1px))
         )
       ) -
       var(--swishy-gap, 0px)
