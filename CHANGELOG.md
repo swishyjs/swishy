@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Responsive rows in CSS only: `--swishy-per-view` is the count on a wide row, and a narrower row shows fewer so a slide stays at least `--swishy-min-width` wide (240px by default, less for 5+ per view; `0px` turns it off). It follows the row's own width (a size container), not the screen's, and is right at first paint.
+- Your own steps: `--swishy-from-1` to `-5` with `--swishy-per-view-1` to `-5` (any order, fractions work).
+- Docs: why layout is CSS and not JavaScript options, and stylesheet vs inline usage.
+
+### Fixed
+
+- A looping row that grew wider (rotation, resize) got stuck at the end: it now makes the copies the wider view needs.
+- Next from the last cards of a looping row moved one card too few: the copies that page shows are made first.
+
 ## [0.1.0] - 2026-11-18
 
 The first release. Files are attached to the GitHub release; npm comes later.

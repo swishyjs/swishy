@@ -287,3 +287,11 @@
 #one-set .swishy__set {
   --swishy-ratio: 1200 / 600;
 }
+
+/* Responsive demos: drag the corner to change the slider's width (not the screen's). */
+.demo .live--resize {
+  min-width: 240px;
+  max-width: 100%;
+  overflow: hidden;
+  resize: horizontal;
+}

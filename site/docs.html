@@ -92,14 +92,81 @@ init();</code></pre>
       <p>For markup added later (a filter, "load more"), call <code>Swishy.init(container)</code>. To start a slider only when it opens, for example in a dialog, add the <code>swishy</code> class then and call <code>Swishy.swishy(el)</code>; call <code>destroy()</code> when it closes.</p>
 
       <h2 id="layout">Layout</h2>
-      <p>Layout is CSS custom properties on the slider, so breakpoints are your own media queries and Swishy reads nothing on resize:</p>
-      <pre><code>.products { --swishy-per-view: 1; --swishy-gap: 16px; }
-@media (min-width: 768px) { .products { --swishy-per-view: 2; } }
-@media (min-width: 1024px) { .products { --swishy-per-view: 4; } }</code></pre>
+      <p>Layout is CSS custom properties on the slider: how many slides show, the gap, the peek. Swishy's own CSS turns them into the layout, so the slider is right from the first paint, before any JavaScript runs.</p>
+
+      <h3>Write it in your stylesheet (recommended)</h3>
+      <p>Give the slider a class of your own and set the properties in the component's CSS or SCSS, next to the rest of its styles. The HTML stays a plain class:</p>
+      <pre><code>&lt;section class="swishy products" aria-label="Products"&gt;
+  &lt;article&gt;…&lt;/article&gt;
+  &lt;article&gt;…&lt;/article&gt;
+&lt;/section&gt;</code></pre>
+      <pre><code>/* products.scss */
+.products {
+  --swishy-per-view: 4;
+  --swishy-gap: 16px;
+}</code></pre>
+
+      <h3>Or inline, for values chosen per slider</h3>
+      <p>When the values come from a template or a CMS, where an editor picks them for each slider, write the same properties in a <code>style</code> attribute. Use this only for those per-slider values: anything shared belongs in the stylesheet.</p>
+      <pre><code>&lt;section class="swishy" style="--swishy-per-view: 4; --swishy-gap: 16px" aria-label="Products"&gt;
+  …
+&lt;/section&gt;</code></pre>
+      <p>Under a strict Content Security Policy (<code>style-src</code> without <code>'unsafe-inline'</code>), <code>style</code> attributes are blocked: use classes.</p>
+
+      <h3>Why CSS and not JavaScript options</h3>
+      <p>Most slider libraries take every setting in JavaScript, like <code>new Slider(el, { perView: 4 })</code>. Swishy keeps the layout in CSS on purpose:</p>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th></th><th>Layout in CSS (Swishy)</th><th>Layout in JavaScript options</th></tr></thead>
+        <tbody>
+          <tr><td>First paint</td><td>Final. Nothing moves when the script arrives, so no layout shift.</td><td>Wrong until the script runs (slides stacked or full width), then it jumps. Avoiding that means writing the layout twice, in CSS and in JavaScript.</td></tr>
+          <tr><td>Without JavaScript</td><td>A working row that scrolls and swipes</td><td>Nothing, or a column of slides</td></tr>
+          <tr><td>Responsive</td><td>Follows the slider's own width (a sidebar, a half column), with no code running on resize</td><td>Breakpoints on the screen width, measured by a resize listener</td></tr>
+          <tr><td>Script size and work</td><td>Smaller: Swishy measures nothing to lay out the slides</td><td>Bigger: the script measures and sets every slide's width</td></tr>
+          <tr><td>Editing</td><td>Plain CSS: no editor autocomplete, and lengths need a unit (<code>16px</code>, not <code>16</code>)</td><td>Autocomplete and type checks in your editor</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Behaviour (autoplay, loop, arrows, labels) is different: it only matters once JavaScript runs, so it is set with attributes or JavaScript. See <a href="#options">Options</a>.</p>
+
+      <h3>Responsive by itself</h3>
+      <p><code>--swishy-per-view</code> is the number of slides on a wide slider. On a narrower one, Swishy shows fewer, so a slide never gets narrower than <code>--swishy-min-width</code>: 240px by default, or less for 5 and more per view, so those keep their count on a desktop. It follows the slider's own width, not the screen's, so the same slider fits a full-width section, a column and a sidebar. You need no media queries:</p>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th><code>--swishy-per-view</code> (gap 16px)</th><th>Phone (360px)</th><th>500px</th><th>720px</th><th>900px</th><th>1100px and wider</th></tr></thead>
+        <tbody>
+          <tr><td><code>2</code></td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td></tr>
+          <tr><td><code>3</code></td><td>1</td><td>2</td><td>2</td><td>3</td><td>3</td></tr>
+          <tr><td><code>5</code></td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+          <tr><td><code>8</code> (logos)</td><td>2</td><td>3</td><td>5</td><td>6</td><td>8</td></tr>
+          <tr><td><code>1.25</code></td><td>1.25</td><td>1.25</td><td>1.25</td><td>1.25</td><td>1.25</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>A fraction keeps its part of the next slide at every width. For small items, lower the minimum; to always show the exact number, set it to <code>0px</code>:</p>
+      <pre><code>.logos { --swishy-per-view: 6; --swishy-min-width: 90px; }   /* 3 on a phone, 6 on a desktop */
+.thumbs { --swishy-per-view: 4; --swishy-min-width: 0px; }   /* always 4 */</code></pre>
+
+      <h3>Your own steps</h3>
+      <p>To choose exactly how many slides show from which width, add up to 5 steps: <code>--swishy-from-N</code> is the slider width, <code>--swishy-per-view-N</code> how many slides from that width on (N is 1 to 5, in any order; fractions work). <code>--swishy-per-view</code> is the number below the first step. Steps only add slides as the slider gets wider.</p>
+      <pre><code>.products {
+  --swishy-per-view: 1;                          /* below 600px */
+  --swishy-from-1: 600px;  --swishy-per-view-1: 2;
+  --swishy-from-2: 900px;  --swishy-per-view-2: 3;
+  --swishy-from-3: 1200px; --swishy-per-view-3: 4;
+  --swishy-min-width: 0px;                       /* exactly these steps */
+}</code></pre>
+      <p>Your own media queries work too, for breakpoints on the screen width, and for gap, peek and step, which have no steps of their own:</p>
+      <pre><code>.products { --swishy-gap: 8px; }
+@media (min-width: 1024px) { .products { --swishy-gap: 24px; --swishy-step: 1; } }</code></pre>
+
+      <h3>All layout properties</h3>
       <table>
         <thead><tr><th>Custom property</th><th>Default</th><th>What it sets</th></tr></thead>
         <tbody>
-          <tr><td><code>--swishy-per-view</code></td><td><code>1</code></td><td>Slides in view. Fractions show part of the next slide (<code>1.25</code>); <code>auto</code> lets every slide keep its own width.</td></tr>
+          <tr><td><code>--swishy-per-view</code></td><td><code>1</code></td><td>Slides in view on a wide slider (fewer on a narrow one, see <code>--swishy-min-width</code>). Fractions show part of the next slide (<code>1.25</code>); <code>auto</code> lets every slide keep its own width.</td></tr>
+          <tr><td><code>--swishy-min-width</code></td><td><code>240px</code> (less for 5+ per view)</td><td>The narrowest a slide gets: a narrower slider shows fewer, at least 1. <code>0px</code> always shows the full per view.</td></tr>
+          <tr><td><code>--swishy-from-1</code> … <code>-5</code><br><code>--swishy-per-view-1</code> … <code>-5</code></td><td>none</td><td>Your own steps: from this slider width (<code>600px</code>), this many slides (<code>2</code>)</td></tr>
           <tr><td><code>--swishy-gap</code></td><td><code>0px</code></td><td>Space between slides</td></tr>
           <tr><td><code>--swishy-peek</code></td><td><code>0px</code></td><td>Room at both sides, where the previous and next slides peek in</td></tr>
           <tr><td><code>--swishy-align</code></td><td><code>start</code></td><td><code>center</code> keeps the current slide in the middle</td></tr>
@@ -108,6 +175,7 @@ init();</code></pre>
           <tr><td><code>--swishy-dots-color</code></td><td><code>#333</code></td><td>The dots below a row (set it light on a dark page)</td></tr>
         </tbody>
       </table>
+      <p>The slider fills the width it is given, also as a flex item or in a centred column; a <code>width</code> or <code>max-width</code> of yours wins. Lengths need a unit: <code>16px</code>, not <code>16</code>.</p>
 
       <h2 id="effects">Effects</h2>
       <p>Set the effect with <code>data-swishy-effect</code> on the slider.</p>
@@ -197,7 +265,7 @@ init();</code></pre>
       <pre><code>.my-hero .swishy__set--mobile { --swishy-fit: contain; }</code></pre>
 
       <h2 id="options">Options</h2>
-      <p>Set options as attributes on the root, one per option in kebab-case (<code>data-swishy-stop-on-focus="true"</code>), as attributes on a set to override the root for that set, or in JavaScript with <code>swishy(el, { … })</code>, which applies to every set.</p>
+      <p>Options set how the slider behaves; its layout is CSS (see <a href="#layout">Layout</a>). Set options as attributes on the root, one per option in kebab-case (<code>data-swishy-stop-on-focus="true"</code>), as attributes on a set to override the root for that set, or in JavaScript with <code>swishy(el, { … })</code>, which applies to every set.</p>
       <table>
         <thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead>
         <tbody>
@@ -284,7 +352,7 @@ init();</code></pre>
           <tr><td><code>--swishy-focus</code></td><td><code>currentColor</code></td><td>The keyboard focus outline</td></tr>
         </tbody>
       </table>
-      <p>Row layout and focus properties are in <a href="#layout">Layout</a> and <a href="#effects">Effects</a>. Controls never get smaller than a 24 px target, whatever you set. Under a strict Content Security Policy, set <code>--swishy-ratio</code> in your stylesheet, not in a <code>style</code> attribute.</p>
+      <p>Row layout and focus properties are in <a href="#layout">Layout</a> and <a href="#effects">Effects</a>. Controls never get smaller than a 24 px target, whatever you set. Under a strict Content Security Policy, set <code>--swishy-ratio</code> and the layout properties in your stylesheet, not in a <code>style</code> attribute.</p>
 
       <h2 id="a11y">Accessibility</h2>
       <ul>
@@ -325,6 +393,7 @@ init();</code></pre>
         <thead><tr><th>Browser</th><th>Support</th></tr></thead>
         <tbody>
           <tr><td>Safari and iOS 15.4+, Chrome and Edge 100+, Firefox 100+</td><td>Full. Every change is tested in Chromium, WebKit and Firefox.</td></tr>
+          <tr><td>Chrome and Edge 100 to 124, Firefox 100 to 117, Safari and iOS 15.4 to 15.6</td><td>Full, except that a row always shows its full <code>--swishy-per-view</code>: it doesn't show fewer on a narrow row and ignores <code>--swishy-from-N</code> steps. Use media queries if these browsers matter to you.</td></tr>
           <tr><td>Safari and iOS 15.0 to 15.3</td><td>Works. Any focus inside the slider pauses autoplay, because these versions can't tell keyboard focus from a click.</td></tr>
         </tbody>
       </table>

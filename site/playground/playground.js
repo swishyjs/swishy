@@ -116,6 +116,7 @@ const WHY = {
   arrows: 'Arrows and autoplay are off: no buttons to style.',
   dots: 'Dots are off.',
   noArrows: 'Arrows are off.',
+  auto: 'Per view auto: every slide keeps its own width.',
 };
 const navOff = (s) => !s.arrows && !s.autoplay && 'arrows';
 const first = (sel) => (el) => el.querySelector(sel);
@@ -164,16 +165,42 @@ const PANEL = [
   ],
   [
     'Layout',
-    'Slides per view and spacing, as CSS variables. On a site, set them in your CSS with media queries.',
+    'Slides per view and spacing, as CSS variables. On a site, set them on a class in your stylesheet. A narrower slider shows fewer slides by itself: try the Phone and Tablet preview.',
     [
       {
         k: 'perView',
         v: '--swishy-per-view',
-        label: 'Per view',
+        label: 'Per view (on a wide slider)',
         type: 'seg',
         def: '',
         off: (s) => (STACKED(s) && 'scroll') || (s.effect === 'focus' && 'one'),
-        opts: ['', '1', '1.25', '1.5', '2', '3', '4', 'auto'].map((x) => [x, x || '1 (default)']),
+        opts: ['', '1', '1.25', '1.5', '2', '3', '4', '5', '6', '8', 'auto'].map((x) => [
+          x,
+          x || '1 (default)',
+        ]),
+      },
+      {
+        k: 'minW',
+        v: '--swishy-min-width',
+        label: 'Min slide width (a narrower slider shows fewer; 0 = always the per view)',
+        type: 'range',
+        unit: 'px',
+        min: 0,
+        max: 480,
+        step: 10,
+        def: '',
+        now: (el) =>
+          Math.round(Math.min(240, 960 / num(getComputedStyle(el).getPropertyValue('--swishy-per-view'), 1))),
+        off: (s) => (STACKED(s) && 'scroll') || (s.perView === 'auto' && 'auto'),
+      },
+      {
+        k: 'steps',
+        label:
+          'Your own steps: from this slider width, this many per view (up to 5). Below the first step: Per view',
+        type: 'steps',
+        def: [],
+        off: (s) =>
+          (STACKED(s) && 'scroll') || (s.effect === 'focus' && 'one') || (s.perView === 'auto' && 'auto'),
       },
       {
         k: 'gap',
@@ -593,6 +620,10 @@ const readAll = (el) => {
   const s = {};
   for (const c of CONTROLS) {
     if (c.content) continue;
+    if (c.type === 'steps') {
+      s[c.k] = readSteps(el);
+      continue;
+    }
     const raw = c.a ? el.getAttribute(c.a) : el.style.getPropertyValue(c.v).trim() || null;
     s[c.k] = c.type === 'bool' ? (raw === null ? c.def : raw !== 'false') : (raw ?? c.def);
   }
@@ -602,7 +633,36 @@ const readAll = (el) => {
   return s;
 };
 
+/** Steps 1 to 5 as [{ from: 600, pv: '2' }], from --swishy-from-N and --swishy-per-view-N in the style attribute. */
+const readSteps = (el) => {
+  const list = [];
+  for (let i = 1; i <= 5; i++) {
+    const from = el.style.getPropertyValue(`--swishy-from-${i}`).trim();
+    const pv = el.style.getPropertyValue(`--swishy-per-view-${i}`).trim();
+    if (from || pv) list.push({ from: num(from, ''), pv });
+  }
+  return list;
+};
+
+/** Writes the steps sorted by width and numbered from 1; a step without both values stays out of the HTML. */
+const writeSteps = (el, list) => {
+  for (let i = 1; i <= 5; i++) {
+    el.style.removeProperty(`--swishy-from-${i}`);
+    el.style.removeProperty(`--swishy-per-view-${i}`);
+  }
+  const done = list.filter((x) => x.from !== '' && x.pv !== '').sort((a, b) => a.from - b.from);
+  for (const [i, x] of done.slice(0, 5).entries()) {
+    el.style.setProperty(`--swishy-from-${i + 1}`, `${x.from}px`);
+    el.style.setProperty(`--swishy-per-view-${i + 1}`, String(x.pv));
+  }
+};
+
 const writeOne = (el, c, value) => {
+  if (c.type === 'steps') {
+    writeSteps(el, value);
+    if (el.getAttribute('style') === '') el.removeAttribute('style');
+    return;
+  }
   let out = value;
   if (c.type === 'bool') out = value === c.def ? null : String(value);
   else if (value === c.def || value === '') out = null;
@@ -678,6 +738,13 @@ function change(c, value, now = true) {
     const count = c.k === 'count' ? +value : +s.count || 8;
     el.replaceChildren(safeHtml(slidesHtml(kind, count), INERT).nodes);
     log('option', `slides: ${count} × ${kind}`);
+  } else if (c.type === 'steps') {
+    writeOne(el, c, value);
+    const steps = readSteps(el);
+    log(
+      'option',
+      steps.length ? `steps: ${steps.map((x) => `${x.pv} from ${x.from}px`).join(', ')}` : 'steps removed',
+    );
   } else {
     writeOne(el, c, value);
     const name = c.a ?? c.v;
@@ -775,6 +842,108 @@ for (const [title, about, list] of PANEL) {
         out.textContent = v || 'default';
         out.classList.toggle('pg-default', !v);
       };
+    } else if (c.type === 'steps') {
+      // Rows of [from px] → [per view] ×, + Add, and presets. Half-typed steps stay here until both are filled.
+      let draft = [];
+      const list = make('div', { className: 'pg-steps' });
+      const add = make('button', { type: 'button', className: 'pg-add' }, '+ Add a step');
+      const presets = make('div', { className: 'pg-seg' });
+      // [label, Per view below the first step, steps]
+      const PRESETS = [
+        ['None', '', []],
+        [
+          '1 → 2 → 3 → 4',
+          '1',
+          [
+            { from: 600, pv: '2' },
+            { from: 900, pv: '3' },
+            { from: 1200, pv: '4' },
+          ],
+        ],
+        ['1.25 → 2.5', '1.25', [{ from: 700, pv: '2.5' }]],
+        [
+          '2 → 4 → 6',
+          '2',
+          [
+            { from: 500, pv: '4' },
+            { from: 900, pv: '6' },
+          ],
+        ],
+      ];
+      const perView = CONTROLS.find((x) => x.k === 'perView');
+      const commit = (now) => change(c, draft, now);
+      for (const [text, base, steps] of PRESETS) {
+        const b = make('button', { type: 'button' }, text);
+        b.addEventListener('click', () => {
+          draft = steps.map((x) => ({ ...x }));
+          draw();
+          if (base) change(perView, base, false);
+          commit(true);
+        });
+        presets.append(b);
+      }
+      const draw = () => {
+        list.replaceChildren(
+          ...draft.map((x, i) => {
+            const from = make('input', {
+              type: 'number',
+              min: 0,
+              max: 4000,
+              step: 10,
+              value: x.from,
+              className: 'pg-num',
+            });
+            const pv = make('input', {
+              type: 'number',
+              min: 0.5,
+              max: 12,
+              step: 0.05,
+              value: x.pv,
+              className: 'pg-num',
+            });
+            from.setAttribute('aria-label', `Step ${i + 1}: from slider width, px`);
+            pv.setAttribute('aria-label', `Step ${i + 1}: slides per view`);
+            const del = make(
+              'button',
+              { type: 'button', className: 'pg-clear', title: 'Remove this step' },
+              '×',
+            );
+            from.addEventListener('input', () => {
+              x.from = from.value === '' ? '' : +from.value;
+              commit(false);
+            });
+            pv.addEventListener('input', () => {
+              x.pv = pv.value;
+              commit(false);
+            });
+            del.addEventListener('click', () => {
+              draft.splice(i, 1);
+              draw();
+              commit(true);
+            });
+            return make('div', { className: 'pg-step' }, 'from ', from, ' px → ', pv, ' per view ', del);
+          }),
+        );
+        add.dataset.full = String(draft.length >= 5);
+        add.disabled = draft.length >= 5;
+      };
+      add.addEventListener('click', () => {
+        const last = draft.at(-1);
+        draft.push({
+          from: last ? +last.from + 300 : 600,
+          pv: last ? String(Math.floor(+last.pv) + 1) : '2',
+        });
+        draw();
+        commit(true);
+      });
+      input = make('div', { className: 'pg-steps-box', role: 'group' }, presets, list, add);
+      // From the HTML box, unless a step is being typed here or is still half filled.
+      show = (v) => {
+        if (input.contains(document.activeElement)) return;
+        if (draft.some((x) => x.from === '' || x.pv === '')) return;
+        draft = v.map((x) => ({ ...x }));
+        draw();
+      };
     } else {
       input = make('input', { type: 'text', placeholder: c.ph, className: 'pg-text' });
       input.addEventListener('input', () => change(c, input.value, false));
@@ -810,9 +979,32 @@ function refresh() {
     row.classList.toggle('pg-off', !!off);
     why.textContent = off ? WHY[off] : '';
     for (const x of input.matches('input,button') ? [input] : input.querySelectorAll('input,button'))
-      x.disabled = !!off;
+      x.disabled = !!off || x.dataset.full === 'true';
   }
   perf();
+}
+
+// What the slider shows now (measured by this page; Swishy measures nothing): "Showing 3 per view at 812 px".
+{
+  const shown = make('p', { className: 'pg-about pg-shown' });
+  views.steps?.row.closest('details').append(shown);
+  setInterval(() => {
+    const row = live.querySelector('.swishy');
+    const slide =
+      row && [...row.children].find((x) => !x.matches('.swishy__nav,.swishy__toggle,.swishy__copy,style'));
+    let text = '';
+    if (slide && !row.classList.contains('swishy__set--live')) {
+      const cs = getComputedStyle(row);
+      const w = row.clientWidth - num(cs.paddingLeft, 0) - num(cs.paddingRight, 0);
+      const gap = num(cs.columnGap, 0);
+      const n = Math.round(((w + gap) / (slide.getBoundingClientRect().width + gap)) * 100) / 100;
+      text =
+        cs.getPropertyValue('--swishy-per-view').trim() === 'auto'
+          ? `Showing: every slide at its own width (slider ${Math.round(w)} px)`
+          : `Showing now: ${n} per view (slider ${Math.round(w)} px wide)`;
+    }
+    if (shown.textContent !== text) shown.textContent = text;
+  }, 300);
 }
 
 // ---------------------------------------------------------------- performance and what Swishy is doing

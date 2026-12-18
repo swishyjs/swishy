@@ -4,8 +4,8 @@ Tiny, fast sliders from plain HTML: rows of images or cards with one class, and 
 
 **[Docs](https://swishyjs.github.io/swishy/docs.html)** · **[Demo](https://swishyjs.github.io/swishy/demo/)** · **[Playground](https://swishyjs.github.io/swishy/playground/)**
 
-- **Small:** 5.6 kB of JavaScript with everything in, 2.7 kB for the core, 1.8 kB of CSS (minified and gzipped).
-- **Plain HTML:** `class="swishy"` on any row of slides. Layout is CSS variables, effects are one attribute.
+- **Small:** 5.7 kB of JavaScript with everything in, 2.7 kB for the core, 2 kB of CSS (minified and gzipped).
+- **Plain HTML:** `class="swishy"` on any row of slides. Layout is CSS variables (right at first paint, responsive to the slider's own width), effects are one attribute.
 - **Fast:** native scrolling, the first slide needs no JavaScript, nothing shifts (CLS 0), lazy images, and nothing runs in a hidden tab or off screen.
 - **Accessible:** carousel semantics for screen readers, keyboard support, a pause button for autoplay and reduced motion.
 - **Safe:** no `eval`, no `innerHTML`, works under a strict Content Security Policy.
@@ -25,12 +25,13 @@ Download `swishy.iife.js` and `swishy.css` from the [latest release](https://git
 </section>
 ```
 
-More per view, a gap, peek and centre mode are CSS variables:
+Layout is CSS variables, set on a class of your own in your stylesheet (or inline, for values a CMS picks per slider). It is right at first paint, with no JavaScript setup and no layout shift:
 
 ```css
-.photos { --swishy-per-view: 1; --swishy-gap: 16px; }
-@media (min-width: 768px) { .photos { --swishy-per-view: 3; } }
+.photos { --swishy-per-view: 4; --swishy-gap: 16px; }
 ```
+
+That row shows 4 photos when it is wide and fewer when it is narrow, so a photo never gets narrower than 240px: 1 on a phone. It follows the slider's own width, not the screen's, with no media queries. Choose your own steps with `--swishy-from-1: 600px; --swishy-per-view-1: 2;` (up to 5), or the minimum with `--swishy-min-width`. [Why CSS and not JavaScript options](https://swishyjs.github.io/swishy/docs.html#layout).
 
 Add `data-swishy-effect="focus"`, `"fade"` or an effect of your own, and `data-swishy-autoplay="5000"` for autoplay. Hero banners with separate desktop and mobile slides, where the other set downloads nothing, are in the [docs](https://swishyjs.github.io/swishy/docs.html#markup).
 
@@ -40,7 +41,7 @@ The same hero banner with nine popular sliders, loaded like a phone on slow 4G: 
 
 ## Browser support
 
-Safari and iOS 15.4+, Chrome and Edge 100+, Firefox 100+. Safari and iOS 15.0 to 15.3 work with one difference, described in the docs.
+Safari and iOS 15.4+, Chrome and Edge 100+, Firefox 100+. Showing fewer slides on a narrow row needs Chrome 125, Safari 16 or Firefox 118; older browsers show the full per view. Safari and iOS 15.0 to 15.3 work with one difference, described in the docs.
 
 ## Development
 
