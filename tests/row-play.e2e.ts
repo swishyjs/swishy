@@ -24,15 +24,17 @@ const log = (page: Page, id: string) =>
 
 const blur = (filter: string) => Number(/blur\(([-\d.e]+)px\)/.exec(filter)?.[1] ?? 0);
 
-test.describe('autoplay on card rows', () => {
-  // The mouse starts at (0, 0), which is on #play (the first row, no page margin). Chromium on Linux counts that as
-  // hovering, and autoplay rightly pauses on hover, so park the mouse below the rows first.
-  test.beforeEach(async ({ page }) => {
-    await page.mouse.move(1279, 719);
-  });
+/** Opens row-play.html with the mouse parked below the rows. The mouse starts at (0, 0), on #play (the first row, no
+ * page margin), and autoplay rightly pauses on hover. Moved after the page has loaded: a move made before is lost
+ * when Chromium starts the new page. */
+const openAway = async (page: Page, width: number) => {
+  await open(page, 'row-play', width);
+  await page.mouse.move(0, 790);
+};
 
+test.describe('autoplay on card rows', () => {
   test('with loop: moves one page each time and keeps going forward through the loop', async ({ page }) => {
-    await open(page, 'row-play', 1280);
+    await openAway(page, 1280);
     await record(page, 'play');
     await expect
       .poll(async () => (await log(page, 'play')).slice(0, 3), { timeout: 8000 })
@@ -56,7 +58,7 @@ test.describe('autoplay on card rows', () => {
   });
 
   test('a scroll event after the scroll ended never leaves autoplay paused', async ({ page }) => {
-    await open(page, 'row-play', 1280);
+    await openAway(page, 1280);
     await record(page, 'play');
     // Right after a move has settled, a stray scroll event with no end event after it (event order on a slow
     // device). Autoplay must still make its next move.
@@ -80,7 +82,7 @@ test.describe('autoplay on card rows', () => {
   });
 
   test('without loop: the arrows stop at the end, autoplay rewinds to the first slide', async ({ page }) => {
-    await open(page, 'row-play', 1280);
+    await openAway(page, 1280);
     await record(page, 'back');
     await expect
       .poll(async () => (await log(page, 'back')).slice(0, 3), { timeout: 8000 })
@@ -230,7 +232,16 @@ test.describe('focus effect (data-swishy-effect="focus")', () => {
           x: r.scrollLeft,
         };
       });
-    const before = await edges();
+    // On a slow machine the row may still be moving to its first slide (past the loop copies): wait until it's still.
+    let before = await edges();
+    await expect
+      .poll(async () => {
+        const was = before.x;
+        await page.waitForTimeout(100);
+        before = await edges();
+        return before.x === was && before.x > 0;
+      })
+      .toBe(true);
     expect({ ...before, x: 0 }).toEqual({ left: 0, right: 0, x: 0 });
     await page.focus('#focus .swishy__arrow--next');
     await page.focus('#focus .swishy__arrow--prev');
