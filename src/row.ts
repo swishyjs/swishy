@@ -42,9 +42,10 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
   const ratio = new Map<Element, number>();
   const source = new Map<Element, number>();
   let before: HTMLElement[] = [];
-  let after: HTMLElement[] = [];
+  const after: HTMLElement[] = [];
   let index = 0;
-  let n = 0;
+  /** The row's width when the loop's copies were last counted: a wider row (resize, rotation) shows more slides. */
+  let wide = 0;
   let x0: number | undefined;
   let s0 = 0;
   let dragged = false;
@@ -97,21 +98,31 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
   };
 
   /**
-   * Makes the loop's copies on the first interaction: as many at each end as slides (partly) in view, plus one.
-   * Inserting before the first slide shifts the row, so the scroll moves by the same amount at once: what is under
-   * the pointer stays there. `end` (during a scroll) adds only the copies after the last slide.
+   * Makes the loop's copies on the first interaction: as many at each end as slides (partly) in view, plus one, and
+   * more once the row has grown (per view follows its width). Inserting before the first slide shifts the row, so
+   * the scroll moves by the same amount at once: what is under the pointer stays there. `end` (during a scroll)
+   * adds only the copies after the last slide.
    */
+  /** Copies after the last slide, up to `k` of them (one set at most). */
+  const grow = (k: number) => {
+    const more = slides.slice(after.length, k).map((_, i) => copy(after.length + i));
+    root.append(...more);
+    after.push(...more);
+  };
+
   const ensure = (end?: boolean) => {
     if (!o.loop || total < 2 || (!after.length && root.scrollWidth <= root.clientWidth + 1)) return;
-    if (!after.length) {
-      n = Math.min(total, view(true).length + 1);
-      after = slides.slice(0, n).map((_, i) => copy(i));
-      root.append(...after);
+    const w = root.clientWidth;
+    if (w > wide) {
+      wide = w;
+      grow(view(true).length + 1);
     }
-    if (end || before.length) return;
+    if (end || before.length >= after.length) return;
+    const k = total - after.length;
     const x = rect(first).left;
-    before = slides.slice(total - n).map((_, k) => copy(total - n + k));
-    first.before(...before);
+    const more = slides.slice(k, total - before.length).map((_, i) => copy(k + i));
+    (before[0] ?? first).before(...more);
+    before = [...more, ...before];
     // Chrome keeps the snapped card in place by itself (then this is 0); other browsers need the move.
     to(rect(first).left - x, true);
   };
@@ -128,7 +139,10 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
     const v = view();
     const by = +getComputedStyle(root).getPropertyValue('--swishy-step') || v.length || 1;
     const at = all().indexOf(v[0] as HTMLElement);
-    go((at < 0 ? before.length + index : at) + (back ? -by : by));
+    const p = (at < 0 ? before.length + index : at) + (back ? -by : by);
+    // From the last slides, the next page can reach past the copies made so far: make the ones it shows.
+    if (after.length && !back) grow(p + v.length - before.length - total);
+    go(p);
   };
 
   const goTo = (i: number) => {

@@ -15,6 +15,24 @@ import * as esbuild from 'esbuild';
 // min+gzip budgets in bytes (1 kB = 1000 B). See CONTRIBUTING.md.
 const BUDGETS = { core: 3200, all: 6000, css: 2000 };
 
+/**
+ * esbuild keeps the space after a var() fallback's comma and after a custom property's colon. CSS ignores both,
+ * so they are dropped from the written stylesheets (about 25 B gzipped). Runs after every build, also in watch mode.
+ */
+const tightCss = {
+  name: 'tight-css',
+  setup(build) {
+    build.onEnd(() => {
+      const dir = build.initialOptions.outdir;
+      for (const f of readdirSync(dir).filter((name) => name.endsWith('.css'))) {
+        const css = readFileSync(`${dir}/${f}`, 'utf8');
+        const tight = css.replace(/(var\(--[\w-]+),\s+/g, '$1,').replace(/(--[\w-]+):\s+/g, '$1:');
+        if (tight !== css) writeFileSync(`${dir}/${f}`, tight);
+      }
+    });
+  },
+};
+
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
 const banner = `/*! Swishy v${version} | MIT */`;
 const shared = {
@@ -38,6 +56,7 @@ const builds = [
       { in: 'src/base.css', out: 'base' },
       { in: 'src/controls.css', out: 'controls' },
     ],
+    plugins: [tightCss],
   },
   {
     ...shared,

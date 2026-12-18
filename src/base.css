@@ -112,8 +112,10 @@
    here, so the first paint is final (CLS 0) and the row works without JS. The browser's own scroll moves it, so
    touch swipe, momentum and snapping are native. The site sets cards per view, gap, side peek, alignment and step
    (--swishy-step: 1, read by JS on click) with its own media queries. A per-view that isn't a number (auto) leaves
-   each card its own width. Gap and peek need a unit (16px, not 16). */
+   each card its own width. Gap and peek need a unit (16px, not 16). The row is a size container, so per view also
+   follows the row's own width with no media query (below). */
 .swishy:not([data-swishy]) {
+  container-type: inline-size;
   display: flex;
   gap: var(--swishy-gap, 0px);
   padding-inline: var(--swishy-peek, 0px);
@@ -126,6 +128,14 @@
   scrollbar-width: none;
 }
 
+/* A size container takes no width from its slides, so the row fills the width it is given, also as a flex item or in
+   a centred column. :where(): any width of the site's own wins. */
+:where(.swishy:not([data-swishy])) {
+  width: -moz-available;
+  /* biome-ignore lint/suspicious/noDuplicateProperties: Firefox before 145 knows only the line above */
+  width: -webkit-fill-available;
+}
+
 .swishy:not([data-swishy])::-webkit-scrollbar {
   display: none;
 }
@@ -133,12 +143,48 @@
 .swishy:not([data-swishy]) > * {
   box-sizing: border-box;
   flex: none;
-  flex-basis: calc(
-    (100% - (var(--swishy-per-view, 1) - 1) * var(--swishy-gap, 0px)) /
-    var(--swishy-per-view, 1)
-  );
+  flex-basis: calc((100% + var(--swishy-gap, 0px)) / var(--swishy-per-view, 1) - var(--swishy-gap, 0px));
   min-width: 0;
   scroll-snap-align: var(--swishy-align, start);
+}
+
+/* Responsive per view, in CSS only (no JS, final at first paint), from the row's own width (100cqw). tan(atan2(a, b))
+   is a / b as a plain number.
+   Wanted (--swishy-n): --swishy-per-view, raised to --swishy-per-view-N once the row is --swishy-from-N wide (N = 1
+   to 5, in any order; a step not reached comes out below 0, so max() skips it).
+   Shown: as many as fit at --swishy-min-width each, at least 1, at most the wanted count, which keeps its fraction
+   (1.25 stays a quarter of a peek). The count is 1 / tan(atan2(min, width)), so a minimum of 0 fits any number (off).
+   The default minimum is 240px, or 960px / per view for 5 and more, so those keep their count on a desktop row.
+   Browsers without these functions keep a fixed per view (the rule above). */
+@supports (width: mod(1cqw, 1px)) {
+  .swishy:not([data-swishy]) > * {
+    /* biome-ignore format: a custom property's value is shipped as written, so it has no spaces */
+    --swishy-n: max(var(--swishy-per-view,1),min(var(--swishy-per-view-1,0),tan(atan2(100cqw - var(--swishy-from-1,1e5px),1px))*1e9 + 1e6),min(var(--swishy-per-view-2,0),tan(atan2(100cqw - var(--swishy-from-2,1e5px),1px))*1e9 + 1e6),min(var(--swishy-per-view-3,0),tan(atan2(100cqw - var(--swishy-from-3,1e5px),1px))*1e9 + 1e6),min(var(--swishy-per-view-4,0),tan(atan2(100cqw - var(--swishy-from-4,1e5px),1px))*1e9 + 1e6),min(var(--swishy-per-view-5,0),tan(atan2(100cqw - var(--swishy-from-5,1e5px),1px))*1e9 + 1e6));
+    flex-basis: calc(
+      (100% + var(--swishy-gap, 0px)) /
+      min(
+        var(--swishy-n),
+        mod(var(--swishy-n), 1) +
+        max(
+          1,
+          round(
+            1 /
+            tan(
+              atan2(
+                var(--swishy-min-width, min(240px, 960px / var(--swishy-n))) +
+                var(--swishy-gap, 0px),
+                100cqw +
+                var(--swishy-gap, 0px)
+              )
+            ) -
+            0.499,
+            1
+          )
+        )
+      ) -
+      var(--swishy-gap, 0px)
+    );
+  }
 }
 
 /* Only the buttons in the controls' overlay take clicks. */
