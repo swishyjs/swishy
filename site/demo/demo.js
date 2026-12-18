@@ -67,7 +67,13 @@ function rebuild(demo) {
 for (const live of document.querySelectorAll('.demo .live')) {
   // Read as text, never cloned: a clone of the live DOM would start downloading its images in some browsers.
   const scripts = [...live.querySelectorAll('script')];
-  const html = dedent(live.innerHTML.replace(/\s*<script\b[\s\S]*?<\/script>/gi, ''));
+  const text = (t) => t.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  const html = dedent(
+    [...live.childNodes]
+      .filter((n) => n.nodeName !== 'SCRIPT')
+      .map((n) => (n.nodeType === 1 ? n.outerHTML : n.nodeType === 3 ? text(n.textContent) : ''))
+      .join(''),
+  );
   const js = scripts.length ? dedent(scripts.map((s) => s.textContent).join('\n')) : '';
 
   const markup = area(html, 'HTML and CSS');
