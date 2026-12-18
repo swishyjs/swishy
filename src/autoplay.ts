@@ -7,7 +7,7 @@ const PAUSED = 'swishy__toggle--paused';
  * Optional module `swishy/autoplay`. One `setTimeout` and a mask of pause reasons:
  * the timer runs only while the mask is 0, and it is cleared the moment any reason is added, so nothing runs in
  * a hidden tab, off screen or for a stopped set. Every change of slide (by the timer or the user) restarts the
- * full delay. Without loop, it stops at the last slide.
+ * full delay. Without loop, after the last slide it goes back to the first (backwards, MJ 2026-12-15).
  *
  * Automatic reasons: mouse hover, keyboard focus inside (`:focus-visible`, so a mouse click on an arrow doesn't
  * count), a hidden tab, off screen (core's IntersectionObserver), and other modules through `ctx.pause` (MEDIA).
@@ -38,7 +38,12 @@ export const autoplay: Module = (ctx) => {
     clearTimeout(timer);
     // The live region is off while it rotates, so a screen reader isn't interrupted every few seconds.
     set.setAttribute('aria-live', m ? 'polite' : 'off');
-    if (!m && !signal.aborted) timer = setTimeout(() => goTo(index() + 1, false), o.autoplay);
+    if (!m && !signal.aborted)
+      timer = setTimeout(() => {
+        const i = index() + 1;
+        const end = !o.loop && i >= slides.length;
+        goTo(end ? 0 : i, end);
+      }, o.autoplay);
   };
   // A call that changes nothing (play() while playing, focus leaving after a mouse click) keeps the timer as is.
   const pause = (reason: number, on: boolean) => {

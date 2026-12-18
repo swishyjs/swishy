@@ -20,7 +20,7 @@ export interface Engine {
 }
 
 /** Dispatches `swishy:{name}` on the root (a CustomEvent that doesn't bubble). */
-const emit = (root: HTMLElement, name: string, detail: object): void => {
+export const emit = (root: HTMLElement, name: string, detail: object): void => {
   root.dispatchEvent(new CustomEvent(`swishy:${name}`, { detail }));
 };
 
@@ -29,7 +29,7 @@ const emit = (root: HTMLElement, name: string, detail: object): void => {
  * are removed, so a banner is never requested twice. `low` marks banners loaded ahead, so they never compete
  * with the LCP banner. Video is left to the media module.
  */
-const load = (slide: HTMLElement | undefined, low?: boolean): void => {
+export const load = (slide: HTMLElement | undefined, low?: boolean): void => {
   for (const el of slide?.querySelectorAll<HTMLImageElement>(
     'img[data-src],img[data-srcset],picture>source[data-srcset]',
   ) ?? []) {
@@ -46,8 +46,13 @@ const load = (slide: HTMLElement | undefined, low?: boolean): void => {
  * Starts one set at slide 1: marks it live, builds its controls, runs the registered modules and announces it.
  * Does no layout read.
  */
-export const startSet = (root: HTMLElement, set: HTMLElement, o: Options, modules: Module[]): Engine => {
-  const slides = [...set.querySelectorAll<HTMLElement>(':scope>.swishy__slide')];
+export const startSet = (
+  root: HTMLElement,
+  set: HTMLElement,
+  o: Options,
+  modules: Module[],
+  slides = [...set.querySelectorAll<HTMLElement>(':scope>.swishy__slide')],
+): Engine => {
   const total = slides.length;
   let index = 0;
   let leaving: HTMLElement | undefined;

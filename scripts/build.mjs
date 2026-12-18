@@ -1,6 +1,6 @@
 // Builds ESM + IIFE + CSS + .d.ts into dist/, then fails if a size budget is exceeded.
 // Files (sites load only what they use):
-//   swishy.js (ESM core) + swipe.js and autoplay.js (ESM optional modules), registered with use()
+//   swishy.js (ESM core) + swipe.js, autoplay.js and row.js (ESM optional modules), registered with use()
 //   swishy.iife.js (<script>, core + every module) and swishy.core.iife.js (<script>, core only)
 //   swishy.css (all) = base.css (layout, effects, sets, swipe) + controls.css (ready-styled arrows, dots, toggle)
 // --serve: watch and serve the repo root on :8000 (or $PORT) for demo/ and tests/fixtures/ (no .d.ts, no budgets).
@@ -13,7 +13,7 @@ import { gzipSync } from 'node:zlib';
 import * as esbuild from 'esbuild';
 
 // min+gzip budgets in bytes (1 kB = 1000 B). See CONTRIBUTING.md.
-const BUDGETS = { core: 3000, all: 5000, css: 1500 };
+const BUDGETS = { core: 3200, all: 6000, css: 2000 };
 
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
 const banner = `/*! Swishy v${version} | MIT */`;
@@ -33,6 +33,7 @@ const builds = [
       { in: 'src/index.ts', out: 'swishy' },
       { in: 'src/swipe.ts', out: 'swipe' },
       { in: 'src/autoplay.ts', out: 'autoplay' },
+      { in: 'src/row.ts', out: 'row' },
       { in: 'src/swishy.css', out: 'swishy' },
       { in: 'src/base.css', out: 'base' },
       { in: 'src/controls.css', out: 'controls' },
@@ -71,6 +72,7 @@ function checkSizes(dir = 'dist') {
     ['all JS (<script>, swishy.iife.js)', file('swishy.iife.js'), BUDGETS.all],
     ['  module: swipe.js', file('swipe.js'), BUDGETS.all],
     ['  module: autoplay.js', file('autoplay.js'), BUDGETS.all],
+    ['  module: row.js', file('row.js'), BUDGETS.all],
     ['CSS (all, swishy.css)', file('swishy.css'), BUDGETS.css],
     ['  CSS base.css', file('base.css'), BUDGETS.css],
     ['  CSS controls.css', file('controls.css'), BUDGETS.css],

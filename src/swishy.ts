@@ -23,6 +23,23 @@ export const swishy = (root: HTMLElement, options: Partial<Options> = {}): Insta
   let live: Engine | undefined;
   // A set with 0 slides never starts: no classes, listener, observer or events.
   const sets = [...root.querySelectorAll<HTMLElement>(':scope>.swishy__set')];
+  // Plain HTML (class swishy, no data-swishy, no sets): every direct child is a slide. Effects that scroll (slide,
+  // focus) need the row module (swishy/row); any other effect (fade, up, down, or a CSS-only one of your own)
+  // stacks the slides like a banner set, with the root as the set, and needs only the core.
+  const plain = !sets.length && root.matches('.swishy:not([data-swishy])');
+  if (plain) {
+    const o = parseOptions(options, root.dataset, {});
+    const row = modules.find((m) => m.row)?.row;
+    live = /^(slide|focus)$/.test(o.effect)
+      ? row?.(root, o, modules)
+      : startSet(
+          root,
+          root,
+          o,
+          modules,
+          [...root.children].filter((el): el is HTMLElement => !el.matches('script,style,template')),
+        );
+  }
   const stops = sets
     .filter((set) => set.querySelector(':scope>.swishy__slide'))
     .map((set) => {
@@ -52,6 +69,7 @@ export const swishy = (root: HTMLElement, options: Partial<Options> = {}): Insta
     pause: () => live?.pause(USER, true),
     destroy() {
       ac.abort();
+      if (plain) live?.stop();
       for (const stop of stops) stop();
       instances.delete(root);
     },
@@ -62,6 +80,9 @@ export const swishy = (root: HTMLElement, options: Partial<Options> = {}): Insta
   return instance;
 };
 
-/** Starts every `[data-swishy]` inside `container` (for markup injected later) and returns their instances. */
+/**
+ * Starts every `[data-swishy]` and every `.swishy` card row inside `container` (for markup injected later) and
+ * returns their instances.
+ */
 export const init = (container: ParentNode = document): Instance[] =>
-  [...container.querySelectorAll<HTMLElement>('[data-swishy]')].map((el) => swishy(el));
+  [...container.querySelectorAll<HTMLElement>('[data-swishy],.swishy')].map((el) => swishy(el));

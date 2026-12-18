@@ -9,3 +9,6 @@ coverage/
 test-results/
 playwright-report/
 _site/
+
+# Internal plans: local only, never pushed (the repo is public)
+plans/

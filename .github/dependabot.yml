@@ -1,16 +1,22 @@
+# Weekly, grouped, and only versions that have been out for a week (a bad release is usually pulled by then).
+# Security fixes don't wait: Dependabot security updates open them straight away.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       dev:
         patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]

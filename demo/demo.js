@@ -9,8 +9,9 @@ const el = target ? root.querySelector(target) : root;
 const form = document.getElementById('settings');
 
 for (const [name, value] of params) {
-  if (!form.elements[name]) continue; // only the form's own fields
-  form.elements[name].value = value;
+  const field = form.elements.namedItem(name); // only the form's own fields (never __proto__ and the like)
+  if (!field) continue;
+  field.value = value;
   if (name !== 'target' && value !== '') el.setAttribute(`data-swishy-${name}`, value);
 }
 

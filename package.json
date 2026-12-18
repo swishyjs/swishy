@@ -43,6 +43,10 @@
       "types": "./dist/autoplay.d.ts",
       "default": "./dist/autoplay.js"
     },
+    "./row": {
+      "types": "./dist/row.d.ts",
+      "default": "./dist/row.js"
+    },
     "./css": "./dist/swishy.css",
     "./css/base": "./dist/base.css",
     "./css/controls": "./dist/controls.css",
@@ -54,7 +58,9 @@
     "site": "node scripts/build.mjs --site --serve",
     "test": "vitest run",
     "test:browser": "playwright test",
-    "check": "biome check && tsc && npm run build && npm test"
+    "check": "biome check && tsc && npm run build && npm test",
+    "check:private": "node scripts/check-private.mjs",
+    "hooks": "git config core.hooksPath scripts/hooks"
   },
   "devEngines": {
     "runtime": {

@@ -607,6 +607,81 @@ test('--swishy-arrow-w / -h size the arrows only; arrows and the toggle never go
   ]);
 });
 
+test('--swishy-arrow-y places the arrows from top to bottom inside the 8px edge, on banners and rows', async ({
+  page,
+}) => {
+  // Top and bottom gaps of the next arrow in the area it sits in (the set on a banner, the row's overlay on a row).
+  const gaps = () =>
+    page.$eval('.swishy__arrow--next', (el) => {
+      const nav = el.closest('.swishy__nav') as HTMLElement;
+      const area = (getComputedStyle(nav).display === 'contents' ? nav.parentElement : nav) as HTMLElement;
+      const a = el.getBoundingClientRect();
+      const b = area.getBoundingClientRect();
+      return [Math.round(a.top - b.top), Math.round(b.bottom - a.bottom)];
+    });
+  for (const open_ of [() => open(page, 'shared', 1280), () => page.goto('/tests/fixtures/row.html')]) {
+    await open_();
+    await page.waitForSelector('.swishy__arrow--next');
+    const [t = 0, b = 0] = await gaps();
+    expect(Math.abs(t - b)).toBeLessThanOrEqual(1);
+    await theme(page, '.swishy { --swishy-arrow-y: 0%; }');
+    expect((await gaps())[0]).toBe(8);
+    await theme(page, '.swishy { --swishy-arrow-y: 100%; }');
+    expect((await gaps())[1]).toBe(8);
+  }
+});
+
+test('arrows at the bottom with autoplay: the play button moves beside the prev arrow, never over it', async ({
+  page,
+}) => {
+  const covered = () =>
+    page.$$eval('.swishy__arrow, .swishy__toggle', (els) =>
+      els
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+          return at === el || el.contains(at) ? '' : el.className;
+        })
+        .filter(Boolean),
+    );
+  const toggleX = () => page.$eval('.swishy__toggle', (el) => Math.round(el.getBoundingClientRect().left));
+  for (const open_ of [
+    () => open(page, 'shared', 1280, { attrs: 'data-swishy-autoplay="5000"' }),
+    () => page.goto('/tests/fixtures/row-play.html'),
+  ]) {
+    await open_();
+    await page.waitForSelector('.swishy__toggle');
+    const x = await toggleX();
+    await theme(page, '.swishy { --swishy-arrow-y: 50%; }');
+    expect(await toggleX()).toBe(x);
+    await theme(page, '.swishy { --swishy-arrow-y: 100%; }');
+    expect(await toggleX()).toBe(x + 52);
+    expect(await covered()).toEqual([]);
+  }
+});
+
+test('--swishy-radius shapes the buttons; hover colours for buttons and dots', async ({ page }) => {
+  await open(page, 'shared', 1280);
+  const style = (sel: string, prop: string, pseudo?: string) =>
+    page.$eval(sel, (el, [p, ps]) => getComputedStyle(el, ps).getPropertyValue(p), [prop, pseudo] as const);
+  expect(await style('.swishy__arrow--next', 'border-radius')).toBe('50%');
+  await theme(
+    page,
+    '.swishy { --swishy-radius: 0; --swishy-bg-hover: rgb(200, 0, 0); --swishy-dot-hover: rgb(0, 0, 200); }',
+  );
+  expect(await style('.swishy__arrow--next', 'border-radius')).toBe('0px');
+  const at = async (sel: string) => {
+    const r = (await page.$eval(sel, (el) => el.getBoundingClientRect().toJSON())) as DOMRect;
+    await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+  };
+  await at('.swishy__arrow--next');
+  await expect.poll(() => style('.swishy__arrow--next', 'background-color')).toBe('rgb(200, 0, 0)');
+  await at('.swishy__dot:not([aria-current])');
+  await expect
+    .poll(() => style('.swishy__dot:not([aria-current]):hover', 'background-color', '::before'))
+    .toBe('rgb(0, 0, 200)');
+});
+
 test('a theme overrides the focus ring at the same specificity (no !important, no extra classes)', async ({
   page,
 }) => {

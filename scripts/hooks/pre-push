@@ -1,0 +1,23 @@
+#!/bin/sh
+# Before anything leaves this machine: no personal details (scripts/check-private.mjs) in the files or in the
+# commits being pushed, and no secrets in those commits (gitleaks, if installed). Turn on once per clone:
+#   npm run hooks
+# Skip once (emergencies only): git push --no-verify
+set -e
+cd "$(git rev-parse --show-toplevel)"
+zero=0000000000000000000000000000000000000000
+
+while read -r _ local_sha _ remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue # deleting a branch
+  if [ "$remote_sha" = "$zero" ]; then
+    set -- "$local_sha" --not --remotes # a new branch: every commit GitHub doesn't have yet
+  else
+    set -- "$remote_sha..$local_sha"
+  fi
+  node scripts/check-private.mjs "$@"
+  if command -v gitleaks >/dev/null 2>&1; then
+    gitleaks git --redact --no-banner --log-level warn --log-opts="$*" .
+  else
+    echo "pre-push: gitleaks not installed, secret scan skipped (brew install gitleaks)"
+  fi
+done

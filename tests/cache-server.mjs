@@ -3,7 +3,9 @@
 // page.route can't be used for cache tests: "Enabling routing disables http cache" (Playwright docs).
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { resolve, sep } from 'node:path';
 
+const ROOT = process.cwd();
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css' };
 
 export async function startCacheServer() {
@@ -17,7 +19,10 @@ export async function startCacheServer() {
       return;
     }
     try {
-      const body = await readFile(`.${path}`);
+      // Only files inside the repo, whatever ../ the URL holds.
+      const file = resolve(ROOT, `.${path}`);
+      if (!file.startsWith(ROOT + sep)) throw new Error('outside the repo');
+      const body = await readFile(file);
       res.setHeader('Content-Type', TYPES[path.split('.').pop()] ?? 'application/octet-stream').end(body);
     } catch {
       res.writeHead(404).end();

@@ -31,12 +31,29 @@
   height: var(--swishy-size, 44px);
   min-width: 24px;
   min-height: 24px;
-  border-radius: 50%;
+  border-radius: var(--swishy-radius, 50%);
   background: var(--swishy-bg, rgb(0 0 0 / 0.45));
 }
 
+/* Hover only where a pointer can hover, so a tap on a phone leaves no stuck colour. */
+@media (hover: hover) {
+  .swishy__arrow:enabled:hover,
+  .swishy__toggle:hover {
+    background: var(--swishy-bg-hover, rgb(0 0 0 / 0.7));
+  }
+
+  .swishy__dot:hover::before {
+    background: var(--swishy-dot-hover, currentColor);
+    opacity: 1;
+  }
+}
+
+/* --swishy-arrow-y: 0% top, 50% middle (default), 100% bottom, always inside the 8px edge. */
 .swishy__arrow {
-  align-self: center;
+  position: relative;
+  top: clamp(0px, var(--swishy-arrow-y, 50%) - 8px, 100% - 16px);
+  translate: 0 calc(-1 * var(--swishy-arrow-y, 50%));
+  align-self: start;
   width: var(--swishy-arrow-w, var(--swishy-size, 44px));
   height: var(--swishy-arrow-h, var(--swishy-size, 44px));
 }
@@ -91,8 +108,19 @@
   opacity: 1;
 }
 
-/* Autoplay toggle, bottom left: two bars (pause) or a triangle (play) while paused. */
+/* Autoplay toggle, bottom left: two bars (pause) or a triangle (play) while paused. With the arrows below the
+   middle (--swishy-arrow-y over 50%) it moves beside the prev arrow, so it never covers it: (y - 50%) * 999 is 0
+   or less up to the middle, and past it far more than the clamp lets through. */
 .swishy__toggle {
+  --swishy-shift: clamp(
+    0px,
+    (var(--swishy-arrow-y, 50%) - 50%) *
+    999,
+    var(--swishy-arrow-w, var(--swishy-size, 44px)) +
+    8px
+  );
+  position: relative;
+  inset-inline-start: var(--swishy-shift);
   align-self: end;
 }
 
@@ -118,4 +146,28 @@
 .swishy__toggle:focus-visible {
   outline: 2px solid var(--swishy-focus, currentColor);
   outline-offset: 2px;
+}
+
+/* Card rows: the dots go under the cards, in room kept from the first paint, so adding them shifts nothing (the
+   room is inside the row's padding, which the row doesn't clip). --swishy-dots-space: 0 puts them over the
+   slides, 8px up from the bottom as on banners (the offset is space - 8px + min(8px, space): 0 → -8px, and
+   from 8px on, the space itself). */
+.swishy:not([data-swishy]):not([data-swishy-dots="false"]) {
+  padding-bottom: var(--swishy-dots-space, 32px);
+}
+
+.swishy:not([data-swishy]) .swishy__dots {
+  margin: 0;
+  background: none;
+  transform: translateY(
+    calc(var(--swishy-dots-space, 32px) - 8px + min(8px, var(--swishy-dots-space, 32px)))
+  );
+}
+
+.swishy:not([data-swishy]) .swishy__dot {
+  color: var(--swishy-dots-color, #333);
+}
+
+.swishy:not([data-swishy]) .swishy__dot[aria-current]::before {
+  background: var(--swishy-accent, currentColor);
 }
