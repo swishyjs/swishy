@@ -7,7 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 
 - Responsive rows in CSS only: `--swishy-per-view` is the count on a wide row, and a narrower row shows fewer so a slide stays at least `--swishy-min-width` wide (240px by default, less for 5+ per view; `0px` turns it off). It follows the row's own width (a size container), not the screen's, and is right at first paint.
-- Your own steps: `--swishy-from-1` to `-5` with `--swishy-per-view-1` to `-5` (any order, fractions work).
+- Your own steps: `--swishy-from-1` to `-5` with `--swishy-per-view-1` to `-5`, numbered from 1 (widths in any order, fractions work). Steps are exact: the minimum width doesn't apply to them.
 - Docs: why layout is CSS and not JavaScript options, and stylesheet vs inline usage.
 
 ### Fixed
