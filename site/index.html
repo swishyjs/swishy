@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <title>Swishy: a tiny hero slider with separate desktop and mobile slides</title>
-  <meta property="og:title" content="Swishy: a tiny hero slider with separate desktop and mobile slides">
-  <meta property="og:description" content="A {{core}} B hero slider with separate desktop and mobile slide sets. The set that doesn't match the screen downloads nothing.">
+  <title>Swishy: tiny, fast sliders from plain HTML</title>
+  <meta property="og:title" content="Swishy: tiny, fast sliders from plain HTML">
+  <meta property="og:description" content="Sliders, carousels and hero banners from plain HTML: one class, native scrolling, zero dependencies, {{all}} B of JavaScript with everything in.">
   <meta property="og:image" content="https://swishyjs.github.io/swishy/og.png">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="description" content="A {{core}} B hero slider with separate desktop and mobile slide sets. The set that doesn't match the screen downloads nothing.">
+  <meta name="description" content="Sliders, carousels and hero banners from plain HTML: one class, native scrolling, zero dependencies, {{all}} B of JavaScript with everything in.">
   <link rel="preload" as="image" href="demo/img/desktop-1.svg" media="(min-width: 768px)" fetchpriority="high">
   <link rel="preload" as="image" href="demo/img/mobile-1.svg" media="(max-width: 767.98px)" fetchpriority="high">
   <link rel="stylesheet" href="dist/swishy.css">
@@ -23,17 +23,22 @@
     <a class="mark" href="./">Swishy</a>
     <nav aria-label="Site">
       <a href="docs.html">Docs</a>
-      <a href="compare.html">Compare</a>
-      <a href="examples/">Examples</a>
       <a href="demo/">Demo</a>
+      <a href="playground/">Playground</a>
+      <a href="compare.html">Compare</a>
       <a href="https://github.com/swishyjs/swishy">GitHub</a>
     </nav>
   </header>
 
   <main>
     <section class="intro wrap">
-      <h1>A hero slider that downloads only what the screen shows</h1>
-      <p>Give Swishy one set of banners for desktop and another for phones. The set that doesn't match the screen downloads nothing, and the whole slider is {{core}} B of JavaScript.</p>
+      <h1>Tiny, fast sliders from plain HTML</h1>
+      <p>Add <code>class="swishy"</code> to any row of images, cards or banners. Arrows, dots, swipe, autoplay and lazy images come with it, on the browser's own scrolling. No dependencies, and {{all}} B of JavaScript with everything in.</p>
+      <ul class="links">
+        <li><a class="button primary" href="docs.html">Docs</a></li>
+        <li><a class="button" href="demo/">Demo: every kind of slider</a></li>
+        <li><a class="button" href="playground/">Playground: every option, live</a></li>
+      </ul>
     </section>
 
     <section class="hero wrap" aria-label="Live example">
@@ -67,63 +72,44 @@
       <p class="ledger-note">Counted live from your browser's own network log. Resize the window past 768 px and watch the other set start at its first banner.</p>
     </section>
 
-    <section class="wrap" aria-labelledby="how">
-      <h2 id="how">What each screen downloads</h2>
-      <div class="diagrams">
-        <svg class="diagram" viewBox="0 0 480 256" role="img" aria-labelledby="laptop-title laptop-desc">
-          <title id="laptop-title">Downloads on a laptop</title>
-          <desc id="laptop-desc">Desktop banner 1 loads at once, banner 2 after the page has loaded, banner 3 only when it is shown. The mobile banners download nothing.</desc>
-          <text x="16" y="24">On a laptop</text>
-          <text class="small" x="16" y="58">Desktop set</text>
-          <rect class="now" x="16" y="68" width="140" height="64" rx="6"/><text class="on" x="28" y="98">Banner 1</text><text class="on" x="28" y="118">at once</text>
-          <rect class="later" x="170" y="68" width="140" height="64" rx="6"/><text x="182" y="98">Banner 2</text><text x="182" y="118">after load</text>
-          <rect class="wait" x="324" y="68" width="140" height="64" rx="6"/><text x="336" y="98">Banner 3</text><text class="small" x="336" y="118">when shown</text>
-          <text class="small" x="16" y="172">Mobile set</text>
-          <rect class="zero" x="16" y="182" width="140" height="64" rx="6"/><rect class="tag" x="28" y="200" width="38" height="24" rx="4"/><text class="tagtext" x="35" y="217">0 B</text>
-          <rect class="zero" x="170" y="182" width="140" height="64" rx="6"/><rect class="tag" x="182" y="200" width="38" height="24" rx="4"/><text class="tagtext" x="189" y="217">0 B</text>
-          <rect class="zero" x="324" y="182" width="140" height="64" rx="6"/><rect class="tag" x="336" y="200" width="38" height="24" rx="4"/><text class="tagtext" x="343" y="217">0 B</text>
-        </svg>
-        <svg class="diagram" viewBox="0 0 480 256" role="img" aria-labelledby="phone-title phone-desc">
-          <title id="phone-title">Downloads on a phone</title>
-          <desc id="phone-desc">Mobile banner 1 loads at once, banner 2 after the page has loaded, banner 3 only when it is shown. The desktop banners download nothing.</desc>
-          <text x="16" y="24">On a phone</text>
-          <text class="small" x="16" y="58">Desktop set</text>
-          <rect class="zero" x="16" y="68" width="140" height="64" rx="6"/><rect class="tag" x="28" y="86" width="38" height="24" rx="4"/><text class="tagtext" x="35" y="103">0 B</text>
-          <rect class="zero" x="170" y="68" width="140" height="64" rx="6"/><rect class="tag" x="182" y="86" width="38" height="24" rx="4"/><text class="tagtext" x="189" y="103">0 B</text>
-          <rect class="zero" x="324" y="68" width="140" height="64" rx="6"/><rect class="tag" x="336" y="86" width="38" height="24" rx="4"/><text class="tagtext" x="343" y="103">0 B</text>
-          <text class="small" x="16" y="172">Mobile set</text>
-          <rect class="now" x="16" y="182" width="140" height="64" rx="6"/><text class="on" x="28" y="212">Banner 1</text><text class="on" x="28" y="232">at once</text>
-          <rect class="later" x="170" y="182" width="140" height="64" rx="6"/><text x="182" y="212">Banner 2</text><text x="182" y="232">after load</text>
-          <rect class="wait" x="324" y="182" width="140" height="64" rx="6"/><text x="336" y="212">Banner 3</text><text class="small" x="336" y="232">when shown</text>
-        </svg>
-      </div>
-      <p class="ledger-note">"After load" waits for the page's load event and for the slider to be near the screen. Set how many banners load ahead with <code>preload</code>.</p>
+    <section class="wrap" aria-labelledby="rows">
+      <h2 id="rows">One class, any slider</h2>
+      <p>Every direct child is a slide. Slides per view, gap, peek and centring are CSS variables, so breakpoints are your own media queries. Effects are one attribute: Slide, Focus, Fade or one of your own in a CSS rule.</p>
+      <section class="swishy home-row" data-swishy-effect="focus" aria-label="Photos">
+        <div><img src="demo/img/photo-1.svg" width="800" height="600" alt="Sample 1" loading="lazy"></div>
+        <div><img data-src="demo/img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
+        <div><img data-src="demo/img/photo-3.svg" width="800" height="600" alt="Sample 3"></div>
+        <div><img data-src="demo/img/photo-4.svg" width="800" height="600" alt="Sample 4"></div>
+        <div><img data-src="demo/img/photo-5.svg" width="800" height="600" alt="Sample 5"></div>
+      </section>
+      <pre><code>&lt;section class="swishy" data-swishy-effect="focus" aria-label="Photos"&gt;
+  &lt;div&gt;&lt;img src="photo-1.jpg" width="800" height="600" alt="…"&gt;&lt;/div&gt;
+  &lt;div&gt;&lt;img data-src="photo-2.jpg" width="800" height="600" alt="…"&gt;&lt;/div&gt;
+  …
+&lt;/section&gt;</code></pre>
     </section>
 
     <section class="wrap" aria-labelledby="why">
       <h2 id="why">Why it stays fast</h2>
       <div class="cols">
         <div>
-          <h3>Banner 1 needs no JavaScript</h3>
-          <p>The first banner is plain HTML and CSS, at its final height, before any script runs. It is usually the page's largest paint, so the slider never delays it.</p>
+          <h3>The first slide needs no JavaScript</h3>
+          <p>The first slide is plain HTML and CSS, at its final size, before any script runs. It is often the page's largest paint, so the slider never delays it.</p>
         </div>
         <div>
           <h3>Nothing shifts</h3>
-          <p>The height comes from an aspect ratio, and the arrows, dots and play button sit on top of the banner. Layout shift stays at 0 through loading, sliding and screen rotation.</p>
+          <p>Sizes come from CSS, and the arrows, dots and play button sit on top of the slides. Layout shift stays at 0 through loading, sliding and screen rotation.</p>
         </div>
         <div>
           <h3>Nothing keeps running</h3>
-          <p>Autoplay stops in a hidden tab and off screen, and a change of slide reads no layout. Removing a slider removes every listener, timer and element it added.</p>
+          <p>Rows move with the browser's own scrolling, so swiping is native. Autoplay stops in a hidden tab and off screen. Removing a slider removes every listener, timer and element it added.</p>
         </div>
       </div>
     </section>
 
     <section class="wrap" aria-labelledby="compared">
       <h2 id="compared">Measured against nine popular sliders</h2>
-      <p>The same hero with each library, loaded like a phone on slow 4G with a slower CPU. Swishy downloads the least (18.2 kB against 38.1 kB on average for the others), spends the least JavaScript time (4.9 ms against 29.2 ms) and causes no layout shift. Only Blaze Slider ships less code, because it leaves out styles and features Swishy includes; the comparison shows what.</p>
-      <ul class="links">
-        <li><a class="button primary" href="compare.html">See all the measurements</a></li>
-      </ul>
+      <p>The same hero banner with each library, loaded like a phone on slow 4G with a slower CPU. Swishy downloads the least (18.2 kB against 38.1 kB on average for the others), spends the least JavaScript time (4.9 ms against 29.2 ms) and causes no layout shift. Only Blaze Slider ships less code, because it leaves out styles and features Swishy includes. <a href="compare.html">See all the measurements</a>.</p>
     </section>
 
     <section class="wrap" aria-labelledby="secure">
@@ -139,7 +125,7 @@
         </div>
         <div>
           <h3>Small and modular</h3>
-          <p>The core has arrows, dots, keys, lazy loading and the desktop/mobile sets. Swipe and autoplay are separate modules, so a site loads only what it uses.</p>
+          <p>The core has arrows, dots, keys, lazy loading and the desktop/mobile banner sets. Rows, swipe and autoplay are separate modules, so a site can load only what it uses.</p>
         </div>
       </div>
     </section>
@@ -159,24 +145,21 @@
       <pre><code>&lt;link rel="stylesheet" href="swishy.css"&gt;
 &lt;script defer src="swishy.iife.js"&gt;&lt;/script&gt;
 
-&lt;section class="swishy" data-swishy aria-label="Offers"&gt;
-  &lt;div class="swishy__set swishy__set--desktop"&gt;
-    &lt;div class="swishy__slide"&gt;…&lt;/div&gt;
-    &lt;div class="swishy__slide"&gt;…&lt;/div&gt;
-  &lt;/div&gt;
-  &lt;div class="swishy__set swishy__set--mobile"&gt;
-    &lt;div class="swishy__slide"&gt;…&lt;/div&gt;
-  &lt;/div&gt;
+&lt;section class="swishy" aria-label="Photos"&gt;
+  &lt;div&gt;…&lt;/div&gt;
+  &lt;div&gt;…&lt;/div&gt;
+  &lt;div&gt;…&lt;/div&gt;
 &lt;/section&gt;</code></pre>
       <ul class="links">
-        <li><a class="button primary" href="docs.html">Read the docs</a></li>
-        <li><a class="button" href="examples/">See the examples</a></li>
-        <li><a class="button" href="demo/">Open the demo</a></li>
+        <li><a class="button primary" href="docs.html">Docs</a></li>
+        <li><a class="button" href="demo/">Demo</a></li>
+        <li><a class="button" href="playground/">Playground</a></li>
       </ul>
     </section>
   </main>
 
   <footer class="foot wrap">
+    <p><a href="docs.html">Docs</a> · <a href="demo/">Demo</a> · <a href="playground/">Playground</a> · <a href="compare.html">Compare</a> · <a href="https://github.com/swishyjs/swishy">GitHub</a></p>
     <p>Swishy is MIT licensed. This site uses Swishy itself, loads no web fonts and sets no cookies.</p>
   </footer>
 </body>

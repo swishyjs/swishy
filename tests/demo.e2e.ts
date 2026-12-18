@@ -1,86 +1,208 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
-// The demo is what people try first, so it must never break silently. Fails on any page error,
-// console error or CSP violation, on a set that doesn't start, a banner that doesn't load, a broken settings form,
-// or a banner from the other screen size being downloaded.
-for (const [width, prefix] of [
-  [1280, 'desktop'],
-  [390, 'mobile'],
-] as const) {
-  test(`demo at ${width} px: starts, slides, applies settings, loads only ${prefix} banners`, async ({
-    page,
-  }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => {
-      if (m.type() === 'error') errors.push(m.text());
-    });
-    await page.addInitScript(() =>
-      document.addEventListener('securitypolicyviolation', (e) =>
-        console.error(`CSP ${e.violatedDirective}`),
-      ),
-    );
-    const banners: string[] = [];
-    page.on('request', (r) => {
-      if (r.url().includes('/demo/img/')) banners.push(r.url().split('/').pop() ?? '');
-    });
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto('/demo/');
+// The site's Demo and Playground pages (_site/, served on 8004). They are what people try first, so they must never
+// break silently: every demo starts, every code box rebuilds its slider, and every Playground control writes the
+// HTML it needs.
+const SITE = 'http://localhost:8004';
 
-    const shown = () =>
-      page.$eval(
-        '.swishy__set--live .swishy__slide--active img',
-        (img) => `${(img as HTMLImageElement).alt}:${(img as HTMLImageElement).naturalWidth > 1}`,
-      );
-    const label = prefix === 'desktop' ? 'Desktop' : 'Mobile';
-    await expect.poll(shown).toBe(`${label} 1:true`);
-
-    // The cost panel fills in, and the page never shifts (its own CLS reading, where the browser measures it).
-    const stat = (name: string) => page.locator(`#stat-${name}`);
-    await expect(stat('total')).toHaveText(/^\d+\.\d\d kB$/);
-    await expect(stat('js')).toContainText('swishy.iife.js: ');
-    await expect(stat('banners')).toHaveText(new RegExp(`^2 of 8, .*${prefix}-1\\.svg, ${prefix}-2\\.svg$`));
-    await expect(stat('requests')).toHaveText('2 files + 2 banners = 4');
-    await expect(stat('cls')).toHaveText(/^(0\.000|not measured in this browser)$/);
-    await expect(stat('lcp')).toHaveText(
-      /^(\d+ ms \((banner "(Desktop|Mobile) 1"|\w+ text)\)|not measured in this browser)$/,
-    );
-    await expect(page.locator('#autoplay-state')).toHaveText(/^Autoplay is off\./);
-    await page.evaluate(() =>
-      (window as unknown as { Swishy: { swishy(el: HTMLElement): { next(): void } } }).Swishy.swishy(
-        document.getElementById('demo') as HTMLElement,
-      ).next(),
-    );
-    await expect.poll(shown).toBe(`${label} 2:true`);
-
-    await page.selectOption('select[name=effect]', 'fade');
-    await Promise.all([page.waitForURL(/effect=fade/), page.click('button[type=submit]')]);
-    await expect(page.locator('#demo')).toHaveClass('swishy swishy--fade');
-    await expect(page.locator('#markup')).toContainText('data-swishy-effect="fade"');
-
-    expect(banners.every((b) => b.startsWith(prefix))).toBe(true);
-    expect(errors).toEqual([]);
-  });
-}
-
-test('demo autoplay panel: counts down, stops on hover, restarts from the full delay', async ({ page }) => {
+const watch = (page: Page) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/demo/?autoplay=4000');
-  const state = page.locator('#autoplay-state');
-  const log = page.locator('#autoplay-log');
-  await expect(state).toHaveText(/^Next slide in \d\.\d s \(delay 4000 ms\)$/);
-  await expect(log).toContainText('timer started: full 4000 ms');
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
+  return errors;
+};
 
-  await page.hover('#demo');
-  await expect(state).toHaveText(/^Paused: no timer running \(.*mouse over the slider.*\)$/);
-  await expect(log).toContainText('early');
-  await page.mouse.move(0, 0);
-  await expect(state).toHaveText(/^Next slide in /);
-  await expect(log.locator('li').first()).toContainText('timer started: full 4000 ms');
-  expect(errors).toEqual([]);
+test.describe('demo page', () => {
+  test('every demo starts and has its code under it', async ({ page }) => {
+    const errors = watch(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`${SITE}/demo/`);
+    await page.waitForLoadState('load');
+    const report = await page.$$eval('.demo', (demos) =>
+      demos.map((d) => {
+        const sliders = [...d.querySelectorAll('.live .swishy, .live [data-swishy]')];
+        // Swishy makes every slider it starts a labelled region.
+        const started = sliders.filter((s) => s.getAttribute('role') === 'region').length;
+        return `${d.id}: ${started}/${sliders.length}${d.querySelector('details.code textarea') ? '' : ' no code'}`;
+      }),
+    );
+    const bad = report.filter((r) => !/: (\d+)\/\1$/.test(r));
+    expect(bad).toEqual([]);
+    expect(report.length).toBeGreaterThan(25);
+    expect(errors).toEqual([]);
+  });
+
+  test("every demo's code is rebuilt in full: no tag or attribute is left out, and the HTML stays the same", async ({
+    page,
+  }) => {
+    await page.goto(`${SITE}/demo/`);
+    const report = await page.$$eval('.demo textarea[name="html"]', (boxes) =>
+      boxes.map((box) => {
+        const value = (box as HTMLTextAreaElement).value;
+        const { nodes, skipped } = (
+          window as unknown as { safeHtml: (h: string) => { nodes: Node; skipped: string[] } }
+        ).safeHtml(value);
+        const out = document.createElement('div');
+        out.append(nodes);
+        const plain = (html: string) => html.replace(/\s+/g, ' ').trim();
+        return skipped.length || plain(out.innerHTML) !== plain(value)
+          ? `${box.closest('.demo')?.id}: ${skipped.join(', ') || 'changed'}`
+          : '';
+      }),
+    );
+    expect(report.filter(Boolean)).toEqual([]);
+  });
+
+  test('editing the code rebuilds the slider; Reset puts it back', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`${SITE}/demo/`);
+    const demo = page.locator('#step');
+    await demo.locator('summary').click();
+    const box = demo.locator('textarea[name="html"]');
+    const perView = () =>
+      demo
+        .locator('.live .swishy')
+        .evaluate((el) => getComputedStyle(el).getPropertyValue('--swishy-per-view').trim());
+    expect(await perView()).toBe('3');
+    await box.fill((await box.inputValue()).replace('--swishy-per-view: 3', '--swishy-per-view: 2'));
+    await expect.poll(perView).toBe('2');
+    await expect(demo.locator('.msg')).toContainText('1 slider started');
+    // Rebuilt, not doubled: one set of controls.
+    expect(await demo.locator('.swishy__nav').count()).toBe(1);
+    await demo.getByRole('button', { name: 'Reset' }).click();
+    await expect.poll(perView).toBe('3');
+  });
+
+  test('a demo with JavaScript runs it again after an edit', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`${SITE}/demo/`);
+    const demo = page.locator('#later');
+    await demo.locator('summary').click();
+    const js = demo.locator('textarea[name="js"]');
+    await js.fill(`${await js.inputValue()}\ndocument.getElementById('add-row').click();`);
+    await expect(demo.locator('#later-box .swishy .swishy__nav')).toHaveCount(1);
+  });
+
+  test('the API buttons drive the slider and its events show in the log', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`${SITE}/demo/`);
+    const demo = page.locator('#api');
+    await demo.getByRole('button', { name: 'next()' }).click();
+    await expect(demo.locator('#log')).toContainText('swishy:change');
+    await demo.getByRole('button', { name: 'index()' }).click();
+    await expect(demo.locator('#log')).toContainText('index() returned 2');
+  });
+
+  for (const [width, mine, other] of [
+    [1280, 'desktop', 'mobile'],
+    [390, 'mobile', 'desktop'],
+  ] as const)
+    test(`banner sets at ${width} px: only ${mine} banners download`, async ({ page }) => {
+      const banners: string[] = [];
+      page.on('request', (r) => {
+        const name = r.url().split('/').pop() ?? '';
+        if (/^(desktop|mobile)-/.test(name)) banners.push(name);
+      });
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${SITE}/demo/#sets`);
+      await page.waitForLoadState('load');
+      await expect(page.locator('#sets .swishy__set--live')).toHaveCount(1);
+      await expect.poll(() => banners.some((b) => b.startsWith(mine))).toBe(true);
+      expect(banners.filter((b) => b.startsWith(other))).toEqual([]);
+    });
+});
+
+test.describe('playground', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`${SITE}/playground/`);
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await expect(page.locator('#live .swishy .swishy__nav')).toHaveCount(1);
+  });
+
+  const html = (page: Page) => page.locator('#markup').inputValue();
+  const control = (page: Page, key: string) => page.locator(`[aria-labelledby="pg-${key}"]`);
+
+  test('starts from the bare minimum, with live numbers', async ({ page }) => {
+    const errors = watch(page);
+    await page.reload();
+    expect((await html(page)).split('\n')[0]).toBe('<section class="swishy" aria-label="Playground">');
+    await expect(page.locator('[data-card="js"] strong')).toHaveText(/kB$/);
+    await expect(page.locator('[data-card="init"] strong')).toHaveText(/ms$/);
+    await expect(page.locator('[data-card="state"] strong')).toHaveText('1 / 8');
+    await expect(page.locator('#log')).toContainText('swishy:init 8 slides');
+    expect(errors).toEqual([]);
+  });
+
+  test('a control writes the attribute into the HTML and rebuilds the slider', async ({ page }) => {
+    await control(page, 'effect').getByRole('button', { name: 'Focus' }).click();
+    expect(await html(page)).toContain('data-swishy-effect="focus"');
+    await expect(page.locator('#live .swishy')).toHaveAttribute('data-swishy-effect', 'focus');
+    // Options that can't apply are greyed out, with the reason shown.
+    await expect(page.locator('.pg-row.pg-off', { has: page.locator('#pg-perView') })).toContainText(
+      'Focus shows one slide',
+    );
+    await control(page, 'effect').getByRole('button', { name: 'Slide' }).click();
+    expect(await html(page)).not.toContain('data-swishy-effect');
+  });
+
+  test('a slider writes a CSS variable; × removes it again', async ({ page }) => {
+    const gap = control(page, 'gap');
+    await gap.fill('24');
+    await expect.poll(() => html(page)).toContain('style="--swishy-gap: 24px;"');
+    await expect
+      .poll(() => page.locator('#live .swishy').evaluate((el) => getComputedStyle(el).columnGap))
+      .toBe('24px');
+    await page
+      .locator('.pg-row', { has: page.locator('#pg-gap') })
+      .getByTitle('Back to the default')
+      .click();
+    expect(await html(page)).not.toContain('style=');
+  });
+
+  test('editing the HTML moves the controls; edits survive a reload; Reset starts again', async ({
+    page,
+  }) => {
+    const box = page.locator('#markup');
+    await box.fill(
+      (await html(page)).replace(
+        'aria-label="Playground"',
+        'aria-label="Playground" data-swishy-loop="false"',
+      ),
+    );
+    await expect(control(page, 'loop')).not.toBeChecked();
+    await expect(page.locator('#live .swishy__arrow--prev')).toBeDisabled();
+    await page.reload();
+    await expect(control(page, 'loop')).not.toBeChecked();
+    await page.getByRole('button', { name: 'Reset everything' }).click();
+    await expect(control(page, 'loop')).toBeChecked();
+    expect(await html(page)).not.toContain('data-swishy-loop');
+  });
+
+  test('HTML typed in the box never runs scripts, inline handlers or script links', async ({ page }) => {
+    const box = page.locator('#markup');
+    await box.fill(
+      (await html(page)).replace(
+        '<div>',
+        '<div><img src="nothing.svg" onerror="window.ran = 1" alt=""><script>window.ran = 2</script><a href="javascript:window.ran = 3">x</a>',
+      ),
+    );
+    await expect(page.locator('#live a')).toHaveCount(1);
+    await page.locator('#live a').click();
+    expect(await page.evaluate(() => (window as unknown as { ran?: number }).ran)).toBeUndefined();
+    expect(await page.locator('#live script').count()).toBe(0);
+    await expect(page.locator('#msg')).toContainText('Left out: onerror, <script>, href.');
+    await expect(page.locator('#live .swishy .swishy__nav')).toHaveCount(1);
+  });
+
+  test('the slides control rewrites the slides; moving the slider is logged', async ({ page }) => {
+    await control(page, 'kind').getByRole('button', { name: 'Cards' }).click();
+    await control(page, 'count').fill('4');
+    await expect(page.locator('#live .swishy > .card')).toHaveCount(4);
+    await page.locator('#live .swishy__arrow--next').click();
+    await expect(page.locator('#log')).toContainText('swishy:change slide 2 (was 1) of 4');
+    await expect(page.locator('[data-card="state"] strong')).toHaveText('2 / 4');
+  });
 });

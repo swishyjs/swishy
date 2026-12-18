@@ -6,11 +6,11 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <title>Swishy docs</title>
   <meta property="og:title" content="Swishy docs">
-  <meta property="og:description" content="How to use Swishy: markup, set modes, images, options, methods, events, modules, styling, accessibility and performance.">
+  <meta property="og:description" content="How to use Swishy: plain HTML sliders, layout, effects, banners with desktop and mobile slides, images, options, methods, events, modules, styling, accessibility and performance.">
   <meta property="og:image" content="https://swishyjs.github.io/swishy/og.png">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="description" content="How to use Swishy: markup, set modes, images, options, methods, events, modules, styling, accessibility and performance.">
+  <meta name="description" content="How to use Swishy: plain HTML sliders, layout, effects, banners with desktop and mobile slides, images, options, methods, events, modules, styling, accessibility and performance.">
   <link rel="stylesheet" href="site.css">
   <script defer src="copy.js"></script>
 </head>
@@ -19,9 +19,9 @@
     <a class="mark" href="./">Swishy</a>
     <nav aria-label="Site">
       <a href="docs.html" aria-current="page">Docs</a>
-      <a href="compare.html">Compare</a>
-      <a href="examples/">Examples</a>
       <a href="demo/">Demo</a>
+      <a href="playground/">Playground</a>
+      <a href="compare.html">Compare</a>
       <a href="https://github.com/swishyjs/swishy">GitHub</a>
     </nav>
   </header>
@@ -30,7 +30,10 @@
     <nav class="toc" aria-label="On this page">
       <ol>
         <li><a href="#get">Get Swishy</a></li>
-        <li><a href="#markup">Markup</a></li>
+        <li><a href="#rows">Plain HTML sliders</a></li>
+        <li><a href="#layout">Layout</a></li>
+        <li><a href="#effects">Effects</a></li>
+        <li><a href="#markup">Banners</a></li>
         <li><a href="#sets">Desktop and mobile sets</a></li>
         <li><a href="#images">Images and loading</a></li>
         <li><a href="#options">Options</a></li>
@@ -47,30 +50,82 @@
 
     <main class="doc">
       <h1>Swishy docs</h1>
-      <p>Swishy is a hero slider with one set of slides for desktop and another for phones. It has no dependencies, and the set that doesn't match the screen downloads nothing.</p>
+      <p>Swishy makes sliders from plain HTML: rows of images or cards with one class, and hero banners with one set of slides for desktop and another for phones. It has no dependencies. To see every kind of slider, open the <a href="demo/">Demo</a>; to try every option on one, open the <a href="playground/">Playground</a>.</p>
 
       <h2 id="get">Get Swishy</h2>
       <p>Download the files from the <a href="https://github.com/swishyjs/swishy/releases">latest GitHub release</a> and serve them from your own site. That is the fastest option: the browser reuses the connection it already has to your site, and a copy on a shared CDN is never reused across sites anyway, because browsers keep a separate cache per site.</p>
       <table>
         <thead><tr><th>You want</th><th>JavaScript</th><th>CSS</th></tr></thead>
         <tbody>
-          <tr><td>Everything in one <code>&lt;script&gt;</code> (swipe and autoplay included)</td><td><code>swishy.iife.js</code></td><td><code>swishy.css</code></td></tr>
-          <tr><td>Only the core in one <code>&lt;script&gt;</code> (arrows, dots, keys)</td><td><code>swishy.core.iife.js</code></td><td><code>swishy.css</code></td></tr>
-          <tr><td>ES modules for your bundler</td><td><code>swishy.js</code> + <code>swipe.js</code>, <code>autoplay.js</code></td><td><code>base.css</code> + <code>controls.css</code></td></tr>
+          <tr><td>Everything in one <code>&lt;script&gt;</code> (rows, swipe and autoplay included)</td><td><code>swishy.iife.js</code></td><td><code>swishy.css</code></td></tr>
+          <tr><td>Only the core in one <code>&lt;script&gt;</code>: banners and fades with arrows, dots and keys</td><td><code>swishy.core.iife.js</code></td><td><code>swishy.css</code></td></tr>
+          <tr><td>ES modules for your bundler</td><td><code>swishy.js</code> + <code>row.js</code>, <code>swipe.js</code>, <code>autoplay.js</code></td><td><code>base.css</code> + <code>controls.css</code></td></tr>
         </tbody>
       </table>
-      <p>With a <code>&lt;script&gt;</code> file, load it with <code>defer</code>. It starts every <code>[data-swishy]</code> element once the page is parsed and sets <code>window.Swishy = { swishy, init, use }</code>. Loading the file twice is safe: the second copy does nothing.</p>
+      <p>With a <code>&lt;script&gt;</code> file, load it with <code>defer</code>. It starts every <code>.swishy</code> and <code>[data-swishy]</code> element once the page is parsed and sets <code>window.Swishy = { swishy, init, use }</code>. Loading the file twice is safe: the second copy does nothing.</p>
       <p><strong>One file for your whole plugin or theme:</strong> paste <code>swishy.iife.js</code> at the top of your own JavaScript file and <code>swishy.css</code> at the top of your CSS file. Keep Swishy's first line (<code>//# allFunctionsCalledOnLoad</code>) as the first line of the file, because it makes Chrome start the file faster, and keep the licence line. Swishy starts the sliders after the rest of the file has run, so modules you register further down with <code>Swishy.use()</code> still apply.</p>
       <p>With ES modules, register the modules you need, then start:</p>
       <pre><code>import { init, use } from './swishy.js';
+import { row } from './row.js';
 import { swipe } from './swipe.js';
 import { autoplay } from './autoplay.js';
 
+use(row);
 use(swipe);
 use(autoplay);
 init();</code></pre>
 
-      <h2 id="markup">Markup</h2>
+      <h2 id="rows">Plain HTML sliders</h2>
+      <pre><code>&lt;section class="swishy" aria-label="Photos"&gt;
+  &lt;div&gt;&lt;img src="photo-1.jpg" width="800" height="600" alt="…"&gt;&lt;/div&gt;
+  &lt;div&gt;&lt;img data-src="photo-2.jpg" width="800" height="600" alt="…"&gt;&lt;/div&gt;
+  &lt;div&gt;&lt;img data-src="photo-3.jpg" width="800" height="600" alt="…"&gt;&lt;/div&gt;
+&lt;/section&gt;</code></pre>
+      <p>That is all a slider needs. Every direct child is a slide, with any HTML inside: an image, a card, a quote. Swishy adds arrows, dots, a seamless loop, mouse drag and the arrow keys, and the row moves with the browser's own scrolling and scroll snapping, so touch swipe is native. Use a <code>&lt;section&gt;</code> with an <code>aria-label</code>, so the slider is a labelled region even before JavaScript runs (any element works).</p>
+      <table>
+        <thead><tr><th>Slides</th><th>What Swishy does</th></tr></thead>
+        <tbody>
+          <tr><td>All fit in view</td><td>No arrows, dots or loop: the row just shows them</td></tr>
+          <tr><td>More than fit</td><td>The full slider</td></tr>
+        </tbody>
+      </table>
+      <p>For markup added later (a filter, "load more"), call <code>Swishy.init(container)</code>. To start a slider only when it opens, for example in a dialog, add the <code>swishy</code> class then and call <code>Swishy.swishy(el)</code>; call <code>destroy()</code> when it closes.</p>
+
+      <h2 id="layout">Layout</h2>
+      <p>Layout is CSS custom properties on the slider, so breakpoints are your own media queries and Swishy reads nothing on resize:</p>
+      <pre><code>.products { --swishy-per-view: 1; --swishy-gap: 16px; }
+@media (min-width: 768px) { .products { --swishy-per-view: 2; } }
+@media (min-width: 1024px) { .products { --swishy-per-view: 4; } }</code></pre>
+      <table>
+        <thead><tr><th>Custom property</th><th>Default</th><th>What it sets</th></tr></thead>
+        <tbody>
+          <tr><td><code>--swishy-per-view</code></td><td><code>1</code></td><td>Slides in view. Fractions show part of the next slide (<code>1.25</code>); <code>auto</code> lets every slide keep its own width.</td></tr>
+          <tr><td><code>--swishy-gap</code></td><td><code>0px</code></td><td>Space between slides</td></tr>
+          <tr><td><code>--swishy-peek</code></td><td><code>0px</code></td><td>Room at both sides, where the previous and next slides peek in</td></tr>
+          <tr><td><code>--swishy-align</code></td><td><code>start</code></td><td><code>center</code> keeps the current slide in the middle</td></tr>
+          <tr><td><code>--swishy-step</code></td><td>a page</td><td>How many slides an arrow moves. By default, a page: the slides in view.</td></tr>
+          <tr><td><code>--swishy-dots-space</code></td><td><code>32px</code></td><td>Room below the row for the dots. <code>0</code> puts them over the slides.</td></tr>
+          <tr><td><code>--swishy-dots-color</code></td><td><code>#333</code></td><td>The dots below a row (set it light on a dark page)</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="effects">Effects</h2>
+      <p>Set the effect with <code>data-swishy-effect</code> on the slider.</p>
+      <table>
+        <thead><tr><th>Effect</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>slide</code> (default)</td><td>A scrolling row, with every layout property above</td></tr>
+          <tr><td><code>focus</code></td><td>One slide in the centre with its neighbours at both sides (15% peek). The neighbours get smaller, fainter and blurred as they move away, following your finger while swiping. Pure CSS (scroll-driven animations): browsers without them show a plain row.</td></tr>
+          <tr><td><code>fade</code></td><td>One slide at a time, cross-faded. Time it with <code>data-swishy-speed</code>.</td></tr>
+          <tr><td>Any other name</td><td>Your own effect, CSS only. Swishy adds the class <code>swishy--{name}</code> and marks the entering slide <code>swishy__slide--enter</code>.</td></tr>
+        </tbody>
+      </table>
+      <pre><code>/* data-swishy-effect="zoom": the entering slide starts like this, then moves to its normal look */
+.swishy--zoom &gt; .swishy__slide--enter { opacity: 0; transform: scale(1.2); }</code></pre>
+      <p>Tune the focus effect with <code>--swishy-focus-scale</code> (<code>0.85</code>), <code>--swishy-focus-fade</code> (<code>0.4</code>) and <code>--swishy-focus-blur</code> (<code>8px</code>), and its size with <code>--swishy-peek</code>.</p>
+
+      <h2 id="markup">Banners</h2>
+      <p>For hero banners with separate slides for desktop and phones, add <code>data-swishy</code> and put the slides in sets:</p>
       <pre><code>&lt;section class="swishy" data-swishy data-swishy-autoplay="5000" aria-label="Offers"&gt;
   &lt;div class="swishy__set swishy__set--desktop"&gt;
     &lt;div class="swishy__slide"&gt;…&lt;/div&gt;
@@ -109,6 +164,8 @@ init();</code></pre>
       <p>Swishy has no resize listener. When the screen crosses the breakpoint, the old set stops and the new one starts at its first slide. Banners already downloaded come from the browser cache, as long as your server sends normal cache headers for images.</p>
 
       <h2 id="images">Images and loading</h2>
+      <h3>In a row</h3>
+      <p>Give the images in view a normal <code>src</code>, and every other image <code>data-src</code> (and <code>data-srcset</code>). A slide loads when it comes into view, and the next <code>preload</code> slides load at low priority after the page has loaded. Native <code>loading="lazy"</code> works too.</p>
       <h3>Banner 1</h3>
       <p>An <code>&lt;img&gt;</code> inside a hidden set still downloads. So in a desktop or mobile set, wrap banner 1 in a <code>&lt;picture&gt;</code> whose first source is a tiny data URI for the other screen size:</p>
       <pre><code>&lt;!-- desktop set, slide 1 --&gt;
@@ -144,14 +201,14 @@ init();</code></pre>
       <table>
         <thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead>
         <tbody>
-          <tr><td><code>effect</code></td><td><code>'slide'</code></td><td><code>'slide'</code> or <code>'fade'</code>. Becomes the class <code>swishy--{effect}</code>, so your own CSS-only effects need no JavaScript.</td></tr>
-          <tr><td><code>speed</code></td><td><code>500</code></td><td>Transition time in ms. <code>0</code> changes the slide at once.</td></tr>
+          <tr><td><code>effect</code></td><td><code>'slide'</code></td><td><code>'slide'</code>, <code>'focus'</code> (rows), <code>'fade'</code> or a name of your own. Becomes the class <code>swishy--{effect}</code>, so your own CSS-only effects need no JavaScript. See <a href="#effects">Effects</a>.</td></tr>
+          <tr><td><code>speed</code></td><td><code>500</code></td><td>Transition time in ms for fades and your own effects. <code>0</code> changes the slide at once. Rows move at the browser's scroll speed.</td></tr>
           <tr><td><code>autoplay</code></td><td><code>0</code></td><td>Time per slide in ms; <code>0</code> is off. Needs the autoplay module. Shows a play/pause button.</td></tr>
           <tr><td><code>stopOnFocus</code></td><td><code>false</code></td><td><code>false</code>: autoplay pauses while keyboard focus is inside and resumes after. <code>true</code>: it stops until the user presses play.</td></tr>
-          <tr><td><code>preload</code></td><td><code>1</code></td><td>How many banners ahead download in advance; <code>0</code> is only the active one.</td></tr>
-          <tr><td><code>loop</code></td><td><code>true</code></td><td>Go from the last slide to the first. Without it, the arrows are disabled at the ends.</td></tr>
+          <tr><td><code>preload</code></td><td><code>1</code></td><td>How many slides ahead download in advance; <code>0</code> is only the ones in view.</td></tr>
+          <tr><td><code>loop</code></td><td><code>true</code></td><td>Go from the last slide to the first (rows loop seamlessly). Without it, the arrows are disabled at the ends, and autoplay scrolls back to the first slide after the last.</td></tr>
           <tr><td><code>arrows</code>, <code>dots</code></td><td><code>true</code></td><td>Show the arrows and the dots.</td></tr>
-          <tr><td><code>swipe</code></td><td><code>true</code></td><td>Swipe or drag past 40 px to change the slide. Needs the swipe module.</td></tr>
+          <tr><td><code>swipe</code></td><td><code>true</code></td><td>Banners and fades: swipe or drag past 40 px to change the slide. Rows: mouse drag (touch swipe is the browser's own scrolling and always works). Needs the swipe module.</td></tr>
           <tr><td><code>labelPrev</code>, <code>labelNext</code>, <code>labelPlay</code>, <code>labelPause</code></td><td>"Previous", "Next", "Play", "Pause"</td><td>Button labels for screen readers.</td></tr>
           <tr><td><code>labelSlide</code>, <code>labelDot</code></td><td>"{n} / {total}", "Slide {n}"</td><td>Slide and dot labels; <code>{n}</code> and <code>{total}</code> are replaced.</td></tr>
         </tbody>
@@ -171,15 +228,15 @@ init();</code></pre>
           <tr><td><code>on(name, fn)</code>, <code>off(name, fn)</code></td><td>Listen to an event without the <code>swishy:</code> prefix</td></tr>
         </tbody>
       </table>
-      <p><code>swishy(el)</code> returns the existing slider when <code>el</code> already has one. <code>init(container)</code> starts every new <code>[data-swishy]</code> inside <code>container</code>, for markup you add later.</p>
+      <p><code>swishy(el)</code> returns the existing slider when <code>el</code> already has one. <code>init(container)</code> starts every new <code>.swishy</code> and <code>[data-swishy]</code> inside <code>container</code>, for markup you add later.</p>
 
       <h2 id="events">Events</h2>
       <p>Events fire on the root element as <code>swishy:{name}</code> and don't bubble.</p>
       <table>
         <thead><tr><th>Event</th><th><code>detail</code></th><th>When</th></tr></thead>
         <tbody>
-          <tr><td><code>init</code></td><td><code>{ set, total }</code></td><td>A set starts (at load or after crossing the breakpoint)</td></tr>
-          <tr><td><code>change</code></td><td><code>{ set, index, prev, total }</code></td><td>The slide changes. <code>index()</code> already returns the new slide.</td></tr>
+          <tr><td><code>init</code></td><td><code>{ set, total }</code></td><td>A slider or set starts (at load or after crossing the breakpoint). For a row, <code>set</code> is the slider itself.</td></tr>
+          <tr><td><code>change</code></td><td><code>{ set, index, prev, total }</code></td><td>The slide changes; in a row, once per move, after the scroll ends. <code>index()</code> already returns the new slide.</td></tr>
           <tr><td><code>play</code>, <code>pause</code></td><td><code>{ set }</code></td><td>The user plays or pauses. Automatic pauses, such as hover, don't fire.</td></tr>
           <tr><td><code>destroy</code></td><td><code>{ set }</code></td><td>A set stops</td></tr>
         </tbody>
@@ -190,7 +247,7 @@ init();</code></pre>
 });</code></pre>
 
       <h2 id="modules">Modules</h2>
-      <p><code>swipe</code> and <code>autoplay</code> are optional modules, included in <code>swishy.iife.js</code>. A module of your own is a function that runs each time a set starts:</p>
+      <p><code>row</code>, <code>swipe</code> and <code>autoplay</code> are optional modules, included in <code>swishy.iife.js</code>. Without <code>row</code>, a plain HTML slider can still fade. A module of your own is a function that runs each time a set starts:</p>
       <pre><code>use(({ root, set, slides, index, goTo, signal }) =&gt; {
   root.addEventListener('swishy:change', (e) =&gt; {
     if (e.detail.set !== set) return; // a root can hold two sets
@@ -213,7 +270,7 @@ init();</code></pre>
       <table>
         <thead><tr><th>Custom property</th><th>Default</th><th>What it sets</th></tr></thead>
         <tbody>
-          <tr><td><code>--swishy-ratio</code></td><td><code>16 / 9</code></td><td>The set's aspect ratio, which reserves its height. Set it per set.</td></tr>
+          <tr><td><code>--swishy-ratio</code></td><td><code>16 / 9</code></td><td>A banner set's aspect ratio, which reserves its height. Set it per set.</td></tr>
           <tr><td><code>--swishy-speed</code>, <code>--swishy-ease</code></td><td><code>500ms</code>, <code>ease</code></td><td>Transition time and timing</td></tr>
           <tr><td><code>--swishy-fit</code></td><td><code>cover</code></td><td>How the banner fills the slide</td></tr>
           <tr><td><code>--swishy-color</code>, <code>--swishy-bg</code></td><td><code>#fff</code>, <code>rgb(0 0 0 / .45)</code></td><td>Control icons and their background</td></tr>
@@ -227,7 +284,7 @@ init();</code></pre>
           <tr><td><code>--swishy-focus</code></td><td><code>currentColor</code></td><td>The keyboard focus outline</td></tr>
         </tbody>
       </table>
-      <p>Controls never get smaller than a 24 px target, whatever you set. Under a strict Content Security Policy, set <code>--swishy-ratio</code> in your stylesheet, not in a <code>style</code> attribute.</p>
+      <p>Row layout and focus properties are in <a href="#layout">Layout</a> and <a href="#effects">Effects</a>. Controls never get smaller than a 24 px target, whatever you set. Under a strict Content Security Policy, set <code>--swishy-ratio</code> in your stylesheet, not in a <code>style</code> attribute.</p>
 
       <h2 id="a11y">Accessibility</h2>
       <ul>

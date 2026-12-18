@@ -3,8 +3,8 @@
 //   swishy.js (ESM core) + swipe.js, autoplay.js and row.js (ESM optional modules), registered with use()
 //   swishy.iife.js (<script>, core + every module) and swishy.core.iife.js (<script>, core only)
 //   swishy.css (all) = base.css (layout, effects, sets, swipe) + controls.css (ready-styled arrows, dots, toggle)
-// --serve: watch and serve the repo root on :8000 (or $PORT) for demo/ and tests/fixtures/ (no .d.ts, no budgets).
-// --site: build, then assemble the docs site into _site/ (site/ + dist/ + demo/), with the measured sizes filled
+// --serve: watch and serve the repo root on :8000 (or $PORT) for tests/fixtures/ (no .d.ts, no budgets).
+// --site: build, then assemble the site into _site/ (site/, with its demo/ and playground/, + dist/), with the sizes filled
 //   into the pages' {{core}}, {{all}}, {{css}} and {{…pct}} tokens. --site --serve then serves _site/ on :8000.
 // A running --serve keeps the build config it started with: restart it after editing this file.
 import { execFileSync } from 'node:child_process';
@@ -93,7 +93,7 @@ function checkSizes(dir = 'dist') {
   return { core, all: file('swishy.iife.js'), css: file('swishy.css') };
 }
 
-/** Fills the measured sizes into _site/'s pages (the site, its own build in _site/dist, and the demo). */
+/** Fills the measured sizes into every page in _site/ (from its own build in _site/dist). */
 function fillSizes(sizes) {
   const tokens = {
     core: sizes.core.toLocaleString('en-US'),
@@ -116,7 +116,6 @@ if (process.argv.includes('--site')) {
   // Its own build in _site/dist, so it never touches dist/ (the tests run this next to a --serve on dist/).
   rmSync('_site', { recursive: true, force: true });
   cpSync('site', '_site', { recursive: true });
-  cpSync('demo', '_site/demo', { recursive: true });
   await Promise.all(builds.map((b) => esbuild.build({ ...b, outdir: '_site/dist' })));
   const sizes = checkSizes('_site/dist');
   if (!process.exitCode) fillSizes(sizes);
@@ -129,7 +128,7 @@ if (process.argv.includes('--site')) {
   const contexts = await Promise.all(builds.map((b) => esbuild.context(b)));
   await Promise.all(contexts.map((c) => c.watch()));
   const { port } = await contexts[0].serve({ servedir: '.', port: Number(process.env.PORT ?? 8000) });
-  console.log(`Serving http://localhost:${port}/demo/`);
+  console.log(`Serving http://localhost:${port}/tests/fixtures/`);
 } else {
   rmSync('dist', { recursive: true, force: true });
   await Promise.all(builds.map((b) => esbuild.build(b)));

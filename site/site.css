@@ -599,3 +599,26 @@ pre {
   fill: var(--cobalt);
   opacity: 0.5;
 }
+
+/* Home: the focus-effect row */
+.home-row {
+  --swishy-gap: 16px;
+  margin: 1.5rem 0;
+}
+
+.home-row img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .home-row {
+    --swishy-dots-color: var(--ink);
+  }
+}
+
+.intro .links {
+  margin: -0.5rem 0 2rem;
+}
