@@ -16,8 +16,10 @@ import * as esbuild from 'esbuild';
 const BUDGETS = { core: 3200, all: 6000, css: 2000 };
 
 /**
- * esbuild keeps the space after a var() fallback's comma and after a custom property's colon. CSS ignores both,
- * so they are dropped from the written stylesheets (about 25 B gzipped). Runs after every build, also in watch mode.
+ * esbuild keeps some spaces it could drop: in a var() fallback and a custom property's value, which it writes as
+ * given (after a comma or a colon, inside brackets), and in an @supports test. CSS ignores them all, and Swishy's
+ * CSS has no strings or urls where one could matter, so they are dropped from the written stylesheets (about 30 B
+ * gzipped). Runs after every build, also in watch mode.
  */
 const tightCss = {
   name: 'tight-css',
@@ -26,7 +28,11 @@ const tightCss = {
       const dir = build.initialOptions.outdir;
       for (const f of readdirSync(dir).filter((name) => name.endsWith('.css'))) {
         const css = readFileSync(`${dir}/${f}`, 'utf8');
-        const tight = css.replace(/(var\(--[\w-]+),\s+/g, '$1,').replace(/(--[\w-]+):\s+/g, '$1:');
+        const tight = css
+          .replace(/,\s+/g, ',')
+          .replace(/:\s+/g, ':')
+          .replace(/\(\s+/g, '(')
+          .replace(/\s+\)/g, ')');
         if (tight !== css) writeFileSync(`${dir}/${f}`, tight);
       }
     });

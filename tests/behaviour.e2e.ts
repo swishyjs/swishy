@@ -607,6 +607,28 @@ test('--swishy-arrow-w / -h size the arrows only; arrows and the toggle never go
   ]);
 });
 
+test("the arrow icon stays square, a quarter of the arrow's shorter side, on every arrow shape", async ({
+  page,
+}) => {
+  await open(page, 'shared', 1280);
+  // The chevron's padding on each side: an eighth of the shorter side, the same across and down.
+  const icon = () =>
+    page.$eval('.swishy__arrow--next', (el) => {
+      const c = getComputedStyle(el, '::before');
+      return `${c.paddingLeft} ${c.paddingTop}`;
+    });
+  expect(await icon()).toBe('5.5px 5.5px');
+  // theme() adds a sheet each time, so a later case resets what an earlier one set.
+  for (const [css, pad] of [
+    ['--swishy-arrow-w: 32px; --swishy-arrow-h: 64px;', '4px 4px'],
+    ['--swishy-arrow-w: 64px; --swishy-arrow-h: 32px;', '4px 4px'],
+    ['--swishy-arrow-w: initial; --swishy-arrow-h: initial; --swishy-size: 60px;', '7.5px 7.5px'],
+  ]) {
+    await theme(page, `.swishy { ${css} }`);
+    expect(await icon(), css).toBe(pad);
+  }
+});
+
 test('--swishy-arrow-y places the arrows from top to bottom inside the 8px edge, on banners and rows', async ({
   page,
 }) => {

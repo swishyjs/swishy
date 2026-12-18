@@ -14,6 +14,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - A looping row that grew wider (rotation, resize) got stuck at the end: it now makes the copies the wider view needs.
 - Next from the last cards of a looping row moved one card too few: the copies that page shows are made first.
+- The arrow icon was stretched on an arrow that is not square (`--swishy-arrow-w` and `-h`): it now stays square, a quarter of the shorter side.
 
 ## [0.1.0] - 2026-11-18
 

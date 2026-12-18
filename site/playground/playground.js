@@ -166,7 +166,7 @@ const PANEL = [
   ],
   [
     'Layout',
-    'Slides per view and spacing, as CSS variables. On a site, set them on a class in your stylesheet. A narrower slider shows fewer slides by itself: try the Phone and Tablet preview.',
+    'Slides per view and spacing, as CSS variables. On a site, set them on a class in your stylesheet. A narrower slider shows fewer slides by itself: try the Phone preview.',
     [
       {
         k: 'perView',
