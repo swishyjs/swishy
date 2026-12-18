@@ -33,8 +33,9 @@
           <ol>
             <li><a href="#basic">One class, any HTML</a></li>
             <li><a href="#photos">A photo slider</a></li>
-            <li><a href="#cards">Cards: 1, 2 or 3 per view</a></li>
-            <li><a href="#four">4 per view (2 on a tablet, 1 on a phone)</a></li>
+            <li><a href="#cards">Cards: your own media queries</a></li>
+            <li><a href="#four">4 per view, responsive by itself</a></li>
+            <li><a href="#steps">Your own steps, inline</a></li>
           </ol>
         </li>
         <li>Layout
@@ -123,8 +124,8 @@
           </div>
         </article>
         <article class="demo" id="cards">
-          <h3>Cards: 1, 2 or 3 per view</h3>
-          <p>Cards per view, the gap and every breakpoint are plain CSS with your own media queries. The arrows move one page: the cards in view.</p>
+          <h3>Cards: your own media queries</h3>
+          <p>Your own breakpoints on the screen width: plain CSS media queries still work. The arrows move one page: the cards in view.</p>
           <div class="live">
   <style>
     .cards-123 { --swishy-per-view: 1; --swishy-gap: 16px; }
@@ -143,13 +144,10 @@
           </div>
         </article>
         <article class="demo" id="four">
-          <h3>4 per view (2 on a tablet, 1 on a phone)</h3>
-          <div class="live">
-  <style>
-    .four { --swishy-per-view: 1; --swishy-gap: 12px; }
-    @media (min-width: 600px) { .four { --swishy-per-view: 2; } }
-    @media (min-width: 1024px) { .four { --swishy-per-view: 4; } }
-  </style>
+          <h3>4 per view, responsive by itself</h3>
+          <p>No media queries: a narrower slider shows fewer cards, so a card never gets narrower than 240px (2 on a tablet, 1 on a phone). It follows the slider's own width, not the screen's. Drag the box's bottom-right corner.</p>
+          <div class="live live--resize">
+  <style>.four { --swishy-per-view: 4; --swishy-gap: 12px; }</style>
   <section class="swishy four" aria-label="Four per view">
     <article class="card"><img src="img/card-1.svg" width="600" height="400" alt=""><h3>Card 1</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
     <article class="card"><img src="img/card-2.svg" width="600" height="400" alt=""><h3>Card 2</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
@@ -161,6 +159,22 @@
     <article class="card"><img data-src="img/card-8.svg" width="600" height="400" alt=""><h3>Card 8</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
     <article class="card"><img data-src="img/card-9.svg" width="600" height="400" alt=""><h3>Card 9</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
     <article class="card"><img data-src="img/card-10.svg" width="600" height="400" alt=""><h3>Card 10</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="steps">
+          <h3>Your own steps, inline</h3>
+          <p>From which slider width, how many: <code>--swishy-from-N</code> and <code>--swishy-per-view-N</code>, up to 5. Written inline here, as a CMS writes the values an editor picks for one slider; in a theme, put them on a class in the stylesheet.</p>
+          <div class="live live--resize">
+  <section class="swishy" aria-label="Own steps" style="--swishy-gap: 16px; --swishy-per-view: 1.25; --swishy-from-1: 560px; --swishy-per-view-1: 2.5; --swishy-from-2: 900px; --swishy-per-view-2: 3.5">
+    <article class="card"><img src="img/card-1.svg" width="600" height="400" alt=""><h3>Card 1</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-2.svg" width="600" height="400" alt=""><h3>Card 2</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-3.svg" width="600" height="400" alt=""><h3>Card 3</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-4.svg" width="600" height="400" alt=""><h3>Card 4</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-5.svg" width="600" height="400" alt=""><h3>Card 5</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-6.svg" width="600" height="400" alt=""><h3>Card 6</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-7.svg" width="600" height="400" alt=""><h3>Card 7</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-8.svg" width="600" height="400" alt=""><h3>Card 8</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
   </section>
           </div>
         </article>
@@ -254,8 +268,9 @@
         </article>
         <article class="demo" id="logos">
           <h3>A logo bar</h3>
-          <div class="live">
-  <style>.logos { --swishy-per-view: 3; --swishy-gap: 16px; } @media (min-width: 768px) { .logos { --swishy-per-view: 6; } }</style>
+          <p>Small items: <code>--swishy-min-width: 80px</code> keeps 3 logos on a phone, 6 on a desktop.</p>
+          <div class="live live--resize">
+  <style>.logos { --swishy-per-view: 6; --swishy-gap: 16px; --swishy-min-width: 80px; }</style>
   <section class="swishy logos" data-swishy-dots="false" aria-label="Partners">
     <div class="logo"><img src="img/logo-1.svg" width="240" height="120" alt="Logo 1"></div>
     <div class="logo"><img src="img/logo-2.svg" width="240" height="120" alt="Logo 2"></div>

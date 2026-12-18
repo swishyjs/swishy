@@ -69,6 +69,113 @@ test.describe('layout', () => {
     }
   });
 
+  test("per view follows the row's own width: fewer on a narrow row, own steps, a minimum of 0 turns it off", async ({
+    page,
+  }) => {
+    await open(page, 'row', 1280);
+    // Rows made here with the CSSOM (the fixture's CSP allows no style attributes): [variables, widths → per view].
+    const cases: [Record<string, string>, Record<number, number>][] = [
+      [
+        { '--swishy-per-view': '2', '--swishy-gap': '16px' },
+        { 358: 1, 495: 1, 496: 2, 1200: 2 },
+      ],
+      [
+        { '--swishy-per-view': '5', '--swishy-gap': '16px' },
+        { 358: 1, 400: 2, 720: 3, 900: 4, 1076: 5, 1400: 5 },
+      ],
+      [
+        { '--swishy-per-view': '8', '--swishy-gap': '16px' },
+        { 320: 2, 600: 4, 1200: 8 },
+      ],
+      [
+        { '--swishy-per-view': '1.25', '--swishy-gap': '12px' },
+        { 320: 1.25, 1200: 1.25 },
+      ],
+      [
+        { '--swishy-per-view': '2.4', '--swishy-gap': '16px' },
+        { 358: 1.4, 1000: 2.4 },
+      ],
+      [
+        { '--swishy-per-view': '3', '--swishy-min-width': '0px' },
+        { 320: 3, 1200: 3 },
+      ],
+      [
+        { '--swishy-per-view': '6', '--swishy-gap': '8px', '--swishy-min-width': '90px' },
+        { 358: 3, 1200: 6 },
+      ],
+      [
+        {
+          '--swishy-per-view': '1',
+          '--swishy-min-width': '0px',
+          // In any order.
+          '--swishy-from-3': '1200px',
+          '--swishy-per-view-3': '4',
+          '--swishy-from-1': '600px',
+          '--swishy-per-view-1': '2',
+          '--swishy-from-2': '900px',
+          '--swishy-per-view-2': '3',
+        },
+        { 599.5: 1, 600: 2, 899: 2, 900: 3, 1199: 3, 1200: 4, 1400: 4 },
+      ],
+    ];
+    const got = await page.evaluate((cases) => {
+      const host = document.createElement('div');
+      document.body.append(host);
+      const out = cases.map(([vars, widths]) => {
+        const row = document.createElement('div');
+        row.className = 'swishy';
+        for (const [k, v] of Object.entries(vars)) row.style.setProperty(k, v);
+        for (let i = 0; i < 10; i++) row.append(document.createElement('div'));
+        host.replaceChildren(row);
+        const gap = Number.parseFloat(getComputedStyle(row).columnGap) || 0;
+        const shown: Record<number, number> = {};
+        for (const w of Object.keys(widths)) {
+          host.style.width = `${w}px`;
+          const card = row.firstElementChild?.getBoundingClientRect().width ?? 1;
+          shown[+w] = Math.round(((row.clientWidth + gap) / (card + gap)) * 100) / 100;
+        }
+        return shown;
+      });
+      host.remove();
+      return out;
+    }, cases);
+    expect(got).toEqual(cases.map(([, widths]) => widths));
+  });
+
+  test('the row keeps the width it is given as a flex item, in a centred column, and with negative margins', async ({
+    page,
+  }) => {
+    await open(page, 'row', 1280);
+    const widths = await page.evaluate(() => {
+      const make = (parent: Partial<CSSStyleDeclaration>, own: Partial<CSSStyleDeclaration> = {}) => {
+        const host = document.createElement('div');
+        Object.assign(host.style, { width: '800px' }, parent);
+        const before = document.createElement('button');
+        const row = document.createElement('div');
+        row.className = 'swishy';
+        Object.assign(row.style, own);
+        for (let i = 0; i < 6; i++)
+          row.append(Object.assign(document.createElement('div'), { textContent: 'card' }));
+        host.append(...(parent.display === 'flex' && !parent.flexDirection ? [before, row] : [row]));
+        document.body.append(host);
+        const w = Math.round(row.getBoundingClientRect().width);
+        host.remove();
+        return w;
+      };
+      return {
+        flexRow: make({ display: 'flex' }) > 700,
+        centredColumn: make({ display: 'flex', flexDirection: 'column', alignItems: 'center' }),
+        centredMax: make(
+          { display: 'flex', flexDirection: 'column', alignItems: 'center' },
+          { maxWidth: '500px' },
+        ),
+        bleed: make({}, { marginInline: '-20px' }),
+        own: make({}, { width: '300px' }),
+      };
+    });
+    expect(widths).toEqual({ flexRow: true, centredColumn: 800, centredMax: 500, bleed: 840, own: 300 });
+  });
+
   test('starting adds no layout shift and reads no layout', async ({ page }) => {
     await open(page, 'row', 1280);
     await page.waitForTimeout(300);
@@ -168,6 +275,42 @@ test.describe('loop', () => {
     // ... and ends on the real card 1, not a copy.
     expect(await first(page, 'loop')).toBe('Card 1');
     expect(await index(page, 'loop')).toBe(0);
+  });
+
+  test('from the last card, next moves a full page into the loop (the copies it shows are made first)', async ({
+    page,
+  }) => {
+    await open(page, 'row', 1280);
+    // The dot of card 6: the view is card 6 and copies of 1 and 2.
+    await page.click('#loop .swishy__dot:nth-child(6)');
+    await settled(page, 'loop');
+    expect(await first(page, 'loop')).toBe('Card 6');
+    await click(page, 'loop', 'next');
+    await page.waitForTimeout(100);
+    await settled(page, 'loop');
+    expect(await first(page, 'loop')).toBe('Card 3');
+    expect(await index(page, 'loop')).toBe(2);
+  });
+
+  test('after the row grows (rotation, resize), next keeps moving forward through the loop', async ({
+    page,
+  }) => {
+    // Copies are made on a phone (1 per view), then the row shows 3: it needs more copies to keep looping.
+    await open(page, 'row', 390);
+    await click(page, 'loop', 'next');
+    await settled(page, 'loop');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.waitForTimeout(300);
+    await settled(page, 'loop');
+    const seen = [await index(page, 'loop')];
+    for (let i = 0; i < 4; i++) {
+      await click(page, 'loop', 'next');
+      await page.waitForTimeout(100);
+      await settled(page, 'loop');
+      seen.push(await index(page, 'loop'));
+    }
+    // Every click moves one page (3 of 6 cards) forward; it never gets stuck at the end.
+    expect(seen.slice(1).map((n, i) => (n - (seen[i] as number) + 6) % 6)).toEqual([3, 3, 3, 3]);
   });
 
   test('prev on the first page moves back to the last cards', async ({ page }) => {

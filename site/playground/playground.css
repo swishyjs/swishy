@@ -153,6 +153,48 @@
   cursor: pointer;
 }
 
+.pg-steps-box {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+}
+
+.pg-steps {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.pg-step {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  align-items: center;
+  font-size: 0.8rem;
+}
+
+.pg-num {
+  width: 4.6rem;
+  padding: 0.2rem 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: inherit;
+}
+
+.pg-add {
+  padding: 0.3rem 0.55rem;
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.pg-shown {
+  font-variant-numeric: tabular-nums;
+}
+
 .pg-switch {
   width: 1.1rem;
   height: 1.1rem;
