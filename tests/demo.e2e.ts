@@ -160,6 +160,21 @@ test.describe('playground', () => {
     expect(await html(page)).not.toContain('data-swishy-loop');
   });
 
+  test('HTML typed in the box never runs scripts, inline handlers or script links', async ({ page }) => {
+    const box = page.locator('#markup');
+    await box.fill(
+      (await html(page)).replace(
+        '<div>',
+        '<div><img src="nothing.svg" onerror="window.ran = 1" alt=""><script>window.ran = 2</script><a href="javascript:window.ran = 3">x</a>',
+      ),
+    );
+    await expect(page.locator('#live a')).toHaveCount(1);
+    await page.locator('#live a').click();
+    expect(await page.evaluate(() => (window as unknown as { ran?: number }).ran)).toBeUndefined();
+    expect(await page.locator('#live script').count()).toBe(0);
+    await expect(page.locator('#live .swishy .swishy__nav')).toHaveCount(1);
+  });
+
   test('the slides control rewrites the slides; moving the slider is logged', async ({ page }) => {
     await control(page, 'kind').getByRole('button', { name: 'Cards' }).click();
     await control(page, 'count').fill('4');

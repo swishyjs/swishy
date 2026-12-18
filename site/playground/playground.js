@@ -47,12 +47,25 @@ const make = (tag, props = {}, ...kids) => {
   el.append(...kids);
   return el;
 };
-const parse = (html) => {
-  const t = document.createElement('template');
-  t.innerHTML = html;
-  return t.content;
+/** The HTML box parsed in a separate, inert document: nothing in it runs or downloads. Returns its <body>. */
+const parse = (html) => new DOMParser().parseFromString(`<body>${html}`, 'text/html').body;
+const serialize = (body) => body.innerHTML;
+/**
+ * The edited HTML as nodes that are safe to put in the page. It is parsed in a separate, inert document (nothing
+ * there runs or downloads), and scripts, inline event handlers and script URLs are removed before it joins the page.
+ */
+const clean = (body) => {
+  for (const el of body.querySelectorAll('script, object, embed')) el.remove();
+  for (const el of body.querySelectorAll('*'))
+    for (const a of [...el.attributes])
+      if (
+        /^on/i.test(a.name) ||
+        a.name === 'srcdoc' ||
+        /^\s*(javascript:|vbscript:|data:text\/html)/i.test(a.value)
+      )
+        el.removeAttribute(a.name);
+  return [...body.childNodes];
 };
-const serialize = (frag) => make('div', {}, frag).innerHTML;
 const kb = (b) => (b >= 1024 ? `${(b / 1024).toFixed(1)} kB` : `${b} B`);
 /** rgb()/rgba() → #rrggbb for the colour picker. */
 const toHex = (c) => {
@@ -642,7 +655,7 @@ const log = (kind, text) => {
 function rebuild() {
   clearTimeout(timer);
   for (const el of live.querySelectorAll('.swishy')) Swishy.swishy(el).destroy();
-  live.innerHTML = box.value;
+  live.replaceChildren(...clean(parse(box.value)));
   builtAt = performance.now();
   let n = 0;
   try {

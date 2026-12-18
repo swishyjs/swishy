@@ -33,13 +33,30 @@ const area = (value, label) => {
   return box;
 };
 
+/**
+ * The edited HTML as nodes that are safe to put in the page. It is parsed in a separate, inert document (nothing
+ * there runs or downloads), and scripts, inline event handlers and script URLs are removed before it joins the page.
+ */
+const clean = (body) => {
+  for (const el of body.querySelectorAll('script, object, embed')) el.remove();
+  for (const el of body.querySelectorAll('*'))
+    for (const a of [...el.attributes])
+      if (
+        /^on/i.test(a.name) ||
+        a.name === 'srcdoc' ||
+        /^\s*(javascript:|vbscript:|data:text\/html)/i.test(a.value)
+      )
+        el.removeAttribute(a.name);
+  return [...body.childNodes];
+};
+
 /** Destroys the demo's sliders, puts the edited code in, runs the edited JS, then starts Swishy on it again. */
 function rebuild(demo) {
   clearTimeout(demo.timer);
   const { live, markup, code, msg } = demo;
   if (!window.Swishy) return;
   for (const el of live.querySelectorAll(SLIDERS)) Swishy.swishy(el).destroy();
-  live.innerHTML = markup.value;
+  live.replaceChildren(...clean(new DOMParser().parseFromString(`<body>${markup.value}`, 'text/html').body));
   let error = '';
   const onError = (e) => {
     error = e.message;
