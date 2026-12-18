@@ -1,0 +1,289 @@
+/* Demo page: the slide content (cards, photos, tiles) and the code boxes. Not part of Swishy. */
+.demo-main {
+  max-width: none;
+}
+
+.lead {
+  max-width: 65ch;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.demo-toc li > ol {
+  margin: 0.2rem 0 0.8rem;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--line);
+}
+
+.demo-toc > ol > li {
+  margin-top: 0.6rem;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.demo-toc li li {
+  font-weight: 400;
+}
+
+.demo-group > p {
+  max-width: 70ch;
+  color: var(--muted);
+}
+
+.demo {
+  margin: 1.5rem 0 2.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  scroll-margin-top: 1rem;
+}
+
+.demo h3 {
+  margin-top: 0;
+}
+
+.demo > p {
+  max-width: 75ch;
+  margin-top: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* The slides */
+.tile {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  border-radius: 10px;
+  background: #1f3b77;
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.tile:nth-child(even) {
+  background: #2448d8;
+}
+
+.card {
+  padding-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.card img,
+.photo img,
+.logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.card img {
+  aspect-ratio: 3 / 2;
+}
+
+.card h3 {
+  margin: 10px 12px 2px;
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+.card p {
+  margin: 0 12px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.photo img {
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+}
+
+.logo img {
+  aspect-ratio: 2 / 1;
+  border-radius: 6px;
+}
+
+.chip {
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.stress-row {
+  --swishy-per-view: 4;
+  --swishy-gap: 8px;
+  margin: 8px 0;
+}
+
+.stress-row .tile {
+  min-height: 60px;
+}
+
+/* Banners keep their shape while the images load. */
+.demo .swishy__set--desktop {
+  --swishy-ratio: 1920 / 800;
+}
+
+.demo .swishy__set--mobile {
+  --swishy-ratio: 800 / 1000;
+}
+
+.demo [data-swishy] {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* Buttons the demos use, and the page's own */
+.act {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.act:hover {
+  border-color: var(--cobalt);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.log {
+  display: block;
+  max-height: 150px;
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  overflow: auto;
+  border-radius: 6px;
+  background: var(--code-bg);
+  font:
+    0.8rem / 1.5 ui-monospace,
+    Menlo,
+    monospace;
+  white-space: pre;
+}
+
+.frame {
+  display: block;
+  width: 100%;
+  height: 280px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+}
+
+.gallery-dialog {
+  width: min(92vw, 760px);
+  padding: 1rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.gallery-dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.gallery-dialog form {
+  margin-top: 12px;
+  text-align: right;
+}
+
+/* The code box under every demo */
+.code {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.code summary {
+  width: fit-content;
+  padding: 0.6rem 0 0;
+  color: var(--cobalt);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.code-label {
+  margin: 0.75rem 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.code-box {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--code-bg);
+  color: var(--ink);
+  font:
+    0.82rem / 1.55 ui-monospace,
+    "SF Mono",
+    Menlo,
+    Consolas,
+    monospace;
+  white-space: pre;
+  overflow: auto;
+  resize: vertical;
+  tab-size: 2;
+}
+
+.code-box:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 1px;
+}
+
+.code-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.msg {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.msg.bad {
+  color: #c62828;
+}
+
+/* Row dots are dark grey by default (for light pages): this site's dark mode makes them light. */
+@media (prefers-color-scheme: dark) {
+  .demo .swishy {
+    --swishy-dots-color: var(--ink);
+  }
+}
+
+/* One big photo at a time: keep it a comfortable size on wide screens. */
+.demo .live:has(> .swishy:not([data-swishy-effect="focus"]) > .photo:first-child) {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+#one-set .swishy__set {
+  --swishy-ratio: 1200 / 600;
+}

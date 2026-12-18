@@ -2,17 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 // The docs site as GitHub Pages serves it (_site/, assembled by `node scripts/build.mjs --site`).
 const SITE = 'http://localhost:8004';
-const PAGES = [
-  '/',
-  '/docs.html',
-  '/compare.html',
-  '/examples/',
-  '/examples/desktop-and-mobile.html',
-  '/examples/one-set.html',
-  '/examples/autoplay-and-fade.html',
-  '/examples/below-the-fold.html',
-  '/demo/',
-];
+const PAGES = ['/', '/docs.html', '/compare.html', '/demo/', '/playground/'];
 
 const problems = (page: Page) => {
   const out: string[] = [];
@@ -23,7 +13,7 @@ const problems = (page: Page) => {
 };
 
 for (const path of PAGES) {
-  test(`${path}: loads with no errors, one h1, real sizes and no sideways scroll on a phone`, async ({
+  test(`${path}: loads with no errors, one h1, unique ids, real sizes and no sideways scroll on a phone`, async ({
     page,
   }) => {
     const errors = problems(page);
@@ -32,6 +22,8 @@ for (const path of PAGES) {
     await page.waitForLoadState('load');
     expect(errors).toEqual([]);
     expect(await page.locator('h1').count()).toBe(1);
+    const ids = await page.$$eval('[id]', (els) => els.map((el) => el.id));
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
     expect(await page.content()).not.toContain('{{');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });

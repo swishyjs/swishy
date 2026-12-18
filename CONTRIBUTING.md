@@ -13,7 +13,7 @@ npm run test:browser
 npm run hooks    # once: checks for personal details and secrets before every push
 ```
 
-`npm run dev` serves the demo on http://localhost:8000/demo/ with a live rebuild; `npm run site` builds and serves the docs site.
+`npm run dev` serves the test fixtures on http://localhost:8000/tests/fixtures/ with a live rebuild; `npm run site` builds and serves the site (docs, demo and playground) on http://localhost:8000/.
 
 ## The rules
 

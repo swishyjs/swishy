@@ -7,7 +7,7 @@ const PAUSED = 'swishy__toggle--paused';
  * Optional module `swishy/autoplay`. One `setTimeout` and a mask of pause reasons:
  * the timer runs only while the mask is 0, and it is cleared the moment any reason is added, so nothing runs in
  * a hidden tab, off screen or for a stopped set. Every change of slide (by the timer or the user) restarts the
- * full delay. Without loop, after the last slide it goes back to the first (backwards, MJ 2026-12-15).
+ * full delay. Without loop, after the last slide it goes back to the first (backwards).
  *
  * Automatic reasons: mouse hover, keyboard focus inside (`:focus-visible`, so a mouse click on an arrow doesn't
  * count), a hidden tab, off screen (core's IntersectionObserver), and other modules through `ctx.pause` (MEDIA).

@@ -20,12 +20,12 @@ const rect = (el: Element): DOMRect => el.getBoundingClientRect();
  * of a scroll) measure the row when they happen, never from observer data that may not have arrived yet; the
  * observers only drive what is drawn live: dots, disabled arrows, "everything fits", lazy images.
  *
- * The loop (MJ, 2026-12-14): on the first interaction, one page of copies goes before the first slide and after
+ * The loop: on the first interaction, one page of copies goes before the first slide and after
  * the last. When a scroll ends on copies, the row jumps by exactly one set's width to the real slides, which look
  * the same, so the jump is invisible and there is never a "rewind" across the row.
  *
  * The other modules run with `set` = `root`. Autoplay moves like the next arrow; without loop, after the last
- * page it scrolls back to the first (a visible rewind, MJ 2026-12-15), while the arrows stop at the ends.
+ * page it scrolls back to the first (a visible rewind), while the arrows stop at the ends.
  */
 const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
   const slides = [...root.children].filter((el): el is HTMLElement => !el.matches('script,style,template'));

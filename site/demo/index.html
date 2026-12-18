@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <title>Swishy demo: every kind of slider</title>
+  <meta name="description" content="Every kind of slider Swishy makes from plain HTML, each with its code to edit live.">
+  <link rel="stylesheet" href="../dist/swishy.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="demo.css">
+  <!-- demo.js first: it copies each demo's markup into its code box before Swishy starts. -->
+  <script defer src="demo.js"></script>
+  <script defer src="../dist/swishy.iife.js"></script>
+</head>
+<body>
+  <header class="top wrap">
+    <a class="mark" href="../">Swishy</a>
+    <nav aria-label="Site">
+      <a href="../docs.html">Docs</a>
+      <a href="./" aria-current="page">Demo</a>
+      <a href="../playground/">Playground</a>
+      <a href="../compare.html">Compare</a>
+      <a href="https://github.com/swishyjs/swishy">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="toc demo-toc" aria-label="Demos">
+      <ol>
+        <li>The basics
+          <ol>
+            <li><a href="#basic">One class, any HTML</a></li>
+            <li><a href="#photos">A photo slider</a></li>
+            <li><a href="#cards">Cards: 1, 2 or 3 per view</a></li>
+            <li><a href="#four">4 per view (2 on a tablet, 1 on a phone)</a></li>
+          </ol>
+        </li>
+        <li>Layout
+          <ol>
+            <li><a href="#peek">Peek: the neighbours show at both sides</a></li>
+            <li><a href="#fraction">1.25 per view</a></li>
+            <li><a href="#centre">Centre mode</a></li>
+            <li><a href="#step">One card per click</a></li>
+            <li><a href="#auto">Auto width: tags, chips, logos</a></li>
+            <li><a href="#logos">A logo bar</a></li>
+            <li><a href="#fits">Everything fits: the controls hide</a></li>
+          </ol>
+        </li>
+        <li>Navigation
+          <ol>
+            <li><a href="#no-loop">No loop: stops at both ends</a></li>
+            <li><a href="#no-nav">No arrows and no dots</a></li>
+            <li><a href="#arrows-only">Arrows only, dots only</a></li>
+            <li><a href="#no-drag">No mouse drag</a></li>
+            <li><a href="#nav-look">Your own arrow and dot look</a></li>
+          </ol>
+        </li>
+        <li>Effects
+          <ol>
+            <li><a href="#focus">Focus: the centre slide in front</a></li>
+            <li><a href="#fade">Fade</a></li>
+            <li><a href="#own">Your own effect, CSS only</a></li>
+          </ol>
+        </li>
+        <li>Autoplay
+          <ol>
+            <li><a href="#autoplay">Autoplay with a seamless loop</a></li>
+            <li><a href="#rewind">Autoplay without loop: rewinds to the first</a></li>
+          </ol>
+        </li>
+        <li>Banners: desktop and mobile slides
+          <ol>
+            <li><a href="#sets">Desktop and mobile sets</a></li>
+            <li><a href="#one-set">One set for every screen</a></li>
+            <li><a href="#banner-fade">Autoplay, with a fade on phones</a></li>
+          </ol>
+        </li>
+        <li>Loading and real pages
+          <ol>
+            <li><a href="#lazy">Lazy images</a></li>
+            <li><a href="#later">Added to the page later</a></li>
+            <li><a href="#hidden">Hidden at first: tabs, accordions</a></li>
+            <li><a href="#dialog">A gallery in a dialog</a></li>
+            <li><a href="#api">The JavaScript API and events</a></li>
+            <li><a href="#unstyled">Unstyled controls: bring your own design</a></li>
+            <li><a href="#stress">Stress test: 50 more sliders</a></li>
+          </ol>
+        </li>
+      </ol>
+    </nav>
+    <main class="doc demo-main">
+      <h1>Every kind of slider</h1>
+      <p class="lead">Each slider below is plain HTML with the <code>swishy</code> class. Open <b>Code</b> under any of them to see exactly what runs, and edit it: the slider rebuilds as you type. To try every option on one slider, open the <a href="../playground/">Playground</a>.</p>
+      <section class="demo-group" aria-labelledby="g-basic">
+        <h2 id="g-basic">The basics</h2>
+        <p>One class on any HTML. Every direct child is a slide.</p>
+        <article class="demo" id="basic">
+          <h3>One class, any HTML</h3>
+          <p>One slide per view with arrows, dots, a seamless loop, touch swipe, mouse drag and the arrow keys. No options and no JavaScript of your own.</p>
+          <div class="live">
+  <section class="swishy" aria-label="Simplest slider">
+    <div class="tile">Slide 1</div>
+    <div class="tile">Slide 2</div>
+    <div class="tile">Slide 3</div>
+    <div class="tile">Slide 4</div>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="photos">
+          <h3>A photo slider</h3>
+          <p>Only the first image loads with the page; <code>data-src</code> makes the others load when they are needed.</p>
+          <div class="live">
+  <section class="swishy" aria-label="Photos">
+    <div class="photo"><img src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></div>
+    <div class="photo"><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
+    <div class="photo"><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></div>
+    <div class="photo"><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></div>
+    <div class="photo"><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></div>
+    <div class="photo"><img data-src="img/photo-6.svg" width="800" height="600" alt="Sample 6"></div>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="cards">
+          <h3>Cards: 1, 2 or 3 per view</h3>
+          <p>Cards per view, the gap and every breakpoint are plain CSS with your own media queries. The arrows move one page: the cards in view.</p>
+          <div class="live">
+  <style>
+    .cards-123 { --swishy-per-view: 1; --swishy-gap: 16px; }
+    @media (min-width: 768px) { .cards-123 { --swishy-per-view: 2; } }
+    @media (min-width: 1030px) { .cards-123 { --swishy-per-view: 3; } }
+  </style>
+  <section class="swishy cards-123" aria-label="Cards">
+    <article class="card"><img src="img/card-1.svg" width="600" height="400" alt=""><h3>Card 1</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-2.svg" width="600" height="400" alt=""><h3>Card 2</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-3.svg" width="600" height="400" alt=""><h3>Card 3</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-4.svg" width="600" height="400" alt=""><h3>Card 4</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-5.svg" width="600" height="400" alt=""><h3>Card 5</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-6.svg" width="600" height="400" alt=""><h3>Card 6</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-7.svg" width="600" height="400" alt=""><h3>Card 7</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="four">
+          <h3>4 per view (2 on a tablet, 1 on a phone)</h3>
+          <div class="live">
+  <style>
+    .four { --swishy-per-view: 1; --swishy-gap: 12px; }
+    @media (min-width: 600px) { .four { --swishy-per-view: 2; } }
+    @media (min-width: 1024px) { .four { --swishy-per-view: 4; } }
+  </style>
+  <section class="swishy four" aria-label="Four per view">
+    <article class="card"><img src="img/card-1.svg" width="600" height="400" alt=""><h3>Card 1</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-2.svg" width="600" height="400" alt=""><h3>Card 2</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-3.svg" width="600" height="400" alt=""><h3>Card 3</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-4.svg" width="600" height="400" alt=""><h3>Card 4</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-5.svg" width="600" height="400" alt=""><h3>Card 5</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-6.svg" width="600" height="400" alt=""><h3>Card 6</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-7.svg" width="600" height="400" alt=""><h3>Card 7</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-8.svg" width="600" height="400" alt=""><h3>Card 8</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-9.svg" width="600" height="400" alt=""><h3>Card 9</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-10.svg" width="600" height="400" alt=""><h3>Card 10</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+  </section>
+          </div>
+        </article>
+      </section>
+      <section class="demo-group" aria-labelledby="g-peek">
+        <h2 id="g-peek">Layout</h2>
+        <p>Spacing, partial slides and alignment, all with CSS variables.</p>
+        <article class="demo" id="peek">
+          <h3>Peek: the neighbours show at both sides</h3>
+          <p><code>--swishy-peek</code> leaves room at both sides, so the previous and next cards peek in.</p>
+          <div class="live">
+  <style>.peek { --swishy-gap: 12px; --swishy-peek: 48px; }</style>
+  <section class="swishy peek" aria-label="Peek">
+    <article class="card"><img src="img/card-1.svg" width="600" height="400" alt=""><h3>Card 1</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-2.svg" width="600" height="400" alt=""><h3>Card 2</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-3.svg" width="600" height="400" alt=""><h3>Card 3</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-4.svg" width="600" height="400" alt=""><h3>Card 4</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-5.svg" width="600" height="400" alt=""><h3>Card 5</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-6.svg" width="600" height="400" alt=""><h3>Card 6</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="fraction">
+          <h3>1.25 per view</h3>
+          <p>Part of the next card shows, which tells people there is more.</p>
+          <div class="live">
+  <style>.fraction { --swishy-per-view: 1.25; --swishy-gap: 12px; }</style>
+  <section class="swishy fraction" aria-label="1.25 per view">
+    <article class="card"><img src="img/card-1.svg" width="600" height="400" alt=""><h3>Card 1</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-2.svg" width="600" height="400" alt=""><h3>Card 2</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-3.svg" width="600" height="400" alt=""><h3>Card 3</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-4.svg" width="600" height="400" alt=""><h3>Card 4</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-5.svg" width="600" height="400" alt=""><h3>Card 5</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-6.svg" width="600" height="400" alt=""><h3>Card 6</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="centre">
+          <h3>Centre mode</h3>
+          <p>The current card sits in the middle, with its neighbours at both sides.</p>
+          <div class="live">
+  <style>.centre { --swishy-per-view: 1.6; --swishy-gap: 12px; --swishy-align: center; --swishy-step: 1; }</style>
+  <section class="swishy centre" aria-label="Centre mode">
+    <article class="card"><img src="img/card-1.svg" width="600" height="400" alt=""><h3>Card 1</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-2.svg" width="600" height="400" alt=""><h3>Card 2</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-3.svg" width="600" height="400" alt=""><h3>Card 3</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-4.svg" width="600" height="400" alt=""><h3>Card 4</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-5.svg" width="600" height="400" alt=""><h3>Card 5</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-6.svg" width="600" height="400" alt=""><h3>Card 6</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="step">
+          <h3>One card per click</h3>
+          <p><code>--swishy-step: 1</code> (or any number). Without it, the arrows move a full page.</p>
+          <div class="live">
+  <style>.step-one { --swishy-per-view: 3; --swishy-gap: 16px; --swishy-step: 1; }</style>
+  <section class="swishy step-one" aria-label="One at a time">
+    <article class="card"><img src="img/card-1.svg" width="600" height="400" alt=""><h3>Card 1</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-2.svg" width="600" height="400" alt=""><h3>Card 2</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-3.svg" width="600" height="400" alt=""><h3>Card 3</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-4.svg" width="600" height="400" alt=""><h3>Card 4</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-5.svg" width="600" height="400" alt=""><h3>Card 5</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-6.svg" width="600" height="400" alt=""><h3>Card 6</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-7.svg" width="600" height="400" alt=""><h3>Card 7</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="auto">
+          <h3>Auto width: tags, chips, logos</h3>
+          <p><code>--swishy-per-view: auto</code>: every slide keeps its own width.</p>
+          <div class="live">
+  <style>.chips { --swishy-per-view: auto; --swishy-gap: 8px; --swishy-step: 3; padding-block: 4px; }</style>
+  <section class="swishy chips" aria-label="Tags">
+    <span class="chip">All</span>
+    <span class="chip">New this week</span>
+    <span class="chip">Popular</span>
+    <span class="chip">On sale</span>
+    <span class="chip">Gifts</span>
+    <span class="chip">Under $50</span>
+    <span class="chip">Best rated</span>
+    <span class="chip">Outdoor</span>
+    <span class="chip">Kids</span>
+    <span class="chip">Home and garden</span>
+    <span class="chip">Last chance</span>
+    <span class="chip">Coming soon</span>
+    <span class="chip">Accessories</span>
+    <span class="chip">Clearance</span>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="logos">
+          <h3>A logo bar</h3>
+          <div class="live">
+  <style>.logos { --swishy-per-view: 3; --swishy-gap: 16px; } @media (min-width: 768px) { .logos { --swishy-per-view: 6; } }</style>
+  <section class="swishy logos" data-swishy-dots="false" aria-label="Partners">
+    <div class="logo"><img src="img/logo-1.svg" width="240" height="120" alt="Logo 1"></div>
+    <div class="logo"><img src="img/logo-2.svg" width="240" height="120" alt="Logo 2"></div>
+    <div class="logo"><img src="img/logo-3.svg" width="240" height="120" alt="Logo 3"></div>
+    <div class="logo"><img src="img/logo-4.svg" width="240" height="120" alt="Logo 4"></div>
+    <div class="logo"><img src="img/logo-5.svg" width="240" height="120" alt="Logo 5"></div>
+    <div class="logo"><img src="img/logo-6.svg" width="240" height="120" alt="Logo 6"></div>
+    <div class="logo"><img src="img/logo-7.svg" width="240" height="120" alt="Logo 7"></div>
+    <div class="logo"><img src="img/logo-8.svg" width="240" height="120" alt="Logo 8"></div>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="fits">
+          <h3>Everything fits: the controls hide</h3>
+          <p>Three per view with only two cards: no arrows, no dots and no loop. The second row uses CSS <code>:has()</code> to fill the width with however many cards there are.</p>
+          <div class="live">
+  <style>
+    .fits { --swishy-per-view: 3; --swishy-gap: 16px; margin-bottom: 24px; }
+    .stretch { --swishy-per-view: 3; --swishy-gap: 16px; }
+    /* exactly 2 or 1 slides (the controls Swishy adds are not counted) */
+    .stretch:has(> :nth-child(1 of :not(.swishy__nav)):nth-last-child(2 of :not(.swishy__nav))) { --swishy-per-view: 2; }
+    .stretch:has(> :nth-child(1 of :not(.swishy__nav)):nth-last-child(1 of :not(.swishy__nav))) { --swishy-per-view: 1; }
+  </style>
+  <section class="swishy fits" aria-label="Two cards, three per view">
+    <article class="card"><img src="img/card-1.svg" width="600" height="400" alt=""><h3>Card 1</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-2.svg" width="600" height="400" alt=""><h3>Card 2</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+  </section>
+  <section class="swishy stretch" aria-label="Two cards, stretched">
+    <article class="card"><img src="img/card-1.svg" width="600" height="400" alt=""><h3>Card 1</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-2.svg" width="600" height="400" alt=""><h3>Card 2</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+  </section>
+          </div>
+        </article>
+      </section>
+      <section class="demo-group" aria-labelledby="g-no-loop">
+        <h2 id="g-no-loop">Navigation</h2>
+        <p>Arrows, dots, loop and dragging: on or off with one attribute, styled with CSS variables.</p>
+        <article class="demo" id="no-loop">
+          <h3>No loop: stops at both ends</h3>
+          <p>The arrow at each end is disabled.</p>
+          <div class="live">
+  <style>.no-loop { --swishy-per-view: 3; --swishy-gap: 16px; }</style>
+  <section class="swishy no-loop" data-swishy-loop="false" aria-label="No loop">
+    <article class="card"><img src="img/card-1.svg" width="600" height="400" alt=""><h3>Card 1</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-2.svg" width="600" height="400" alt=""><h3>Card 2</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-3.svg" width="600" height="400" alt=""><h3>Card 3</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-4.svg" width="600" height="400" alt=""><h3>Card 4</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-5.svg" width="600" height="400" alt=""><h3>Card 5</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-6.svg" width="600" height="400" alt=""><h3>Card 6</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-7.svg" width="600" height="400" alt=""><h3>Card 7</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="no-nav">
+          <h3>No arrows and no dots</h3>
+          <p>Swipe, mouse drag and the arrow keys still work.</p>
+          <div class="live">
+  <style>.no-nav { --swishy-per-view: 3; --swishy-gap: 16px; }</style>
+  <section class="swishy no-nav" data-swishy-arrows="false" data-swishy-dots="false" aria-label="No navigation">
+    <article class="card"><img src="img/card-1.svg" width="600" height="400" alt=""><h3>Card 1</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-2.svg" width="600" height="400" alt=""><h3>Card 2</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-3.svg" width="600" height="400" alt=""><h3>Card 3</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-4.svg" width="600" height="400" alt=""><h3>Card 4</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-5.svg" width="600" height="400" alt=""><h3>Card 5</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-6.svg" width="600" height="400" alt=""><h3>Card 6</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-7.svg" width="600" height="400" alt=""><h3>Card 7</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="arrows-only">
+          <h3>Arrows only, dots only</h3>
+          <div class="live">
+  <style>.two-up { --swishy-per-view: 2; --swishy-gap: 16px; margin-bottom: 24px; }</style>
+  <section class="swishy two-up" data-swishy-dots="false" aria-label="Arrows only">
+    <div class="tile">Slide 1</div>
+    <div class="tile">Slide 2</div>
+    <div class="tile">Slide 3</div>
+    <div class="tile">Slide 4</div>
+    <div class="tile">Slide 5</div>
+  </section>
+  <section class="swishy two-up" data-swishy-arrows="false" aria-label="Dots only">
+    <div class="tile">Slide 1</div>
+    <div class="tile">Slide 2</div>
+    <div class="tile">Slide 3</div>
+    <div class="tile">Slide 4</div>
+    <div class="tile">Slide 5</div>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="no-drag">
+          <h3>No mouse drag</h3>
+          <p>Touch swipe is the browser's own scrolling and stays; only dragging with a mouse is off.</p>
+          <div class="live">
+  <style>.no-drag { --swishy-per-view: 2; --swishy-gap: 16px; }</style>
+  <section class="swishy no-drag" data-swishy-swipe="false" aria-label="No mouse drag">
+    <div class="tile">Slide 1</div>
+    <div class="tile">Slide 2</div>
+    <div class="tile">Slide 3</div>
+    <div class="tile">Slide 4</div>
+    <div class="tile">Slide 5</div>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="nav-look">
+          <h3>Your own arrow and dot look</h3>
+          <p>Square bars at the bottom, red on hover, bigger dots: CSS variables only. With the arrows low, the play button moves beside them by itself.</p>
+          <div class="live">
+  <style>
+    .bars {
+      --swishy-radius: 0; --swishy-arrow-w: 32px; --swishy-arrow-h: 72px; --swishy-arrow-y: 100%;
+      --swishy-bg: #111; --swishy-bg-hover: #c8102e; --swishy-dot: 12px; --swishy-dot-hover: #c8102e;
+    }
+  </style>
+  <section class="swishy bars" data-swishy-autoplay="4000" aria-label="Custom controls">
+    <div class="photo"><img src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></div>
+    <div class="photo"><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
+    <div class="photo"><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></div>
+    <div class="photo"><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></div>
+    <div class="photo"><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></div>
+  </section>
+          </div>
+        </article>
+      </section>
+      <section class="demo-group" aria-labelledby="g-focus">
+        <h2 id="g-focus">Effects</h2>
+        <p>Slide and Focus scroll natively; Fade and your own effects show one slide at a time.</p>
+        <article class="demo" id="focus">
+          <h3>Focus: the centre slide in front</h3>
+          <p><code>data-swishy-effect="focus"</code>: the slides beside the centre one get smaller, fainter and blurred as they move away. Pure CSS, so it follows your finger while swiping. Tune it with <code>--swishy-focus-scale</code>, <code>--swishy-focus-fade</code> and <code>--swishy-focus-blur</code>. Browsers without scroll-driven animations show a plain row.</p>
+          <div class="live">
+  <style>.focus-row { --swishy-gap: 24px; } @media (min-width: 1030px) { .focus-row { --swishy-peek: 20%; } }</style>
+  <section class="swishy focus-row" data-swishy-effect="focus" aria-label="Focus effect">
+    <div class="photo"><img src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></div>
+    <div class="photo"><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
+    <div class="photo"><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></div>
+    <div class="photo"><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></div>
+    <div class="photo"><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></div>
+    <div class="photo"><img data-src="img/photo-6.svg" width="800" height="600" alt="Sample 6"></div>
+    <div class="photo"><img data-src="img/photo-7.svg" width="800" height="600" alt="Sample 7"></div>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="fade">
+          <h3>Fade</h3>
+          <p><code>data-swishy-effect="fade"</code>: one slide at a time, cross-faded. Set the time with <code>data-swishy-speed</code>.</p>
+          <div class="live">
+  <section class="swishy" data-swishy-effect="fade" data-swishy-speed="700" aria-label="Fade">
+    <div class="photo"><img src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></div>
+    <div class="photo"><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
+    <div class="photo"><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></div>
+    <div class="photo"><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></div>
+    <div class="photo"><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></div>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="own">
+          <h3>Your own effect, CSS only</h3>
+          <p>Any other name is an effect of your own: Swishy adds <code>swishy--zoom</code> and marks the entering slide; one CSS rule says how it starts.</p>
+          <div class="live">
+  <style>.swishy--zoom > .swishy__slide--enter { opacity: 0; transform: scale(1.2); }</style>
+  <section class="swishy" data-swishy-effect="zoom" aria-label="Zoom">
+    <div class="photo"><img src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></div>
+    <div class="photo"><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
+    <div class="photo"><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></div>
+    <div class="photo"><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></div>
+    <div class="photo"><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></div>
+  </section>
+          </div>
+        </article>
+      </section>
+      <section class="demo-group" aria-labelledby="g-autoplay">
+        <h2 id="g-autoplay">Autoplay</h2>
+        <p>Pauses on hover, keyboard focus, off screen and in a hidden tab. Never starts for people who prefer reduced motion.</p>
+        <article class="demo" id="autoplay">
+          <h3>Autoplay with a seamless loop</h3>
+          <p><code>data-swishy-autoplay="3000"</code> moves on every 3 seconds and keeps going forward through the loop. The play/pause button is added for accessibility.</p>
+          <div class="live">
+  <style>.autoplay { --swishy-gap: 16px; } @media (min-width: 768px) { .autoplay { --swishy-per-view: 3; --swishy-step: 1; } }</style>
+  <section class="swishy autoplay" data-swishy-autoplay="3000" aria-label="Autoplay">
+    <article class="card"><img src="img/card-1.svg" width="600" height="400" alt=""><h3>Card 1</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-2.svg" width="600" height="400" alt=""><h3>Card 2</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-3.svg" width="600" height="400" alt=""><h3>Card 3</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-4.svg" width="600" height="400" alt=""><h3>Card 4</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-5.svg" width="600" height="400" alt=""><h3>Card 5</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-6.svg" width="600" height="400" alt=""><h3>Card 6</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="rewind">
+          <h3>Autoplay without loop: rewinds to the first</h3>
+          <p>With <code>data-swishy-loop="false"</code> the arrows stop at both ends, and after the last slide autoplay scrolls back to the first, so every slide passes by.</p>
+          <div class="live">
+  <style>.rewind { --swishy-gap: 24px; }</style>
+  <section class="swishy rewind" data-swishy-effect="focus" data-swishy-loop="false" data-swishy-autoplay="2500" aria-label="Rewind">
+    <div class="photo"><img src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></div>
+    <div class="photo"><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
+    <div class="photo"><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></div>
+    <div class="photo"><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></div>
+    <div class="photo"><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></div>
+  </section>
+          </div>
+        </article>
+      </section>
+      <section class="demo-group" aria-labelledby="g-sets">
+        <h2 id="g-sets">Banners: desktop and mobile slides</h2>
+        <p>The banner markup: separate slides for desktop and phones. The set that doesn't match the screen downloads nothing.</p>
+        <article class="demo" id="sets">
+          <h3>Desktop and mobile sets</h3>
+          <p>Three desktop banners and three mobile banners. Resize the window past 768 px: the other set starts at its first banner. Banner 1 of each set sits in a <code>&lt;picture&gt;</code> whose first source is a tiny data URI for the other screen size, so it downloads only where it shows. Open the network panel to check.</p>
+          <div class="live">
+  <section class="swishy" data-swishy aria-label="Banners">
+    <div class="swishy__set swishy__set--desktop">
+      <div class="swishy__slide">
+        <picture>
+          <source media="(max-width: 767.98px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+          <img src="img/desktop-1.svg" width="1920" height="800" alt="Desktop banner 1">
+        </picture>
+      </div>
+      <div class="swishy__slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/desktop-2.svg" width="1920" height="800" decoding="async" alt="Desktop banner 2"></div>
+      <div class="swishy__slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/desktop-3.svg" width="1920" height="800" decoding="async" alt="Desktop banner 3"></div>
+    </div>
+    <div class="swishy__set swishy__set--mobile">
+      <div class="swishy__slide">
+        <picture>
+          <source media="(min-width: 768px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+          <img src="img/mobile-1.svg" width="800" height="1000" alt="Mobile banner 1">
+        </picture>
+      </div>
+      <div class="swishy__slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/mobile-2.svg" width="800" height="1000" decoding="async" alt="Mobile banner 2"></div>
+      <div class="swishy__slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/mobile-3.svg" width="800" height="1000" decoding="async" alt="Mobile banner 3"></div>
+    </div>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="one-set">
+          <h3>One set for every screen</h3>
+          <p>The same banners on every screen size: one set with no modifier.</p>
+          <div class="live">
+  <section class="swishy" data-swishy aria-label="Banners, one set">
+    <div class="swishy__set">
+      <div class="swishy__slide"><img src="img/wide-1.svg" width="1200" height="600" alt="Banner 1"></div>
+      <div class="swishy__slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/wide-2.svg" width="1200" height="600" decoding="async" alt="Banner 2"></div>
+      <div class="swishy__slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/wide-3.svg" width="1200" height="600" decoding="async" alt="Banner 3"></div>
+    </div>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="banner-fade">
+          <h3>Autoplay, with a fade on phones</h3>
+          <p>The mobile set overrides the effect with its own <code>data-swishy-effect="fade"</code>.</p>
+          <div class="live">
+  <section class="swishy" data-swishy data-swishy-autoplay="4000" aria-label="Banners with autoplay">
+    <div class="swishy__set swishy__set--desktop">
+      <div class="swishy__slide">
+        <picture>
+          <source media="(max-width: 767.98px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+          <img src="img/desktop-1.svg" width="1920" height="800" alt="Desktop banner 1">
+        </picture>
+      </div>
+      <div class="swishy__slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/desktop-2.svg" width="1920" height="800" decoding="async" alt="Desktop banner 2"></div>
+      <div class="swishy__slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/desktop-3.svg" width="1920" height="800" decoding="async" alt="Desktop banner 3"></div>
+    </div>
+    <div class="swishy__set swishy__set--mobile" data-swishy-effect="fade">
+      <div class="swishy__slide">
+        <picture>
+          <source media="(min-width: 768px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+          <img src="img/mobile-1.svg" width="800" height="1000" alt="Mobile banner 1">
+        </picture>
+      </div>
+      <div class="swishy__slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/mobile-2.svg" width="800" height="1000" decoding="async" alt="Mobile banner 2"></div>
+      <div class="swishy__slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/mobile-3.svg" width="800" height="1000" decoding="async" alt="Mobile banner 3"></div>
+    </div>
+  </section>
+          </div>
+        </article>
+      </section>
+      <section class="demo-group" aria-labelledby="g-lazy">
+        <h2 id="g-lazy">Loading and real pages</h2>
+        <p>Lazy images, sliders added later, hidden at first, in a dialog, and the JavaScript API.</p>
+        <article class="demo" id="lazy">
+          <h3>Lazy images</h3>
+          <p>Use <code>data-src</code> (and <code>data-srcset</code>) on every image outside the first view. A card loads when it comes into view, and the next page loads at low priority after the page has loaded. Open the network panel and move the slider.</p>
+          <div class="live">
+  <style>.lazy { --swishy-per-view: 3; --swishy-gap: 16px; }</style>
+  <section class="swishy lazy" aria-label="Lazy images">
+    <article class="card"><img src="img/card-1.svg" width="600" height="400" alt=""><h3>Card 1</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-2.svg" width="600" height="400" alt=""><h3>Card 2</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-3.svg" width="600" height="400" alt=""><h3>Card 3</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-4.svg" width="600" height="400" alt=""><h3>Card 4</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-5.svg" width="600" height="400" alt=""><h3>Card 5</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-6.svg" width="600" height="400" alt=""><h3>Card 6</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-7.svg" width="600" height="400" alt=""><h3>Card 7</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-8.svg" width="600" height="400" alt=""><h3>Card 8</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-9.svg" width="600" height="400" alt=""><h3>Card 9</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-10.svg" width="600" height="400" alt=""><h3>Card 10</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-11.svg" width="600" height="400" alt=""><h3>Card 11</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img data-src="img/card-12.svg" width="600" height="400" alt=""><h3>Card 12</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="later">
+          <h3>Added to the page later</h3>
+          <p>After inserting HTML (a filter, "load more", a fetch), call <code>Swishy.init(container)</code>. Sliders that already run are skipped.</p>
+          <div class="live">
+  <style>.added { --swishy-per-view: 3; --swishy-gap: 16px; }</style>
+  <button type="button" class="act" id="add-row">Insert a slider</button>
+  <div id="later-box"></div>
+  <script>
+    document.getElementById('add-row').addEventListener('click', () => {
+      const box = document.getElementById('later-box');
+      box.innerHTML = `<section class="swishy added" aria-label="Added later">
+        <div class="tile">Slide 1</div>
+    <div class="tile">Slide 2</div>
+    <div class="tile">Slide 3</div>
+    <div class="tile">Slide 4</div>
+    <div class="tile">Slide 5</div>
+    <div class="tile">Slide 6</div>
+      </section>`;
+      Swishy.init(box);
+    });
+  </script>
+          </div>
+        </article>
+        <article class="demo" id="hidden">
+          <h3>Hidden at first: tabs, accordions</h3>
+          <p>Nothing is measured at start, so a slider in a closed tab or accordion works as soon as it opens.</p>
+          <div class="live">
+  <style>.in-details { --swishy-per-view: 2; --swishy-gap: 16px; margin-top: 12px; }</style>
+  <details>
+    <summary>Open to show the slider</summary>
+    <section class="swishy in-details" aria-label="In a closed accordion">
+      <article class="card"><img src="img/card-1.svg" width="600" height="400" alt=""><h3>Card 1</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-2.svg" width="600" height="400" alt=""><h3>Card 2</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-3.svg" width="600" height="400" alt=""><h3>Card 3</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-4.svg" width="600" height="400" alt=""><h3>Card 4</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    <article class="card"><img src="img/card-5.svg" width="600" height="400" alt=""><h3>Card 5</h3><p>Any HTML: an image, a title, text, buttons.</p></article>
+    </section>
+  </details>
+          </div>
+        </article>
+        <article class="demo" id="dialog">
+          <h3>A gallery in a dialog</h3>
+          <p>Add the <code>swishy</code> class when the dialog opens and destroy it on close: a page with many galleries pays nothing for the closed ones.</p>
+          <div class="live">
+  <button type="button" class="act" id="open-gallery">Open the gallery</button>
+  <dialog id="gallery-dialog" class="gallery-dialog">
+    <section id="gallery" aria-label="Photos">
+      <div class="photo"><img src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></div>
+    <div class="photo"><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
+    <div class="photo"><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></div>
+    <div class="photo"><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></div>
+    <div class="photo"><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></div>
+    <div class="photo"><img data-src="img/photo-6.svg" width="800" height="600" alt="Sample 6"></div>
+    <div class="photo"><img data-src="img/photo-7.svg" width="800" height="600" alt="Sample 7"></div>
+    <div class="photo"><img data-src="img/photo-8.svg" width="800" height="600" alt="Sample 8"></div>
+    </section>
+    <form method="dialog"><button type="submit" class="act">Close</button></form>
+  </dialog>
+  <script>
+    const dialog = document.getElementById('gallery-dialog');
+    const gallery = document.getElementById('gallery');
+    document.getElementById('open-gallery').addEventListener('click', () => {
+      dialog.showModal();
+      gallery.classList.add('swishy');
+      Swishy.swishy(gallery);
+    });
+    dialog.addEventListener('close', () => {
+      Swishy.swishy(gallery).destroy();
+      gallery.classList.remove('swishy');
+    });
+  </script>
+          </div>
+        </article>
+        <article class="demo" id="api">
+          <h3>The JavaScript API and events</h3>
+          <p>Every slider has <code>next()</code>, <code>prev()</code>, <code>goTo(i)</code>, <code>index()</code> and <code>destroy()</code>. <code>swishy:change</code> fires once per move, after the scroll ends; it is a good place for analytics. The buttons and the log below are part of this page, not the code.</p>
+          <div class="live">
+  <style>.api { --swishy-per-view: 2; --swishy-gap: 16px; }</style>
+  <section class="swishy api" id="api-row" aria-label="API demo">
+    <div class="tile">Slide 1</div>
+    <div class="tile">Slide 2</div>
+    <div class="tile">Slide 3</div>
+    <div class="tile">Slide 4</div>
+    <div class="tile">Slide 5</div>
+    <div class="tile">Slide 6</div>
+  </section>
+          </div>
+<div class="toolbar" data-for="api-row">
+  <button type="button" class="act" data-do="prev">prev()</button>
+  <button type="button" class="act" data-do="next">next()</button>
+  <button type="button" class="act" data-do="goTo">goTo(4)</button>
+  <button type="button" class="act" data-do="index">index()</button>
+  <button type="button" class="act" data-do="destroy">destroy()</button>
+  <button type="button" class="act" data-do="init">Swishy.init()</button>
+</div>
+<output class="log" id="log" aria-live="polite">Events show here.</output>
+        </article>
+        <article class="demo" id="unstyled">
+          <h3>Unstyled controls: bring your own design</h3>
+          <p>Load <code>base.css</code> instead of <code>swishy.css</code>: the same buttons (<code>.swishy__arrow</code>, <code>.swishy__dots</code>, <code>.swishy__dot</code>), with no look at all. Shown in a frame because this page loads the styled file.</p>
+          <div class="live">
+  <iframe class="frame" src="unstyled.html" title="Unstyled controls"></iframe>
+          </div>
+        </article>
+        <article class="demo" id="stress">
+          <h3>Stress test: 50 more sliders</h3>
+          <p>Adds 50 rows of 8 slides and times <code>Swishy.init()</code>.</p>
+          <div class="live">
+  <button type="button" class="act" id="stress-go">Add 50 sliders</button>
+  <output id="stress-out"></output>
+  <div id="stress-box"></div>
+  <script>
+    document.getElementById('stress-go').addEventListener('click', () => {
+      const box = document.getElementById('stress-box');
+      const row = `<div class="swishy stress-row">${'<div class="tile">1</div>'.repeat(8)}</div>`;
+      box.insertAdjacentHTML('beforeend', row.repeat(50));
+      const t = performance.now();
+      const started = Swishy.init(box).length;
+      document.getElementById('stress-out').textContent =
+        ` ${started} sliders started in ${(performance.now() - t).toFixed(1)} ms`;
+    });
+  </script>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <footer class="foot wrap">
+    <p>Swishy is MIT licensed. This site uses Swishy itself, loads no web fonts and sets no cookies.</p>
+  </footer>
+</body>
+</html>

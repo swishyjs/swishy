@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Swishy with unstyled controls</title>
+  <meta name="robots" content="noindex">
+  <!-- base.css: layout only, so the arrows and dots have no look of their own. -->
+  <link rel="stylesheet" href="../dist/base.css">
+  <script defer src="../dist/swishy.iife.js"></script>
+  <style>
+    body { margin: 0; padding: 12px; font: 16px system-ui, sans-serif; }
+    .plain { --swishy-per-view: 2; --swishy-gap: 12px; }
+    .plain > div { display: grid; place-items: center; min-height: 160px; background: #e9eef4; }
+  </style>
+</head>
+<body>
+  <section class="swishy plain" aria-label="Unstyled controls">
+    <div>Slide 1</div>
+    <div>Slide 2</div>
+    <div>Slide 3</div>
+    <div>Slide 4</div>
+    <div>Slide 5</div>
+  </section>
+</body>
+</html>
