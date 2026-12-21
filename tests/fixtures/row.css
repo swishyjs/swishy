@@ -50,3 +50,19 @@ body {
 .capped {
   --swishy-max-height: 300px;
 }
+
+/* 40px tiles, three per view: shorter than the default arrows. */
+.short {
+  --swishy-per-view: 3;
+  margin: 0 0 40px;
+}
+
+.short > div {
+  height: 40px;
+  background: #ddd;
+}
+
+/* No pill behind the dots. */
+.no-pill {
+  --swishy-dots-bg: none;
+}

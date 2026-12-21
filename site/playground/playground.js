@@ -410,19 +410,18 @@ const PANEL = [
   ],
   [
     'Look of the controls',
-    'Arrows, dots and the play button, as CSS variables. Arrow width and height override the button size for the arrows; a new button size clears them.',
+    'Arrows, dots and the play button, as CSS variables. Arrows are 26 × 64 until you set a button size; arrow width and height override it for the arrows, and a new button size clears them. The icon size changes only the arrow icon.',
     [
       {
         k: 'size',
         v: '--swishy-size',
-        label: 'Button size',
+        label: 'Button size (the whole button, arrows and play)',
         type: 'range',
         unit: 'px',
         min: 24,
         max: 72,
         def: '',
-        now: (el) =>
-          Math.round(first('.swishy__arrow,.swishy__toggle')(el)?.getBoundingClientRect().width ?? 44),
+        now: (el) => num(css(el, '--swishy-size'), 44),
         off: navOff,
       },
       {
@@ -433,8 +432,8 @@ const PANEL = [
         def: '',
         off: navOff,
         opts: [
-          ['', 'Circle'],
-          ['8px', 'Rounded'],
+          ['50%', 'Circle'],
+          ['', 'Rounded (default)'],
           ['0', 'Square'],
         ],
       },
@@ -447,7 +446,7 @@ const PANEL = [
         min: 24,
         max: 96,
         def: '',
-        now: (el) => Math.round(first('.swishy__arrow')(el)?.getBoundingClientRect().width ?? 44),
+        now: (el) => Math.round(first('.swishy__arrow')(el)?.getBoundingClientRect().width ?? 26),
         off: (s) => !s.arrows && 'noArrows',
       },
       {
@@ -459,7 +458,22 @@ const PANEL = [
         min: 24,
         max: 120,
         def: '',
-        now: (el) => Math.round(first('.swishy__arrow')(el)?.getBoundingClientRect().height ?? 44),
+        now: (el) => Math.round(first('.swishy__arrow')(el)?.getBoundingClientRect().height ?? 64),
+        off: (s) => !s.arrows && 'noArrows',
+      },
+      {
+        k: 'icon',
+        v: '--swishy-icon',
+        label: 'Arrow icon size (never more than half the arrow, so it stays inside)',
+        type: 'range',
+        unit: 'px',
+        min: 6,
+        max: 40,
+        def: '',
+        now: (el) => {
+          const a = first('.swishy__arrow')(el);
+          return a ? Math.round(num(getComputedStyle(a, '::before').paddingTop, 6.5) * 2) : 13;
+        },
         off: (s) => !s.arrows && 'noArrows',
       },
       {
@@ -556,6 +570,18 @@ const PANEL = [
           const d = first('.swishy__dot')(el);
           return d ? Math.round(num(getComputedStyle(d, '::before').width, 10)) : 10;
         },
+        off: (s) => !s.dots && 'dots',
+      },
+      {
+        k: 'dotsBg',
+        v: '--swishy-dots-bg',
+        label: 'Dots background',
+        type: 'seg',
+        def: '',
+        opts: [
+          ['', 'Dark pill (default over slides)'],
+          ['none', 'None'],
+        ],
         off: (s) => !s.dots && 'dots',
       },
       {

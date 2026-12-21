@@ -375,7 +375,7 @@ test('controls sit where they should: arrows at the side edges, middle height; d
     };
   });
   // [distance from its edge, offset from the vertical middle, size]; dots: [offset from centre, from bottom, height]
-  expect(layout).toEqual({ prev: [8, 0, 44], next: [8, 0, 44], dots: [0, 8, 24] });
+  expect(layout).toEqual({ prev: [8, 0, 26], next: [8, 0, 26], dots: [0, 8, 24] });
 });
 
 /** The ARIA attributes on the root, the live set and each slide ("-" when absent). */
@@ -607,25 +607,29 @@ test('--swishy-arrow-w / -h size the arrows only; arrows and the toggle never go
   ]);
 });
 
-test("the arrow icon stays square, a quarter of the arrow's shorter side, on every arrow shape", async ({
+test("--swishy-icon sizes only the icon: square, its line growing with it, never past half the arrow's shorter side", async ({
   page,
 }) => {
   await open(page, 'shared', 1280);
-  // The chevron's padding on each side: an eighth of the shorter side, the same across and down.
+  // The chevron's padding on each side (half its size, the same across and down) and its line width.
   const icon = () =>
     page.$eval('.swishy__arrow--next', (el) => {
       const c = getComputedStyle(el, '::before');
-      return `${c.paddingLeft} ${c.paddingTop}`;
+      const r = el.getBoundingClientRect();
+      // Browsers round a border to the device pixels their own way (2.57px: 2px or 2.5px), so whole pixels.
+      return `${c.paddingLeft} ${c.paddingTop} ${Math.floor(Number.parseFloat(c.borderLeftWidth))}px ${r.width}x${r.height}`;
     });
-  expect(await icon()).toBe('5.5px 5.5px');
+  expect(await icon()).toBe('6.5px 6.5px 2px 26x64');
   // theme() adds a sheet each time, so a later case resets what an earlier one set.
-  for (const [css, pad] of [
-    ['--swishy-arrow-w: 32px; --swishy-arrow-h: 64px;', '4px 4px'],
-    ['--swishy-arrow-w: 64px; --swishy-arrow-h: 32px;', '4px 4px'],
-    ['--swishy-arrow-w: initial; --swishy-arrow-h: initial; --swishy-size: 60px;', '7.5px 7.5px'],
+  for (const [css, out] of [
+    ['--swishy-icon: 12px;', '6px 6px 2px 26x64'],
+    // 28px asked, 13px drawn: half the arrow's 26px width. The line still follows the setting.
+    ['--swishy-icon: 28px;', '6.5px 6.5px 4px 26x64'],
+    ['--swishy-icon: 18px; --swishy-arrow-w: 64px; --swishy-arrow-h: 32px;', '8px 8px 2px 64x32'],
+    ['--swishy-arrow-w: initial; --swishy-arrow-h: initial; --swishy-size: 60px;', '9px 9px 2px 60x60'],
   ]) {
     await theme(page, `.swishy { ${css} }`);
-    expect(await icon(), css).toBe(pad);
+    expect(await icon(), css).toBe(out);
   }
 });
 
@@ -677,16 +681,22 @@ test('arrows at the bottom with autoplay: the play button moves beside the prev 
     await theme(page, '.swishy { --swishy-arrow-y: 50%; }');
     expect(await toggleX()).toBe(x);
     await theme(page, '.swishy { --swishy-arrow-y: 100%; }');
-    expect(await toggleX()).toBe(x + 52);
+    expect(await toggleX()).toBe(x + 34);
     expect(await covered()).toEqual([]);
   }
 });
 
-test('--swishy-radius shapes the buttons; hover colours for buttons and dots', async ({ page }) => {
+test('--swishy-radius shapes the buttons; --swishy-dots-bg: none removes the dots pill; hover colours', async ({
+  page,
+}) => {
   await open(page, 'shared', 1280);
   const style = (sel: string, prop: string, pseudo?: string) =>
     page.$eval(sel, (el, [p, ps]) => getComputedStyle(el, ps).getPropertyValue(p), [prop, pseudo] as const);
-  expect(await style('.swishy__arrow--next', 'border-radius')).toBe('50%');
+  expect(await style('.swishy__arrow--next', 'border-radius')).toBe('8px');
+  expect(await style('.swishy__arrow--next', 'background-color')).toBe('rgba(0, 0, 0, 0.6)');
+  expect(await style('.swishy__dots', 'background-color')).toBe('rgba(0, 0, 0, 0.45)');
+  await theme(page, '.swishy { --swishy-dots-bg: none; }');
+  expect(await style('.swishy__dots', 'background-color')).toBe('rgba(0, 0, 0, 0)');
   await theme(
     page,
     '.swishy { --swishy-radius: 0; --swishy-bg-hover: rgb(200, 0, 0); --swishy-dot-hover: rgb(0, 0, 200); }',

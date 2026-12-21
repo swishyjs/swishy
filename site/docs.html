@@ -89,6 +89,7 @@ init();</code></pre>
           <tr><td>More than fit</td><td>The full slider</td></tr>
         </tbody>
       </table>
+      <p>The dots go over the slides when every slide is just an image, white on a dark pill, and below the row for cards and other content, in room kept from the first paint, so nothing moves. <code>--swishy-dots-space</code> and <code>--swishy-dots-bg</code> change either (<a href="#styling">Styling</a>).</p>
       <p>For markup added later (a filter, "load more"), call <code>Swishy.init(container)</code>. To start a slider only when it opens, for example in a dialog, add the <code>swishy</code> class then and call <code>Swishy.swishy(el)</code>; call <code>destroy()</code> when it closes.</p>
 
       <h2 id="layout">Layout</h2>
@@ -170,8 +171,8 @@ init();</code></pre>
           <tr><td><code>--swishy-peek</code></td><td><code>0px</code></td><td>Room at both sides, where the previous and next slides peek in</td></tr>
           <tr><td><code>--swishy-align</code></td><td><code>start</code></td><td><code>center</code> keeps the current slide in the middle</td></tr>
           <tr><td><code>--swishy-step</code></td><td>a page</td><td>How many slides an arrow moves. By default, a page: the slides in view.</td></tr>
-          <tr><td><code>--swishy-dots-space</code></td><td><code>32px</code></td><td>Room below the row for the dots. <code>0</code> puts them over the slides.</td></tr>
-          <tr><td><code>--swishy-dots-color</code></td><td><code>#333</code></td><td>The dots below a row (set it light on a dark page)</td></tr>
+          <tr><td><code>--swishy-dots-space</code></td><td><code>32px</code>; <code>0</code> in a row of image-only slides</td><td>Room below the row for the dots. <code>0</code> puts them over the slides, white on a dark pill (<code>--swishy-dots-bg</code>), as rows of image-only slides have them.</td></tr>
+          <tr><td><code>--swishy-dots-color</code></td><td><code>#333</code>; <code>#fff</code> over image-only slides</td><td>The row's dots (set it light below a row on a dark page)</td></tr>
         </tbody>
       </table>
       <p>The slider fills the width it is given, also as a flex item or in a centred column; a <code>width</code> or <code>max-width</code> of yours wins. Lengths need a unit: <code>16px</code>, not <code>16</code>.</p>
@@ -349,12 +350,14 @@ init();</code></pre>
           <tr><td><code>--swishy-speed</code>, <code>--swishy-ease</code></td><td><code>500ms</code>, <code>ease</code></td><td>Transition time and timing</td></tr>
           <tr><td><code>--swishy-fit</code></td><td><code>cover</code></td><td>How the banner fills the slide, and how images after the first fill a row's height</td></tr>
           <tr><td><code>--swishy-max-height</code></td><td><code>none</code></td><td>The tallest a row of images gets: a taller first image is cut to it, cropped from the centre, and the others follow</td></tr>
-          <tr><td><code>--swishy-color</code>, <code>--swishy-bg</code></td><td><code>#fff</code>, <code>rgb(0 0 0 / .45)</code></td><td>Control icons and their background</td></tr>
+          <tr><td><code>--swishy-color</code>, <code>--swishy-bg</code></td><td><code>#fff</code>, <code>rgb(0 0 0 / .6)</code></td><td>Control icons and the buttons' background</td></tr>
+          <tr><td><code>--swishy-dots-bg</code></td><td><code>rgb(0 0 0 / .45)</code> over slides, <code>none</code> below a row</td><td>The pill behind the dots: <code>none</code> removes it</td></tr>
           <tr><td><code>--swishy-accent</code></td><td><code>#fff</code></td><td>The current dot</td></tr>
-          <tr><td><code>--swishy-size</code></td><td><code>44px</code></td><td>Arrow and play button size</td></tr>
+          <tr><td><code>--swishy-size</code></td><td>arrows <code>26px</code> × <code>64px</code>, play <code>44px</code></td><td>Arrow and play button size: the whole button</td></tr>
           <tr><td><code>--swishy-arrow-w</code>, <code>--swishy-arrow-h</code></td><td><code>--swishy-size</code></td><td>Arrow width and height, for arrows that aren't square</td></tr>
+          <tr><td><code>--swishy-icon</code></td><td><code>13px</code></td><td>The arrow icon only; its line grows with it. Never more than half the arrow's shorter side, so it stays inside the button.</td></tr>
           <tr><td><code>--swishy-arrow-y</code></td><td><code>50%</code></td><td>Where the arrows sit: <code>0%</code> top, <code>100%</code> bottom (8 px from the edge)</td></tr>
-          <tr><td><code>--swishy-radius</code></td><td><code>50%</code></td><td>Arrow and play button corners: <code>0</code> square</td></tr>
+          <tr><td><code>--swishy-radius</code></td><td><code>8px</code></td><td>Arrow and play button corners: <code>50%</code> round, <code>0</code> square</td></tr>
           <tr><td><code>--swishy-bg-hover</code>, <code>--swishy-dot-hover</code></td><td><code>rgb(0 0 0 / .7)</code>, the dot colour</td><td>Button background and dot colour under the mouse</td></tr>
           <tr><td><code>--swishy-dot</code></td><td><code>10px</code></td><td>The visible dot (its target stays 24 px)</td></tr>
           <tr><td><code>--swishy-focus</code></td><td><code>currentColor</code></td><td>The keyboard focus outline</td></tr>

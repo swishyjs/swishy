@@ -31,8 +31,9 @@
   height: var(--swishy-size, 44px);
   min-width: 24px;
   min-height: 24px;
-  border-radius: var(--swishy-radius, 50%);
-  background: var(--swishy-bg, rgb(0 0 0 / 0.45));
+  max-height: calc(100% - 16px);
+  border-radius: var(--swishy-radius, 8px);
+  background: var(--swishy-bg, rgb(0 0 0 / 0.6));
 }
 
 /* Hover only where a pointer can hover, so a tap on a phone leaves no stuck colour. */
@@ -54,24 +55,27 @@
   top: clamp(0px, var(--swishy-arrow-y, 50%) - 8px, 100% - 16px);
   translate: 0 calc(-1 * var(--swishy-arrow-y, 50%));
   align-self: start;
-  width: var(--swishy-arrow-w, var(--swishy-size, 44px));
-  height: var(--swishy-arrow-h, var(--swishy-size, 44px));
+  width: var(--swishy-arrow-w, var(--swishy-size, 26px));
+  height: var(--swishy-arrow-h, var(--swishy-size, 64px));
 }
 
 .swishy__arrow--next {
   justify-self: end;
 }
 
+/* The chevron: --swishy-icon wide (its line grows with it), never more than half the arrow's shorter side, so it
+   always stays inside the button whatever its size. */
 .swishy__arrow::before {
   content: "";
-  padding: min(12.5%, var(--swishy-arrow-h, var(--swishy-size, 44px)) / 8);
-  border: solid currentColor;
-  border-width: 0 0 2px 2px;
-  transform: translateX(15%) rotate(45deg);
+  padding: min(var(--swishy-icon, 13px) / 2, 25%, var(--swishy-arrow-h, var(--swishy-size, 64px)) / 4);
+  /* The border colour is currentColor by default. */
+  border: 0 solid;
+  border-width: 0 0 max(2px, var(--swishy-icon, 13px) / 7) max(2px, var(--swishy-icon, 13px) / 7);
+  transform: translateX(30%) rotate(45deg);
 }
 
 .swishy__arrow--next::before {
-  transform: translateX(-15%) rotate(-135deg);
+  transform: translateX(-30%) rotate(-135deg);
 }
 
 .swishy__arrow:disabled {
@@ -83,7 +87,7 @@
   justify-self: center;
   display: flex;
   border-radius: 12px;
-  background: var(--swishy-bg, rgb(0 0 0 / 0.45));
+  background: var(--swishy-dots-bg, rgb(0 0 0 / 0.45));
 }
 
 /* 24 px hit area (WCAG 2.5.8), smaller visual dot. */
@@ -115,7 +119,7 @@
     0px,
     (var(--swishy-arrow-y, 50%) - 50%) *
     999,
-    var(--swishy-arrow-w, var(--swishy-size, 44px)) +
+    var(--swishy-arrow-w, var(--swishy-size, 26px)) +
     8px
   );
   position: relative;
@@ -127,7 +131,7 @@
   content: "";
   width: 12%;
   height: 32%;
-  border: solid currentColor;
+  border: solid;
   border-width: 0 3px;
 }
 
@@ -150,14 +154,21 @@
 /* Card rows: the dots go under the cards, in room kept from the first paint, so adding them shifts nothing (the
    room is inside the row's padding, which the row doesn't clip). --swishy-dots-space: 0 puts them over the
    slides, 8px up from the bottom as on banners (the offset is space - 8px + min(8px, space): 0 → -8px, and
-   from 8px on, the space itself). */
+   from 8px on, the space itself). Rows of image-only slides have them over the slides by default, white on a dark
+   pill as on banners (--swishy-dots-bg: none removes it); :where() lets one class of yours change any of it. */
+:where(.swishy:not([data-swishy]):has(> * > img:only-child, > * > :only-child:is(a, picture) > img)) {
+  --swishy-dots-space: 0px;
+  --swishy-dots-color: #fff;
+  --swishy-dots-bg: rgb(0 0 0 / 0.45);
+}
+
 .swishy:not([data-swishy]):not([data-swishy-dots="false"]) {
   padding-bottom: var(--swishy-dots-space, 32px);
 }
 
 .swishy:not([data-swishy]) .swishy__dots {
   margin: 0;
-  background: none;
+  background: var(--swishy-dots-bg, none);
   transform: translateY(
     calc(var(--swishy-dots-space, 32px) - 8px + min(8px, var(--swishy-dots-space, 32px)))
   );
