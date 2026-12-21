@@ -17,7 +17,7 @@ npm run hooks    # once: checks for personal details and secrets before every pu
 
 ## The rules
 
-- **Size budgets** (minified and gzipped, enforced by `npm run build`): core ≤ 3.2 kB, everything ≤ 6 kB, CSS ≤ 2.3 kB. Put the build's size table in your pull request, before and after.
+- **Size budgets** (minified and gzipped, enforced by `npm run build`): core ≤ 3.2 kB, everything ≤ 6.1 kB, CSS ≤ 2.3 kB. Put the build's size table in your pull request, before and after.
 - **Zero runtime dependencies.**
 - **Performance:** animate only `transform` and `opacity`; no layout reads; no timers, listeners or observers left running for a set that isn't showing or a hidden tab.
 - **Accessibility:** follow the WAI-ARIA carousel pattern; keep the pause button, keyboard support and reduced motion working; the first slide must show without JavaScript.

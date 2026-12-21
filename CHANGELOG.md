@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- Fast clicks on a row's arrows could move it back, or lose clicks. Like Slick, a click while the row is still moving now does nothing: it never queues moves or goes back, and stops as soon as the clicks stop.
+- A looping row made one more copy with every click; it now makes one page of copies at each end, once (2 on a row of one slide).
+
 ## [0.2.0] - 2026-12-21
 
 Plain HTML sliders: `class="swishy"` on any row of slides is enough. Files are attached to the GitHub release; npm comes later.
