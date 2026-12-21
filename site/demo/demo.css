@@ -205,7 +205,19 @@
   text-align: right;
 }
 
-/* The code box under every demo */
+/* The code box under every demo. demo.js adds it after the page has loaded, so until then an invisible copy of
+   its closed box (the same margin, border, padding and line) keeps its place: the page doesn't move. Once the box
+   follows the demo, the demo is no longer the last child and the copy goes. */
+.demo .live:last-child::after {
+  content: "Code";
+  display: block;
+  margin-top: 1rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid transparent;
+  font-weight: 600;
+  visibility: hidden;
+}
+
 .code {
   margin-top: 1rem;
   border-top: 1px solid var(--line);
@@ -279,7 +291,8 @@
 }
 
 /* One big photo at a time: keep it a comfortable size on wide screens. */
-.demo .live:has(> .swishy:not([data-swishy-effect="focus"]) > .photo:first-child) {
+.demo .live:has(> .swishy:not([data-swishy-effect="focus"]) > .photo),
+#shapes .live {
   max-width: 720px;
   margin-inline: auto;
 }

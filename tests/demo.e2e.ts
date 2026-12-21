@@ -33,6 +33,22 @@ test.describe('demo page', () => {
     expect(errors).toEqual([]);
   });
 
+  test('images of different shapes: every image is as tall as the first', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`${SITE}/demo/#shapes`);
+    const row = page.locator('#shapes .swishy');
+    await expect(row.locator('.swishy__nav')).toHaveCount(1);
+    await expect
+      .poll(() =>
+        row.evaluate((r) =>
+          [...r.querySelectorAll(':scope > :not(.swishy__copy) img')].map((i) =>
+            Math.round(i.getBoundingClientRect().height),
+          ),
+        ),
+      )
+      .toEqual([360, 360, 360, 360]);
+  });
+
   test("every demo's code is rebuilt in full: no tag or attribute is left out, and the HTML stays the same", async ({
     page,
   }) => {
@@ -160,6 +176,53 @@ test.describe('playground', () => {
       .getByTitle('Back to the default')
       .click();
     expect(await html(page)).not.toContain('style=');
+  });
+
+  test('a new button size clears the arrow width and height, so the arrows follow it again', async ({
+    page,
+  }) => {
+    const arrow = page.locator('#live .swishy__arrow--next');
+    const box = () =>
+      arrow.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return [Math.round(r.width), Math.round(r.height)];
+      });
+    await control(page, 'arrowW').fill('80');
+    await control(page, 'arrowH').fill('60');
+    await expect.poll(box).toEqual([80, 60]);
+    await control(page, 'size').fill('56');
+    await expect.poll(() => html(page)).toContain('style="--swishy-size: 56px;"');
+    expect(await html(page)).not.toContain('--swishy-arrow-');
+    await expect.poll(box).toEqual([56, 56]);
+  });
+
+  test('Mixed shapes: the first image sets the height, Natural turns it off and greys out the fit', async ({
+    page,
+  }) => {
+    const errors = watch(page);
+    const heights = () =>
+      page.$$eval('#live .swishy > :not(.swishy__copy, .swishy__nav) img', (imgs) =>
+        imgs.map((i) => Math.round(i.getBoundingClientRect().height)),
+      );
+    await control(page, 'kind').getByRole('button', { name: 'Mixed shapes' }).click();
+    for (const name of ['wide-1', 'photo-2', 'mobile-3', 'desktop-4'])
+      expect(await html(page)).toContain(`/${name}.svg`);
+    await expect(control(page, 'kind').getByRole('button', { name: 'Mixed shapes' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect.poll(async () => new Set(await heights()).size).toBe(1);
+    await control(page, 'height')
+      .getByRole('button', { name: /natural/ })
+      .click();
+    expect(await html(page)).toContain('data-swishy-height="natural"');
+    await expect.poll(async () => new Set(await heights()).size).toBeGreaterThan(1);
+    await expect(page.locator('.pg-row.pg-off', { has: page.locator('#pg-fit') })).toContainText('own shape');
+    await control(page, 'kind').getByRole('button', { name: 'Cards' }).click();
+    await expect(page.locator('.pg-row.pg-off', { has: page.locator('#pg-height') })).toContainText(
+      'just an image',
+    );
+    expect(errors).toEqual([]);
   });
 
   test('editing the HTML moves the controls; edits survive a reload; Reset starts again', async ({

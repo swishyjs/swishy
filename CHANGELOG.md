@@ -9,9 +9,14 @@ All notable changes to this project are documented here. The format follows [Kee
 - Responsive rows in CSS only: `--swishy-per-view` is the count on a wide row, and a narrower row shows fewer so a slide stays at least `--swishy-min-width` wide (240px by default, less for 5+ per view; `0px` turns it off). It follows the row's own width (a size container), not the screen's, and is right at first paint.
 - Your own steps: `--swishy-from-1` to `-5` with `--swishy-per-view-1` to `-5`, numbered from 1 (widths in any order, fractions work). Steps are exact: the minimum width doesn't apply to them.
 - Docs: why layout is CSS and not JavaScript options, and stylesheet vs inline usage.
+- Rows of image-only slides: every image is the slide's full width, the first slide sets the height, and every other image fills it, cropped from the centre (`--swishy-fit`), so an image of another aspect ratio leaves no white gap. CSS only, right at first paint. `data-swishy-height="natural"` turns it off.
+- Demo: images of different shapes. Playground: a Mixed shapes content choice, with the image height and fit controls.
 
 ### Fixed
 
+- Playground: a new button size now also resizes the arrows after their width or height was set (it clears them).
+- Playground: Photos with 11 or 12 slides asked for photos that don't exist; they show photos 1 and 2 again.
+- Demo page: the code boxes under the demos no longer move the page while it loads.
 - A looping row that grew wider (rotation, resize) got stuck at the end: it now makes the copies the wider view needs.
 - Next from the last cards of a looping row moved one card too few: the copies that page shows are made first.
 - The arrow icon was stretched on an arrow that is not square (`--swishy-arrow-w` and `-h`): it now stays square, a quarter of the shorter side.

@@ -233,6 +233,10 @@ init();</code></pre>
       <h2 id="images">Images and loading</h2>
       <h3>In a row</h3>
       <p>Give the images in view a normal <code>src</code>, and every other image <code>data-src</code> (and <code>data-srcset</code>). A slide loads when it comes into view, and the next <code>preload</code> slides load at low priority after the page has loaded. Native <code>loading="lazy"</code> works too.</p>
+      <h3>Images of different sizes in a row</h3>
+      <p>In a row of image-only slides (the slide holds just an <code>img</code>, a <code>picture</code>, or a link around one), every image is the slide's full width, and the first slide sets the height. Every other image fills that height, cropped from the centre, so an image of another aspect ratio leaves no white gap. Give the first image its <code>width</code> and <code>height</code> attributes, so the height is right at first paint. Slides with text next to the image, such as cards, keep your own styles.</p>
+      <p>To show every image whole, letterboxed instead of cropped, set <code>--swishy-fit: contain</code>. To turn it off, so every image keeps its own height and the row is as tall as its tallest slide, add <code>data-swishy-height="natural"</code>. Do this for logos, and for a row with <code>--swishy-per-view: auto</code>, where each slide takes its image's own width:</p>
+      <pre><code>&lt;section class="swishy logos" data-swishy-height="natural" aria-label="Brands"&gt;…&lt;/section&gt;</code></pre>
       <h3>Banner 1</h3>
       <p>An <code>&lt;img&gt;</code> inside a hidden set still downloads. So in a desktop or mobile set, wrap banner 1 in a <code>&lt;picture&gt;</code> whose first source is a tiny data URI for the other screen size:</p>
       <pre><code>&lt;!-- desktop set, slide 1 --&gt;
@@ -334,12 +338,13 @@ init();</code></pre>
 
       <h2 id="styling">Styling</h2>
       <p>Every Swishy selector has at most two classes, so one class of yours wins and nothing needs <code>!important</code>: <code>.my-hero .swishy__arrow { … }</code>.</p>
+      <p>In a row, Swishy puts the controls inside the row, before the first slide. So pick slides with a class of yours, not <code>:first-child</code>: a style that depends on <code>:first-child</code> stops matching when Swishy starts, and the page moves.</p>
       <table>
         <thead><tr><th>Custom property</th><th>Default</th><th>What it sets</th></tr></thead>
         <tbody>
           <tr><td><code>--swishy-ratio</code></td><td><code>16 / 9</code></td><td>A banner set's aspect ratio, which reserves its height. Set it per set.</td></tr>
           <tr><td><code>--swishy-speed</code>, <code>--swishy-ease</code></td><td><code>500ms</code>, <code>ease</code></td><td>Transition time and timing</td></tr>
-          <tr><td><code>--swishy-fit</code></td><td><code>cover</code></td><td>How the banner fills the slide</td></tr>
+          <tr><td><code>--swishy-fit</code></td><td><code>cover</code></td><td>How the banner fills the slide, and how images after the first fill a row's height</td></tr>
           <tr><td><code>--swishy-color</code>, <code>--swishy-bg</code></td><td><code>#fff</code>, <code>rgb(0 0 0 / .45)</code></td><td>Control icons and their background</td></tr>
           <tr><td><code>--swishy-accent</code></td><td><code>#fff</code></td><td>The current dot</td></tr>
           <tr><td><code>--swishy-size</code></td><td><code>44px</code></td><td>Arrow and play button size</td></tr>

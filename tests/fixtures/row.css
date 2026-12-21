@@ -39,3 +39,9 @@ body {
   height: 120px;
   background: #fee;
 }
+
+/* row-images.html: one image per view, no gap. */
+.photos {
+  --swishy-per-view: 1;
+  margin: 0 0 40px;
+}
