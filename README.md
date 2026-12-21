@@ -12,7 +12,11 @@ Tiny, fast sliders from plain HTML: rows of images or cards with one class, and 
 
 ## Quick start
 
-Download `swishy.iife.js` and `swishy.css` from the [latest release](https://github.com/swishyjs/swishy/releases) and serve them from your own site.
+Two files and one class. No JavaScript of your own.
+
+1. Download [`swishy.css`](https://github.com/swishyjs/swishy/releases/latest/download/swishy.css) and [`swishy.iife.js`](https://github.com/swishyjs/swishy/releases/latest/download/swishy.iife.js) from the [latest release](https://github.com/swishyjs/swishy/releases/latest) and put them on your site (npm is coming).
+2. Add them to your page, once.
+3. Add `class="swishy"` to any element. Each child is a slide.
 
 ```html
 <link rel="stylesheet" href="swishy.css">
@@ -25,15 +29,9 @@ Download `swishy.iife.js` and `swishy.css` from the [latest release](https://git
 </section>
 ```
 
-Pick the files for what your sliders need (sizes minified and gzipped):
+That is all: every `.swishy` element starts by itself. Try every option in the [Playground](https://swishyjs.github.io/swishy/playground/), where the HTML changes as you change them, ready to copy.
 
-| You need | JavaScript | CSS |
-|---|---|---|
-| Everything: rows, swipe and autoplay | `swishy.iife.js` (5.7 kB) | `swishy.css` (2.2 kB) |
-| Only banners and fades, with arrows, dots and keys | `swishy.core.iife.js` (2.7 kB) | `swishy.css` |
-| Your own look for the arrows, dots and play button | either one | `base.css` (1.5 kB), plus your own styles |
-
-The core has no rows: a plain `class="swishy"` row needs `swishy.iife.js`. ES modules for a bundler are in the [docs](https://swishyjs.github.io/swishy/docs.html#get).
+In a theme or plugin, paste the two files into your own CSS and JavaScript files, so Swishy adds no request of its own. Smaller files (only banners and fades, or your own arrow look) and ES modules are in the [docs](https://swishyjs.github.io/swishy/docs.html#get).
 
 Layout is CSS variables, set on a class of your own in your stylesheet (or inline, for values a CMS picks per slider). It is right at first paint, with no JavaScript setup and no layout shift:
 

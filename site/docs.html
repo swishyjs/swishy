@@ -53,18 +53,37 @@
       <p>Swishy makes sliders from plain HTML: rows of images or cards with one class, and hero banners with one set of slides for desktop and another for phones. It has no dependencies. To see every kind of slider, open the <a href="demo/">Demo</a>; to try every option on one, open the <a href="playground/">Playground</a>.</p>
 
       <h2 id="get">Get Swishy</h2>
-      <p>Download the files from the <a href="https://github.com/swishyjs/swishy/releases">latest GitHub release</a> and serve them from your own site. That is the fastest option: the browser reuses the connection it already has to your site, and a copy on a shared CDN is never reused across sites anyway, because browsers keep a separate cache per site.</p>
+      <p>Two files and one class. No JavaScript of your own.</p>
+      <ol>
+        <li>Download <a href="https://github.com/swishyjs/swishy/releases/latest/download/swishy.css"><code>swishy.css</code></a> and <a href="https://github.com/swishyjs/swishy/releases/latest/download/swishy.iife.js"><code>swishy.iife.js</code></a> from the <a href="https://github.com/swishyjs/swishy/releases/latest">latest release</a> and put them on your site. Serving your own copy is the fastest way: the browser reuses the connection it already has to your site, and a copy on a shared CDN is never reused across sites, because browsers keep a separate cache per site. npm is coming.</li>
+        <li>Add them to your page, once:
+          <pre><code>&lt;link rel="stylesheet" href="swishy.css"&gt;
+&lt;script defer src="swishy.iife.js"&gt;&lt;/script&gt;</code></pre>
+        </li>
+        <li>Add <code>class="swishy"</code> to any element. Each child is a slide:
+          <pre><code>&lt;section class="swishy" aria-label="Photos"&gt;
+  &lt;div&gt;&lt;img src="photo-1.jpg" width="800" height="600" alt="…"&gt;&lt;/div&gt;
+  &lt;div&gt;&lt;img data-src="photo-2.jpg" width="800" height="600" alt="…"&gt;&lt;/div&gt;
+  &lt;div&gt;&lt;img data-src="photo-3.jpg" width="800" height="600" alt="…"&gt;&lt;/div&gt;
+&lt;/section&gt;</code></pre>
+        </li>
+      </ol>
+      <p>That is all: every <code>.swishy</code> element starts by itself. Try every option in the <a href="playground/">Playground</a>, where the HTML changes as you change them, ready to copy.</p>
+
+      <h3>In your theme or plugin</h3>
+      <p>Paste <code>swishy.css</code> at the top of your own stylesheet and <code>swishy.iife.js</code> at the top of your own JavaScript file, so Swishy adds no request of its own. Or load the JavaScript only on pages that have a slider. Keep Swishy's first line (<code>//# allFunctionsCalledOnLoad</code>) as the first line of the file, because it makes Chrome start the file faster, and keep the licence line. Loading Swishy twice is safe: the second copy does nothing.</p>
+
+      <h3>Other files</h3>
+      <p>Most sites need only the two files above. For a smaller page or your own build:</p>
       <table>
         <thead><tr><th>You want</th><th>JavaScript</th><th>CSS</th></tr></thead>
         <tbody>
-          <tr><td>Everything in one <code>&lt;script&gt;</code> (rows, swipe and autoplay included)</td><td><code>swishy.iife.js</code></td><td><code>swishy.css</code></td></tr>
-          <tr><td>Only the core in one <code>&lt;script&gt;</code>: banners and fades with arrows, dots and keys</td><td><code>swishy.core.iife.js</code></td><td><code>swishy.css</code></td></tr>
+          <tr><td>Only banners and fades, with arrows, dots and keys (no plain rows)</td><td><code>swishy.core.iife.js</code></td><td><code>swishy.css</code></td></tr>
+          <tr><td>Your own look for the arrows, dots and play button</td><td>either one</td><td><code>base.css</code>, plus your own styles</td></tr>
           <tr><td>ES modules for your bundler</td><td><code>swishy.js</code> + <code>row.js</code>, <code>swipe.js</code>, <code>autoplay.js</code></td><td><code>base.css</code> + <code>controls.css</code></td></tr>
         </tbody>
       </table>
-      <p>With a <code>&lt;script&gt;</code> file, load it with <code>defer</code>. It starts every <code>.swishy</code> and <code>[data-swishy]</code> element once the page is parsed and sets <code>window.Swishy = { swishy, init, use }</code>. Loading the file twice is safe: the second copy does nothing.</p>
-      <p><strong>One file for your whole plugin or theme:</strong> paste <code>swishy.iife.js</code> at the top of your own JavaScript file and <code>swishy.css</code> at the top of your CSS file. Keep Swishy's first line (<code>//# allFunctionsCalledOnLoad</code>) as the first line of the file, because it makes Chrome start the file faster, and keep the licence line. Swishy starts the sliders after the rest of the file has run, so modules you register further down with <code>Swishy.use()</code> still apply.</p>
-      <p>With ES modules, register the modules you need, then start:</p>
+      <p>A <code>&lt;script&gt;</code> file sets <code>window.Swishy = { swishy, init, use }</code>; call <code>Swishy.init()</code> for sliders added later. With ES modules, register the modules you need, then start:</p>
       <pre><code>import { init, use } from './swishy.js';
 import { row } from './row.js';
 import { swipe } from './swipe.js';

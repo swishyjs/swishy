@@ -4,8 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
+Plain HTML sliders: `class="swishy"` on any row of slides is enough. Files are attached to the GitHub release; npm comes later.
+
 ### Added
 
+- Plain HTML sliders: `class="swishy"` on any element makes its children a slider, with no JavaScript of your own. One or more slides per view (`--swishy-per-view`, `--swishy-gap`, `--swishy-peek`), the browser's own scrolling and snapping, loop, arrows, dots, keys and drag. The `row` module, included in `swishy.iife.js`.
+- Focus effect (`data-swishy-effect="focus"`): the centre slide in front, its neighbours smaller, fainter and blurred, following the finger. CSS scroll-driven animations, no JavaScript.
+- Autoplay on rows. Without loop it rewinds to the first slide (rows and banners), and it pauses while the row scrolls.
+- Controls: `--swishy-arrow-y` (position), `--swishy-radius` (shape), `--swishy-bg-hover` and `--swishy-dot-hover`. With the arrows low, the play button moves beside them.
+- A new site: Docs, a Demo of every kind of slider with live code, and a Playground with every option and its HTML, ready to copy.
 - Responsive rows in CSS only: `--swishy-per-view` is the count on a wide row, and a narrower row shows fewer so a slide stays at least `--swishy-min-width` wide (240px by default, less for 5+ per view; `0px` turns it off). It follows the row's own width (a size container), not the screen's, and is right at first paint.
 - Your own steps: `--swishy-from-1` to `-5` with `--swishy-per-view-1` to `-5`, numbered from 1 (widths in any order, fractions work). Steps are exact: the minimum width doesn't apply to them.
 - Docs: why layout is CSS and not JavaScript options, and stylesheet vs inline usage.
@@ -17,6 +26,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- Sizes, minified and gzipped: `swishy.iife.js` 5.7 kB (was 3.7 kB, now with rows), `swishy.core.iife.js` 2.7 kB, `swishy.css` 2.2 kB.
+- Docs: Get Swishy starts with the two files and one class; smaller files and ES modules come after.
 - Default arrows are tall rounded rectangles, 26 × 64 with 8px corners, with a bigger, centred icon (13px, was 11px) on a darker background (`rgb(0 0 0 / .6)`, was .45); the play button is a 44px rounded square. `--swishy-size: 44px; --swishy-radius: 50%; --swishy-bg: rgb(0 0 0 / .45)` brings back the old round buttons.
 - Rows of image-only slides show their dots over the slides, white on a dark pill, as banners do. Card rows keep them below. `--swishy-dots-space: 32px` puts them below again.
 
