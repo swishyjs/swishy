@@ -13,7 +13,7 @@ import { gzipSync } from 'node:zlib';
 import * as esbuild from 'esbuild';
 
 // min+gzip budgets in bytes (1 kB = 1000 B). See CONTRIBUTING.md.
-const BUDGETS = { core: 3200, all: 6000, css: 2300 };
+const BUDGETS = { core: 3200, all: 6100, css: 2300 };
 
 /**
  * esbuild keeps some spaces it could drop: in a var() fallback and a custom property's value, which it writes as

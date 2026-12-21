@@ -351,6 +351,172 @@ test.describe('loop', () => {
   });
 });
 
+// Fast clicks: like Slick, a click while the row is still moving does nothing, so spam never queues moves, never
+// aims from a card the row is passing, and never goes back. Real mouse clicks (with the press that makes copies),
+// recorded every frame from the first real card, so the loop's copies and its jump don't count as moves.
+test.describe('fast clicks', () => {
+  /** Starts recording the row's position (px from the first real card) every frame, unwrapping the loop's jump. */
+  const record = (page: Page, id: string) =>
+    page.evaluate((id) => {
+      const row = document.getElementById(id) as HTMLElement;
+      const real = () =>
+        [...row.children].filter((c) => !c.matches('.swishy__nav, .swishy__copy')) as HTMLElement[];
+      const [a, b] = real() as [HTMLElement, HTMLElement];
+      const unit = b.getBoundingClientRect().left - a.getBoundingClientRect().left;
+      const set = unit * real().length;
+      const w = window as unknown as { track: number[]; unit: number; copies: number[] };
+      w.track = [];
+      w.unit = unit;
+      w.copies = [];
+      let off = 0;
+      let last: number | undefined;
+      const frame = () => {
+        let x = row.getBoundingClientRect().left - a.getBoundingClientRect().left + off;
+        if (last !== undefined && x - last < -set / 2) {
+          off += set;
+          x += set;
+        }
+        if (last !== undefined && x - last > set / 2) {
+          off -= set;
+          x -= set;
+        }
+        last = x;
+        w.track.push(x);
+        w.copies.push(row.querySelectorAll('.swishy__copy').length);
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }, id);
+
+  /** Clicks an arrow `n` times, `gap` ms apart, with the mouse (no scrolling it into view first). */
+  const spam = async (page: Page, id: string, arrow: 'prev' | 'next', n: number, gap: number) => {
+    const box = await page.locator(`#${id} .swishy__arrow--${arrow}`).boundingBox();
+    if (!box) throw new Error('no arrow');
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    for (let i = 0; i < n; i++) {
+      await page.mouse.click(x, y);
+      await page.waitForTimeout(gap);
+    }
+    // Where the row is at the last click: from here it may finish the move under way, nothing more.
+    await page.evaluate(() => {
+      const w = window as unknown as { track: number[]; mark: number };
+      w.mark = w.track.length - 1;
+    });
+  };
+
+  /** Slides moved (signed), the biggest step against the direction (px), and the copies seen after the first click. */
+  const result = (page: Page) =>
+    page.evaluate(() => {
+      const w = window as unknown as { track: number[]; unit: number; copies: number[]; mark: number };
+      const t = w.track;
+      let fwd = 0;
+      let rev = 0;
+      for (let i = 1; i < t.length; i++) {
+        const d = (t[i] as number) - (t[i - 1] as number);
+        fwd = Math.max(fwd, d);
+        rev = Math.min(rev, d);
+      }
+      return {
+        moved: Math.round(((t.at(-1) as number) - (t[0] as number)) / w.unit),
+        // Pages (in cards) moved after the last click: the move under way at most, never a queue of clicks.
+        after: Math.abs(((t.at(-1) as number) - (t[w.mark] as number)) / w.unit),
+        snapped: Math.abs((((t.at(-1) as number) - (t[0] as number)) / w.unit) % 1) < 0.02,
+        fwd,
+        rev,
+        copies: [...new Set(w.copies.filter((c) => c > 0))],
+      };
+    });
+
+  for (const [width, per] of [
+    [390, 1],
+    [1280, 3],
+  ] as const) {
+    test(`${per} per view: 20 fast clicks on next move a few pages, never back, and keep one page of copies a side`, async ({
+      page,
+    }) => {
+      await open(page, 'row', width);
+      await record(page, 'loop');
+      await spam(page, 'loop', 'next', 20, 40);
+      await page.waitForTimeout(200);
+      await settled(page, 'loop');
+      const r = await result(page);
+      // Never a step back (2 px for rounding), and no queue: it stops right after the clicks, a few pages on (how
+      // many depends on how fast the browser scrolls: 2–4 in 0.8 s), not 20.
+      expect(r.rev).toBeGreaterThan(-2);
+      expect(r.after).toBeLessThanOrEqual(per);
+      expect(r.moved).toBeGreaterThanOrEqual(per);
+      expect(r.moved).toBeLessThanOrEqual(6 * per);
+      expect(r.moved % per).toBe(0);
+      expect(r.snapped).toBe(true);
+      // It ends on a real card, and the index agrees with what shows.
+      expect(await first(page, 'loop')).not.toContain('copy');
+      expect(await index(page, 'loop')).toBe(r.moved % 6);
+      // One page of copies at each end, made once: no more appear however often it's clicked.
+      expect(r.copies).toEqual([2 * per]);
+    });
+  }
+
+  test('20 fast clicks on prev move back a few pages, never forward', async ({ page }) => {
+    await open(page, 'row', 390);
+    await record(page, 'loop');
+    await spam(page, 'loop', 'prev', 20, 40);
+    await page.waitForTimeout(200);
+    await settled(page, 'loop');
+    const r = await result(page);
+    expect(r.fwd).toBeLessThan(2);
+    expect(r.after).toBeLessThanOrEqual(1);
+    expect(r.moved).toBeLessThanOrEqual(-1);
+    expect(r.moved).toBeGreaterThanOrEqual(-6);
+    expect(await first(page, 'loop')).not.toContain('copy');
+    expect(r.copies).toEqual([2]);
+  });
+
+  test('fast clicks around the loop many times: still forward only, and the same copies', async ({
+    page,
+  }) => {
+    await open(page, 'row', 390);
+    await record(page, 'loop');
+    await spam(page, 'loop', 'next', 60, 90);
+    await page.waitForTimeout(200);
+    await settled(page, 'loop');
+    const r = await result(page);
+    expect(r.rev).toBeGreaterThan(-2);
+    expect(r.after).toBeLessThanOrEqual(1);
+    expect(r.moved).toBeGreaterThan(6);
+    expect(r.snapped).toBe(true);
+    expect(await first(page, 'loop')).not.toContain('copy');
+    expect(r.copies).toEqual([2]);
+  });
+
+  test('clicks after the row stops all count: 4 clicks, 4 cards', async ({ page }) => {
+    await open(page, 'row', 390);
+    for (let i = 0; i < 4; i++) {
+      await click(page, 'loop', 'next');
+      await page.waitForTimeout(100);
+      await settled(page, 'loop');
+    }
+    expect(await first(page, 'loop')).toBe('Card 5');
+    expect(await index(page, 'loop')).toBe(4);
+  });
+
+  test('a press on a card during a move never leaves the arrows stuck', async ({ page }) => {
+    await open(page, 'row', 390);
+    const card = await page.locator('#loop').boundingBox();
+    if (!card) throw new Error('no row');
+    await click(page, 'loop', 'next');
+    // Press and release on the card while the row is moving (no drag).
+    await page.mouse.click(card.x + card.width / 2, card.y + 20);
+    await page.waitForTimeout(100);
+    await settled(page, 'loop');
+    const at = await index(page, 'loop');
+    await click(page, 'loop', 'next');
+    await page.waitForTimeout(100);
+    await settled(page, 'loop');
+    expect(await index(page, 'loop')).toBe((at + 1) % 6);
+  });
+});
+
 test.describe('input', () => {
   test('keyboard: → and ← move a page while focus is in the row', async ({ page }) => {
     await open(page, 'row', 1280);

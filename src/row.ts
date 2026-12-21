@@ -50,6 +50,8 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
   let s0 = 0;
   let dragged = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  /** A move Swishy started is under way: until the row stands still, Next, Prev and autoplay do nothing. */
+  let busy = false;
 
   const all = () => [...before, ...slides, ...after];
   const real = (el: Element) => source.get(el) ?? slides.indexOf(el as HTMLElement);
@@ -71,8 +73,20 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
     Math.abs(dx) < 1
       ? settle()
       : root.scrollTo({ left: root.scrollLeft + dx, behavior: instant ? 'instant' : 'auto' });
-  /** Scrolls so `el` starts the view; scroll-snap puts it on its exact snap position (start, centre, peek). */
-  const show = (el?: Element) => el && to(rect(el).left - rect(root).left);
+  /**
+   * Scrolls so `el` starts the view; scroll-snap puts it on its exact snap position (start, centre, peek). The row
+   * is busy until it stands still; if it never scrolls (already there, or an end it can't pass), it is free again
+   * after 150 ms.
+   */
+  const show = (el?: Element) => {
+    if (!el) return;
+    busy = true;
+    clearTimeout(timer);
+    timer = setTimeout(settle, 150);
+    to(rect(el).left - rect(root).left);
+  };
+  /** `--swishy-step`: slides per Next or Prev (0: one page). */
+  const steps = () => +getComputedStyle(root).getPropertyValue('--swishy-step');
 
   const region = !root.hasAttribute('role');
   if (region) root.setAttribute('role', 'region');
@@ -98,14 +112,14 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
   };
 
   /**
-   * Makes the loop's copies on the first interaction: as many at each end as slides (partly) in view, plus one, and
-   * more once the row has grown (per view follows its width). Inserting before the first slide shifts the row, so
+   * Makes the loop's copies on the first interaction: one page at each end (the slides partly in view, or
+   * `--swishy-step` if more), so 1 a side on a row of one slide, and more once the row has grown (per view follows its width). Inserting before the first slide shifts the row, so
    * the scroll moves by the same amount at once: what is under the pointer stays there. `end` (during a scroll)
    * adds only the copies after the last slide.
    */
-  /** Copies after the last slide, up to `k` of them (one set at most). */
+  /** Copies after the last slide, up to `k` of them (one set at most; none when `k` is 0 or less). */
   const grow = (k: number) => {
-    const more = slides.slice(after.length, k).map((_, i) => copy(after.length + i));
+    const more = slides.slice(after.length, Math.max(k, 0)).map((_, i) => copy(after.length + i));
     root.append(...more);
     after.push(...more);
   };
@@ -115,9 +129,10 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
     const w = root.clientWidth;
     if (w > wide) {
       wide = w;
-      grow(view(true).length + 1);
+      grow(Math.max(view(true).length, steps()));
     }
-    if (end || before.length >= after.length) return;
+    // Never while a move is under way: inserting before the first slide needs an instant scroll, which would stop it.
+    if (end || busy || before.length >= after.length) return;
     const k = total - after.length;
     const x = rect(first).left;
     const more = slides.slice(k, total - before.length).map((_, i) => copy(k + i));
@@ -133,13 +148,25 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
     show(list[clamp(p, list.length)]);
   };
 
-  /** One page (the whole slides in view) forward or back, or `--swishy-step` slides. */
+  /**
+   * One page (the whole slides in view) forward or back, or `--swishy-step` slides. Ignored while a move is under
+   * way, like Slick: fast clicks never queue up, aim from a slide the row is passing, or go back.
+   */
   const step = (back: boolean) => {
+    if (busy) return;
     ensure();
     const v = view();
-    const by = +getComputedStyle(root).getPropertyValue('--swishy-step') || v.length || 1;
-    const at = all().indexOf(v[0] as HTMLElement);
-    const p = (at < 0 ? before.length + index : at) + (back ? -by : by);
+    const by = steps() || v.length || 1;
+    const list = all();
+    const l = rect(root).left;
+    // From the first whole slide in view, or (mid-swipe, none whole) the one nearest the row's start.
+    const at = v[0]
+      ? list.indexOf(v[0])
+      : list.reduce(
+          (a, el, i) => (Math.abs(rect(el).left - l) < Math.abs(rect(list[a] as Element).left - l) ? i : a),
+          0,
+        );
+    const p = at + (back ? -by : by);
     // From the last slides, the next page can reach past the copies made so far: make the ones it shows.
     if (after.length && !back) grow(p + v.length - before.length - total);
     go(p);
@@ -247,6 +274,7 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
     index = now ? real(now) : index;
     if (index !== was) emit(root, 'change', { set: root, index, prev: was, total });
     ctx.pause?.(MOVING, false);
+    busy = false;
   };
   if ('onscrollend' in root) on('scrollend', settle);
   // Also 150 ms without a scroll event: older Safari has no scrollend, and an end event that comes before the last
@@ -289,7 +317,8 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
       x0 = undefined;
       root.removeEventListener('pointermove', move as EventListener);
       root.classList.remove(DRAG);
-      if (!dragged) return;
+      // A press without a drag may have come during a move: check whether the row stands still now.
+      if (!dragged) return settle();
       // k: the first card that starts right of the row's edge; k - 1 is the one across the edge. Past 40 px the
       // drag's direction picks one, under 40 px the nearest wins. (Safari snaps a scrollBy to the nearest card, not
       // in its direction, so the target is chosen here.)
