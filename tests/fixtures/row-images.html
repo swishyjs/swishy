@@ -18,6 +18,14 @@
     <div><picture><source media="(max-width: 1px)" srcset="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'/%3E"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='200'/%3E" width="100" height="200" alt="Tall 1:2"></picture></div>
   </section>
 
+  <!-- --swishy-max-height: 300px. A wide row cuts the first image to 300px; the others follow it. -->
+  <section class="swishy photos capped" id="capped" aria-label="Photos, at most 300px tall">
+    <div><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='100'/%3E" width="300" height="100" alt="Wide 3:1"></div>
+    <div><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='100'/%3E" width="200" height="100" alt="Wide 2:1"></div>
+    <div><a href="#sq"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'/%3E" width="100" height="100" alt="Square, in a link"></a></div>
+    <div><picture><source media="(max-width: 1px)" srcset="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'/%3E"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='200'/%3E" width="100" height="200" alt="Tall 1:2"></picture></div>
+  </section>
+
   <!-- Turned off: every image keeps its own height; the row is as tall as its tallest slide. -->
   <section class="swishy photos" id="natural" data-swishy-height="natural" aria-label="Photos at their own height">
     <div><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='100'/%3E" width="300" height="100" alt="Wide 3:1"></div>

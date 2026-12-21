@@ -291,8 +291,7 @@
 }
 
 /* One big photo at a time: keep it a comfortable size on wide screens. */
-.demo .live:has(> .swishy:not([data-swishy-effect="focus"]) > .photo),
-#shapes .live {
+.demo .live:has(> .swishy:not([data-swishy-effect="focus"]) > .photo) {
   max-width: 720px;
   margin-inline: auto;
 }

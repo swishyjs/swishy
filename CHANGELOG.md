@@ -10,7 +10,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Your own steps: `--swishy-from-1` to `-5` with `--swishy-per-view-1` to `-5`, numbered from 1 (widths in any order, fractions work). Steps are exact: the minimum width doesn't apply to them.
 - Docs: why layout is CSS and not JavaScript options, and stylesheet vs inline usage.
 - Rows of image-only slides: every image is the slide's full width, the first slide sets the height, and every other image fills it, cropped from the centre (`--swishy-fit`), so an image of another aspect ratio leaves no white gap. CSS only, right at first paint. `data-swishy-height="natural"` turns it off.
-- Demo: images of different shapes. Playground: a Mixed shapes content choice, with the image height and fit controls.
+- `--swishy-max-height` for rows of image-only slides: a taller first image is cut to it, cropped from the centre (or `--swishy-fit: contain`), and the others follow. Set it per screen size in your own media queries.
+- Playground: Mixed aspect ratios, photos of the Canadian Rockies (3:2, square, tall, wide), with Height, Fit and Max height controls.
 
 ### Fixed
 

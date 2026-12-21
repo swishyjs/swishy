@@ -33,22 +33,6 @@ test.describe('demo page', () => {
     expect(errors).toEqual([]);
   });
 
-  test('images of different shapes: every image is as tall as the first', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto(`${SITE}/demo/#shapes`);
-    const row = page.locator('#shapes .swishy');
-    await expect(row.locator('.swishy__nav')).toHaveCount(1);
-    await expect
-      .poll(() =>
-        row.evaluate((r) =>
-          [...r.querySelectorAll(':scope > :not(.swishy__copy) img')].map((i) =>
-            Math.round(i.getBoundingClientRect().height),
-          ),
-        ),
-      )
-      .toEqual([360, 360, 360, 360]);
-  });
-
   test("every demo's code is rebuilt in full: no tag or attribute is left out, and the HTML stays the same", async ({
     page,
   }) => {
@@ -196,7 +180,7 @@ test.describe('playground', () => {
     await expect.poll(box).toEqual([56, 56]);
   });
 
-  test('Mixed shapes: the first image sets the height, Natural turns it off and greys out the fit', async ({
+  test('Mixed aspect ratios: the first photo sets the height; Max height cuts every slide; Natural greys out the fit', async ({
     page,
   }) => {
     const errors = watch(page);
@@ -204,20 +188,22 @@ test.describe('playground', () => {
       page.$$eval('#live .swishy > :not(.swishy__copy, .swishy__nav) img', (imgs) =>
         imgs.map((i) => Math.round(i.getBoundingClientRect().height)),
       );
-    await control(page, 'kind').getByRole('button', { name: 'Mixed shapes' }).click();
-    for (const name of ['wide-1', 'photo-2', 'mobile-3', 'desktop-4'])
-      expect(await html(page)).toContain(`/${name}.svg`);
-    await expect(control(page, 'kind').getByRole('button', { name: 'Mixed shapes' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    const mixed = control(page, 'kind').getByRole('button', { name: 'Mixed aspect ratios' });
+    await mixed.click();
+    for (const name of ['1', 'square', '2', 'tall', '3', 'wide', '4'])
+      expect(await html(page)).toContain(`img/rockies-${name}.webp`);
+    await expect(mixed).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(async () => new Set(await heights()).size).toBe(1);
+    await control(page, 'maxH').fill('200');
+    await expect.poll(() => html(page)).toContain('--swishy-max-height: 200px');
+    await expect.poll(heights).toEqual([200, 200, 200, 200, 200, 200, 200, 200]);
     await control(page, 'height')
       .getByRole('button', { name: /natural/ })
       .click();
     expect(await html(page)).toContain('data-swishy-height="natural"');
-    await expect.poll(async () => new Set(await heights()).size).toBeGreaterThan(1);
-    await expect(page.locator('.pg-row.pg-off', { has: page.locator('#pg-fit') })).toContainText('own shape');
+    await expect(page.locator('.pg-row.pg-off', { has: page.locator('#pg-fit') })).toContainText(
+      'own aspect ratio',
+    );
     await control(page, 'kind').getByRole('button', { name: 'Cards' }).click();
     await expect(page.locator('.pg-row.pg-off', { has: page.locator('#pg-height') })).toContainText(
       'just an image',

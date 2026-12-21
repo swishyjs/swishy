@@ -82,12 +82,16 @@ const gzip = async (url) => {
 
 // ---------------------------------------------------------------- the slides
 const IMG = '../demo/img';
-// [file name, width, height, how many files there are]
-const MIXED = [
-  ['wide', 1200, 600, 12],
-  ['photo', 800, 600, 10],
-  ['mobile', 800, 1000, 3],
-  ['desktop', 1920, 800, 5],
+// The Playground's own photos (img/, credits in the footer and img/CREDITS.md): [file, width, height, alt].
+// Four at 3:2, then a square, a tall 3:4 and a wide 3:1 between them.
+const ROCKIES = [
+  ['1', 1200, 800, 'Peyto Lake'],
+  ['square', 800, 800, 'Vermilion Lakes in winter'],
+  ['2', 1200, 800, 'Spirit Island, Maligne Lake'],
+  ['tall', 750, 1000, 'Eagle Mountain over Vermilion Lakes'],
+  ['3', 1200, 800, 'Mount Rundle from Vermilion Lakes'],
+  ['wide', 1500, 500, 'Peyto Lake panorama'],
+  ['4', 1200, 800, 'Peyto Lake shore'],
 ];
 const KINDS = {
   wide: (n, i) =>
@@ -95,10 +99,10 @@ const KINDS = {
   // There are 10 photos: 11 and 12 show photos 1 and 2 again.
   photos: (n, i) =>
     `<div><img ${i ? 'data-src' : 'src'}="${IMG}/photo-${((n - 1) % 10) + 1}.svg" width="800" height="600" alt="Sample ${n}"></div>`,
-  // Four shapes in turn (2:1, 4:3, 4:5, 12:5): the first image sets the row's height, the others fill it.
+  // Photos of the Canadian Rockies at different aspect ratios: the first sets the row's height, the others fill it.
   mixed: (n, i) => {
-    const [name, w, h, of] = MIXED[i % 4];
-    return `<div><img ${i ? 'data-src' : 'src'}="${IMG}/${name}-${((n - 1) % of) + 1}.svg" width="${w}" height="${h}" alt="Slide ${n}"></div>`;
+    const [name, w, h, alt] = ROCKIES[i % ROCKIES.length];
+    return `<div><img ${i ? 'data-src' : 'src'}="img/rockies-${name}.webp" width="${w}" height="${h}" alt="${alt}"></div>`;
   },
   cards: (n, i) =>
     `<article class="card"><img ${i ? 'data-src' : 'src'}="${IMG}/card-${n}.svg" width="600" height="400" alt=""><h3>Card ${n}</h3><p>Any HTML: an image, a title, text.</p></article>`,
@@ -113,13 +117,7 @@ const kindOf = (el) => {
     first?.querySelector('img')?.getAttribute('src') ?? first?.querySelector('img')?.dataset.src ?? '';
   if (first?.classList.contains('card')) return 'cards';
   if (first?.classList.contains('tile')) return 'text';
-  // Images of more than one kind: mixed shapes.
-  const names = new Set(
-    [...el.querySelectorAll('img')].map(
-      (i) => /\/([a-z]+)-\d+\.svg/.exec(i.getAttribute('src') ?? i.dataset.src ?? '')?.[1],
-    ),
-  );
-  if (names.size > 1) return 'mixed';
+  if (src.includes('rockies-')) return 'mixed';
   if (src.includes('/wide-')) return 'wide';
   if (src.includes('/photo-')) return 'photos';
   return '';
@@ -138,8 +136,8 @@ const WHY = {
   noArrows: 'Arrows are off.',
   auto: 'Per view auto: every slide keeps its own width.',
   steps: 'Your own steps are exact: no minimum width.',
-  images: 'Only for slides that are just an image: try Wide images, Photos or Mixed shapes.',
-  natural: 'Each image keeps its own shape: nothing is cropped.',
+  images: 'Only for slides that are just an image: try Mixed aspect ratios.',
+  natural: 'Each image keeps its own aspect ratio: nothing is cropped.',
 };
 const navOff = (s) => !s.arrows && !s.autoplay && 'arrows';
 const first = (sel) => (el) => el.querySelector(sel);
@@ -159,7 +157,7 @@ const PANEL = [
         opts: [
           ['wide', 'Wide images'],
           ['photos', 'Photos'],
-          ['mixed', 'Mixed shapes'],
+          ['mixed', 'Mixed aspect ratios'],
           ['cards', 'Cards'],
           ['text', 'Text'],
         ],
@@ -267,8 +265,8 @@ const PANEL = [
     ],
   ],
   [
-    'Images of different shapes',
-    'For slides that are just an image. The first image sets the height of the row; images of another shape fill that height, so no gaps show. Try Mixed shapes.',
+    'Images of different aspect ratios',
+    'For slides that are just an image. The first image sets the height of the row; images of another aspect ratio fill that height, cropped from the centre, so no gaps show. Try Mixed aspect ratios: four photos at 3:2, a square, a tall one and a wide one.',
     [
       {
         k: 'height',
@@ -285,7 +283,7 @@ const PANEL = [
       {
         k: 'fit',
         v: '--swishy-fit',
-        label: 'Images of another shape',
+        label: 'Images of another aspect ratio',
         type: 'seg',
         def: '',
         off: (s) => (['cards', 'text'].includes(s.kind) && 'images') || (s.height === 'natural' && 'natural'),
@@ -293,6 +291,24 @@ const PANEL = [
           ['', 'Cover: cropped from the centre (default)'],
           ['contain', 'Contain: the whole image'],
         ],
+      },
+      {
+        k: 'maxH',
+        v: '--swishy-max-height',
+        label:
+          'Max height (a taller first image is cut to it, and the others follow; set it per screen size)',
+        type: 'range',
+        unit: 'px',
+        min: 100,
+        max: 800,
+        step: 10,
+        def: '',
+        now: (el) =>
+          Math.round(
+            el.querySelector(':scope > :not(.swishy__nav, .swishy__copy) img')?.getBoundingClientRect()
+              .height ?? 0,
+          ),
+        off: (s) => ['cards', 'text'].includes(s.kind) && 'images',
       },
     ],
   ],
