@@ -12,6 +12,13 @@ All notable changes to this project are documented here. The format follows [Kee
 - Rows of image-only slides: every image is the slide's full width, the first slide sets the height, and every other image fills it, cropped from the centre (`--swishy-fit`), so an image of another aspect ratio leaves no white gap. CSS only, right at first paint. `data-swishy-height="natural"` turns it off.
 - `--swishy-max-height` for rows of image-only slides: a taller first image is cut to it, cropped from the centre (or `--swishy-fit: contain`), and the others follow. Set it per screen size in your own media queries.
 - Playground: Mixed aspect ratios, photos of the Canadian Rockies (3:2, square, tall, wide), with Height, Fit and Max height controls.
+- `--swishy-dots-bg` sets the pill behind the dots on banners and rows: `none` removes it.
+- `--swishy-icon` sets the arrow icon's size without changing the button; it never grows past half the arrow's shorter side, so it stays inside. Its line grows with it.
+
+### Changed
+
+- Default arrows are tall rounded rectangles, 26 × 64 with 8px corners, with a bigger, centred icon (13px, was 11px) on a darker background (`rgb(0 0 0 / .6)`, was .45); the play button is a 44px rounded square. `--swishy-size: 44px; --swishy-radius: 50%; --swishy-bg: rgb(0 0 0 / .45)` brings back the old round buttons.
+- Rows of image-only slides show their dots over the slides, white on a dark pill, as banners do. Card rows keep them below. `--swishy-dots-space: 32px` puts them below again.
 
 ### Fixed
 

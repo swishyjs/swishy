@@ -235,6 +235,9 @@
   inset-inline-start: 0;
   z-index: 2;
   display: grid;
+  /* Adds no height to the row (contain: size): it takes the row's, and the arrows fit in it. */
+  contain: size;
+  grid-template-rows: 100%;
   flex: 0 0 100%;
   margin-inline-end: calc(-100% - var(--swishy-gap, 0px));
   scroll-snap-align: none;

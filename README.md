@@ -4,7 +4,7 @@ Tiny, fast sliders from plain HTML: rows of images or cards with one class, and 
 
 **[Docs](https://swishyjs.github.io/swishy/docs.html)** · **[Demo](https://swishyjs.github.io/swishy/demo/)** · **[Playground](https://swishyjs.github.io/swishy/playground/)**
 
-- **Small:** 5.7 kB of JavaScript with everything in, 2.7 kB for the core, 2.1 kB of CSS (minified and gzipped).
+- **Small:** 5.7 kB of JavaScript with everything in, 2.7 kB for the core, 2.2 kB of CSS (minified and gzipped).
 - **Plain HTML:** `class="swishy"` on any row of slides. Layout is CSS variables (right at first paint, responsive to the slider's own width), effects are one attribute.
 - **Fast:** native scrolling, the first slide needs no JavaScript, nothing shifts (CLS 0), lazy images, and nothing runs in a hidden tab or off screen.
 - **Accessible:** carousel semantics for screen readers, keyboard support, a pause button for autoplay and reduced motion.
@@ -29,7 +29,7 @@ Pick the files for what your sliders need (sizes minified and gzipped):
 
 | You need | JavaScript | CSS |
 |---|---|---|
-| Everything: rows, swipe and autoplay | `swishy.iife.js` (5.7 kB) | `swishy.css` (2.1 kB) |
+| Everything: rows, swipe and autoplay | `swishy.iife.js` (5.7 kB) | `swishy.css` (2.2 kB) |
 | Only banners and fades, with arrows, dots and keys | `swishy.core.iife.js` (2.7 kB) | `swishy.css` |
 | Your own look for the arrows, dots and play button | either one | `base.css` (1.5 kB), plus your own styles |
 

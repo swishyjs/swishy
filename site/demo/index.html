@@ -376,12 +376,13 @@
         </article>
         <article class="demo" id="nav-look">
           <h3>Your own arrow and dot look</h3>
-          <p>Square bars at the bottom, red on hover, bigger dots: CSS variables only. With the arrows low, the play button moves beside them by itself.</p>
+          <p>Round buttons at the bottom with a bigger icon, red on hover, and bigger dots without their pill: CSS variables only. With the arrows low, the play button moves beside them by itself.</p>
           <div class="live">
   <style>
     .bars {
-      --swishy-radius: 0; --swishy-arrow-w: 32px; --swishy-arrow-h: 72px; --swishy-arrow-y: 100%;
+      --swishy-size: 44px; --swishy-radius: 50%; --swishy-icon: 16px; --swishy-arrow-y: 100%;
       --swishy-bg: #111; --swishy-bg-hover: #c8102e; --swishy-dot: 12px; --swishy-dot-hover: #c8102e;
+      --swishy-dots-bg: none;
     }
   </style>
   <section class="swishy bars" data-swishy-autoplay="4000" aria-label="Custom controls">

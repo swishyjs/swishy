@@ -555,6 +555,59 @@ test.describe('image heights', () => {
     });
   });
 
+  test('dots: over image-only slides, white on the buttons background; below cards, in room kept for them', async ({
+    page,
+  }) => {
+    await open(page, 'row-images', 1280);
+    await expect(page.locator('#first .swishy__dots')).toHaveCount(1);
+    const dots = (id: string) =>
+      page.$eval(`#${id}`, (row) => {
+        const r = row.getBoundingClientRect();
+        const d = (row.querySelector('.swishy__dots') as HTMLElement).getBoundingClientRect();
+        const dot = row.querySelector('.swishy__dot') as HTMLElement;
+        return {
+          room: getComputedStyle(row).paddingBottom,
+          fromBottom: Math.round(r.bottom - d.bottom),
+          color: getComputedStyle(dot).color,
+          bg: getComputedStyle(dot.parentElement as HTMLElement).backgroundColor,
+        };
+      });
+    expect(await dots('first')).toEqual({
+      room: '0px',
+      fromBottom: 8,
+      color: 'rgb(255, 255, 255)',
+      bg: 'rgba(0, 0, 0, 0.45)',
+    });
+    expect(await dots('cards')).toEqual({
+      room: '32px',
+      fromBottom: 0,
+      color: 'rgb(51, 51, 51)',
+      bg: 'rgba(0, 0, 0, 0)',
+    }); // --swishy-dots-bg: none (on a class of the site's own) removes the pill.
+    await page.$eval('#first', (row) => row.classList.add('no-pill'));
+    expect((await dots('first')).bg).toBe('rgba(0, 0, 0, 0)');
+  });
+
+  test('a row shorter than the arrows keeps its height: the arrows fit in it, and it never scrolls up and down', async ({
+    page,
+  }) => {
+    const measure = () =>
+      page.$eval('#short', (row) => ({
+        height: Math.round(row.getBoundingClientRect().height),
+        scrolls: row.scrollHeight > row.clientHeight,
+        arrow: Math.round(row.querySelector('.swishy__arrow')?.getBoundingClientRect().height ?? 0),
+      }));
+    await page.route('**/dist/*.js', (route) => route.abort());
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/tests/fixtures/row-images.html');
+    const before = await measure();
+    await page.unroute('**/dist/*.js');
+    await open(page, 'row-images', 1280);
+    await expect(page.locator('#short .swishy__arrow')).toHaveCount(2);
+    // 40px tall: the arrows get what is left inside the 8px edges, 24px, never less.
+    expect(await measure()).toEqual({ ...before, arrow: 24 });
+  });
+
   test('cards (text next to the image) keep the site styles', async ({ page }) => {
     await open(page, 'row-images', 1280);
     expect((await boxes(page, 'cards')).images).toEqual([
