@@ -187,6 +187,39 @@
   }
 }
 
+/* Image-only slides: an img, a picture or a link around one is the slide's only child (cards, with text next to the
+   image, keep the site's own styles). Every image is the slide's full width at its own ratio (height: auto beats the
+   height attribute). The real first slide sets the row's height, right at first paint from its width and height
+   attributes; every other image adds nothing to it (height: 0) and fills it (min-height: 100%), cropped from the
+   centre (--swishy-fit), so an image of another ratio leaves no gap. Its link or picture becomes a full-height block,
+   which Safari needs for that percentage. Copies of the loop never count as the first slide.
+   data-swishy-height="natural" turns this off: every image keeps its own height, the row is its tallest slide's.
+   Browsers without :nth-child(of) keep natural heights. :where() keeps it at the specificity of the other rules, so
+   one class of the site's own still wins. */
+.swishy:not([data-swishy]) > * > img:only-child,
+.swishy:not([data-swishy]) > * > :only-child:is(a, picture) > img,
+.swishy:not([data-swishy]) > * > a:only-child > picture > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* biome-ignore format: one selector per line */
+.swishy:not([data-swishy-height="natural"]) > :where(:not(:nth-child(1 of :not(.swishy__nav, .swishy__toggle, .swishy__copy)))) > :only-child:is(a, picture),
+.swishy:not([data-swishy-height="natural"]) > :where(:not(:nth-child(1 of :not(.swishy__nav, .swishy__toggle, .swishy__copy)))) > a:only-child > picture {
+  display: block;
+  height: 100%;
+}
+
+/* biome-ignore format: one selector per line */
+.swishy:not([data-swishy-height="natural"]) > :where(:not(:nth-child(1 of :not(.swishy__nav, .swishy__toggle, .swishy__copy)))) > img:only-child,
+.swishy:not([data-swishy-height="natural"]) > :where(:not(:nth-child(1 of :not(.swishy__nav, .swishy__toggle, .swishy__copy)))) > :only-child:is(a, picture) > img,
+.swishy:not([data-swishy-height="natural"]) > :where(:not(:nth-child(1 of :not(.swishy__nav, .swishy__toggle, .swishy__copy)))) > a:only-child > picture > img {
+  height: 0;
+  min-height: 100%;
+  object-fit: var(--swishy-fit, cover);
+}
+
 /* Only the buttons in the controls' overlay take clicks. */
 .swishy:not([data-swishy]) > .swishy__nav > * {
   pointer-events: auto;

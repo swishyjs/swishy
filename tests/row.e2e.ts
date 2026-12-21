@@ -446,3 +446,100 @@ test.describe('lifecycle', () => {
     expect(await page.$$eval('.swishy__nav, .swishy__copy', (e) => e.length)).toBe(0);
   });
 });
+
+// Image-only slides of mixed aspect ratios (row-images.html: 3:1, 2:1, a square in a link, 1:2 in a picture), one per
+// view on a 1280 px row. The first slide sets the height (1280 / 3 = 427); every other image fills it.
+test.describe('image heights', () => {
+  /** The row's height (without the space it keeps for the dots) and each real slide's image box (never a copy). */
+  const boxes = (page: Page, id: string) =>
+    page.$eval(`#${id}`, (row) => ({
+      row: Math.round(
+        row.getBoundingClientRect().height - Number.parseFloat(getComputedStyle(row).paddingBottom),
+      ),
+      images: [...row.querySelectorAll(':scope > :not(.swishy__copy) img')].map((img) => {
+        const r = img.getBoundingClientRect();
+        return [Math.round(r.width), Math.round(r.height), getComputedStyle(img).objectFit];
+      }),
+    }));
+
+  test('without JS: the first slide sets the height, every other image fills it, cropped from the centre', async ({
+    page,
+  }) => {
+    await page.route('**/dist/*.js', (route) => route.abort());
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/tests/fixtures/row-images.html');
+    expect(await boxes(page, 'first')).toEqual({
+      row: 427,
+      images: [
+        [1280, 427, 'fill'],
+        [1280, 427, 'cover'],
+        [1280, 427, 'cover'],
+        [1280, 427, 'cover'],
+      ],
+    });
+  });
+
+  test('the loop copies before the first slide never set the height', async ({ page }) => {
+    await open(page, 'row-images', 1280);
+    await expect(page.locator('#first .swishy__nav')).toHaveCount(1);
+    await click(page, 'first', 'prev');
+    await settled(page, 'first');
+    expect(await page.$$eval('#first > .swishy__copy', (c) => c.length)).toBeGreaterThan(0);
+    const all = await page.$eval('#first', (row) => ({
+      row: Math.round(
+        row.getBoundingClientRect().height - Number.parseFloat(getComputedStyle(row).paddingBottom),
+      ),
+      heights: [...row.querySelectorAll('img')].map((i) => Math.round(i.getBoundingClientRect().height)),
+    }));
+    expect(all.row).toBe(427);
+    expect(new Set(all.heights)).toEqual(new Set([427]));
+  });
+
+  test('starting, and the loop making copies before the first slide, add no layout shift', async ({
+    page,
+  }) => {
+    await open(page, 'row-images', 1280);
+    await expect(page.locator('#first .swishy__nav')).toHaveCount(1);
+    // prev() from code, not a click: shifts right after a click don't count towards CLS, so they would hide one.
+    await page.evaluate(() =>
+      (window as unknown as TestWindow).Swishy.swishy(document.getElementById('first') as HTMLElement).prev(),
+    );
+    await settled(page, 'first');
+    expect(await page.$$eval('#first > .swishy__copy', (c) => c.length)).toBeGreaterThan(0);
+    const cls = await page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          let sum = 0;
+          new PerformanceObserver((list) => {
+            for (const e of list.getEntries()) sum += (e as unknown as { value: number }).value;
+          }).observe({ type: 'layout-shift', buffered: true });
+          setTimeout(() => resolve(sum), 200);
+        }),
+    );
+    expect(cls).toBe(0);
+  });
+
+  test('data-swishy-height="natural": every image keeps its own height, the row is as tall as the tallest', async ({
+    page,
+  }) => {
+    await open(page, 'row-images', 1280);
+    expect(await boxes(page, 'natural')).toEqual({
+      row: 2560,
+      images: [
+        [1280, 427, 'fill'],
+        [1280, 640, 'fill'],
+        [1280, 1280, 'fill'],
+        [1280, 2560, 'fill'],
+      ],
+    });
+  });
+
+  test('cards (text next to the image) keep the site styles', async ({ page }) => {
+    await open(page, 'row-images', 1280);
+    expect((await boxes(page, 'cards')).images).toEqual([
+      [300, 100, 'fill'],
+      [100, 100, 'fill'],
+      [200, 100, 'fill'],
+    ]);
+  });
+});

@@ -158,7 +158,22 @@ test('no global side effects: one global, every CSS selector scoped to .swishy, 
       .filter((s) => s.href?.includes('/dist/'))
       .flatMap((s) => [...s.cssRules])
       .flatMap((r) => (r instanceof CSSMediaRule ? [...r.cssRules] : [r]))
-      .flatMap((r) => (r as CSSStyleRule).selectorText?.split(',') ?? [])
+      // Split the selector list at its own commas only, not at those inside :is(), :not() or :nth-child(of).
+      .flatMap((r) => {
+        const text = (r as CSSStyleRule).selectorText ?? '';
+        const parts: string[] = [];
+        let depth = 0;
+        let start = 0;
+        for (let i = 0; i < text.length; i++) {
+          if (text[i] === '(') depth++;
+          else if (text[i] === ')') depth--;
+          else if (text[i] === ',' && depth === 0) {
+            parts.push(text.slice(start, i));
+            start = i + 1;
+          }
+        }
+        return text ? [...parts, text.slice(start)] : [];
+      })
       .filter((sel) => !sel.includes('.swishy')),
   }));
   // load: banners ahead wait for it; visibilitychange: autoplay pauses in a hidden tab. Nothing else.

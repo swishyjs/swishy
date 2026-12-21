@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
+  <title>Fixture: image rows of mixed aspect ratios</title>
+  <link rel="stylesheet" href="/dist/swishy.css">
+  <link rel="stylesheet" href="/tests/fixtures/row.css">
+  <script defer src="/dist/swishy.iife.js"></script>
+</head>
+<body>
+  <!-- The first slide (3:1) sets the height; the others fill it, cropped from the centre. -->
+  <section class="swishy photos" id="first" aria-label="Photos, first slide sets the height">
+    <div><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='100'/%3E" width="300" height="100" alt="Wide 3:1"></div>
+    <div><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='100'/%3E" width="200" height="100" alt="Wide 2:1"></div>
+    <div><a href="#sq"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'/%3E" width="100" height="100" alt="Square, in a link"></a></div>
+    <div><picture><source media="(max-width: 1px)" srcset="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'/%3E"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='200'/%3E" width="100" height="200" alt="Tall 1:2"></picture></div>
+  </section>
+
+  <!-- Turned off: every image keeps its own height; the row is as tall as its tallest slide. -->
+  <section class="swishy photos" id="natural" data-swishy-height="natural" aria-label="Photos at their own height">
+    <div><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='100'/%3E" width="300" height="100" alt="Wide 3:1"></div>
+    <div><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='100'/%3E" width="200" height="100" alt="Wide 2:1"></div>
+    <div><a href="#sq"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'/%3E" width="100" height="100" alt="Square, in a link"></a></div>
+    <div><picture><source media="(max-width: 1px)" srcset="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'/%3E"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='200'/%3E" width="100" height="200" alt="Tall 1:2"></picture></div>
+  </section>
+
+  <!-- Cards: text next to the image, so the images keep the site's own styles. -->
+  <section class="swishy photos" id="cards" aria-label="Cards">
+    <article><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='100'/%3E" width="300" height="100" alt="Card 1"><p>Card 1</p></article>
+    <article><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'/%3E" width="100" height="100" alt="Card 2"><p>Card 2</p></article>
+    <article><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='100'/%3E" width="200" height="100" alt="Card 3"><p>Card 3</p></article>
+  </section>
+</body>
+</html>
