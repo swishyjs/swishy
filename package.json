@@ -1,10 +1,12 @@
 {
   "name": "swishy",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Tiny, fast, zero-dependency hero slider with independent desktop and mobile slide sets.",
+  "description": "Tiny, fast sliders from plain HTML: rows of images or cards with one class, and hero banners with separate desktop and mobile slides. Zero dependencies.",
   "license": "MIT",
   "author": "MJ",
+  "homepage": "https://swishyjs.github.io/swishy/",
+  "bugs": "https://github.com/swishyjs/swishy/issues",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/swishyjs/swishy.git"
@@ -13,6 +15,8 @@
     "slider",
     "carousel",
     "hero",
+    "rows",
+    "scroll-snap",
     "banner",
     "responsive",
     "lightweight",
