@@ -471,12 +471,32 @@ test.describe('image heights', () => {
     expect(await boxes(page, 'first')).toEqual({
       row: 427,
       images: [
-        [1280, 427, 'fill'],
+        [1280, 427, 'cover'],
         [1280, 427, 'cover'],
         [1280, 427, 'cover'],
         [1280, 427, 'cover'],
       ],
     });
+  });
+
+  test('--swishy-max-height caps every image on a wide row, cropped from the centre; a narrow row keeps its height', async ({
+    page,
+  }) => {
+    await page.route('**/dist/*.js', (route) => route.abort());
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/tests/fixtures/row-images.html');
+    expect(await boxes(page, 'capped')).toEqual({
+      row: 300,
+      images: [
+        [1280, 300, 'cover'],
+        [1280, 300, 'cover'],
+        [1280, 300, 'cover'],
+        [1280, 300, 'cover'],
+      ],
+    });
+    // 600px wide: the first image is 200px tall, under the cap, so nothing changes.
+    await page.setViewportSize({ width: 600, height: 800 });
+    expect((await boxes(page, 'capped')).images.map((i) => i[1])).toEqual([200, 200, 200, 200]);
   });
 
   test('the loop copies before the first slide never set the height', async ({ page }) => {
@@ -525,11 +545,12 @@ test.describe('image heights', () => {
     await open(page, 'row-images', 1280);
     expect(await boxes(page, 'natural')).toEqual({
       row: 2560,
+      // cover changes nothing here: every box has its image's own ratio. It matters only under --swishy-max-height.
       images: [
-        [1280, 427, 'fill'],
-        [1280, 640, 'fill'],
-        [1280, 1280, 'fill'],
-        [1280, 2560, 'fill'],
+        [1280, 427, 'cover'],
+        [1280, 640, 'cover'],
+        [1280, 1280, 'cover'],
+        [1280, 2560, 'cover'],
       ],
     });
   });

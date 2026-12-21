@@ -193,15 +193,18 @@
    attributes; every other image adds nothing to it (height: 0) and fills it (min-height: 100%), cropped from the
    centre (--swishy-fit), so an image of another ratio leaves no gap. Its link or picture becomes a full-height block,
    which Safari needs for that percentage. Copies of the loop never count as the first slide.
-   data-swishy-height="natural" turns this off: every image keeps its own height, the row is its tallest slide's.
-   Browsers without :nth-child(of) keep natural heights. :where() keeps it at the specificity of the other rules, so
-   one class of the site's own still wins. */
+   --swishy-max-height caps every image (set it in your own media queries): a taller one is cut to it, cropped from
+   the centre too, and the others follow the first. data-swishy-height="natural" turns the matching off: every image
+   keeps its own height, the row is its tallest slide's. Browsers without :nth-child(of) keep natural heights. These
+   rules beat a theme's img { height: auto } on purpose: change heights with the variables. */
 .swishy:not([data-swishy]) > * > img:only-child,
 .swishy:not([data-swishy]) > * > :only-child:is(a, picture) > img,
 .swishy:not([data-swishy]) > * > a:only-child > picture > img {
   display: block;
   width: 100%;
   height: auto;
+  max-height: var(--swishy-max-height, none);
+  object-fit: var(--swishy-fit, cover);
 }
 
 /* biome-ignore format: one selector per line */
@@ -217,7 +220,6 @@
 .swishy:not([data-swishy-height="natural"]) > :where(:not(:nth-child(1 of :not(.swishy__nav, .swishy__toggle, .swishy__copy)))) > a:only-child > picture > img {
   height: 0;
   min-height: 100%;
-  object-fit: var(--swishy-fit, cover);
 }
 
 /* Only the buttons in the controls' overlay take clicks. */

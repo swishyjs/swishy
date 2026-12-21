@@ -45,3 +45,8 @@ body {
   --swishy-per-view: 1;
   margin: 0 0 40px;
 }
+
+/* Every image at most 300px tall: wider rows cut the first one to it, and the others follow. */
+.capped {
+  --swishy-max-height: 300px;
+}

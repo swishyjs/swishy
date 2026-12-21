@@ -43,6 +43,8 @@ Layout is CSS variables, set on a class of your own in your stylesheet (or inlin
 
 That row shows 4 photos when it is wide and fewer when it is narrow, so a photo never gets narrower than 240px: 1 on a phone. It follows the slider's own width, not the screen's, with no media queries. Choose your own steps with `--swishy-from-1: 600px; --swishy-per-view-1: 2;` (up to 5), or the minimum with `--swishy-min-width`. [Why CSS and not JavaScript options](https://swishyjs.github.io/swishy/docs.html#layout).
 
+Images of different aspect ratios leave no white gaps: in a row of image-only slides, the first image sets the height and the others fill it, cropped from the centre. Cap the height per screen size with `--swishy-max-height: 520px`, show whole images with `--swishy-fit: contain`, or turn it off with `data-swishy-height="natural"`. [Try it in the Playground](https://swishyjs.github.io/swishy/playground/) with Mixed aspect ratios.
+
 Add `data-swishy-effect="focus"`, `"fade"` or an effect of your own, and `data-swishy-autoplay="5000"` for autoplay. Hero banners with separate desktop and mobile slides, where the other set downloads nothing, are in the [docs](https://swishyjs.github.io/swishy/docs.html#markup).
 
 ## How it compares
