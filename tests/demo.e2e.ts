@@ -315,22 +315,23 @@ test.describe('gallery parts and typed values', () => {
     expect(errors).toEqual([]);
   });
 
-  test('playground: every gallery part works with every effect and content, and turns off again', async ({
-    page,
-  }) => {
-    const errors = errorsOf(page);
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto(`${SITE}/playground/`);
-    const html = () => page.locator('#markup').inputValue();
-    const start = await html();
-    const control = (key: string) => page.locator(`[aria-labelledby="pg-${key}"]`);
-    // Greyed out until there are thumbnails.
-    await expect(page.locator('.pg-row.pg-off', { has: page.locator('#pg-thumbsView') })).toHaveCount(1);
-    const strip = (name: string) => control('strip').getByRole('button', { name, exact: true }).click();
-    await strip('Thumbnails below');
-    for (const key of ['counter', 'form']) await control(key).check();
-    await expect(page.locator('.pg-row.pg-off', { has: page.locator('#pg-thumbsView') })).toHaveCount(0);
-    for (const effect of ['Slide', 'Focus', 'Fade', 'Up', 'Zoom*']) {
+  // One test per effect: all of them in one take longer than a test may on a slow computer.
+  for (const effect of ['Slide', 'Focus', 'Fade', 'Up', 'Zoom*'])
+    test(`playground: every gallery part works with ${effect} and every content, and turns off again`, async ({
+      page,
+    }) => {
+      const errors = errorsOf(page);
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(`${SITE}/playground/`);
+      const html = () => page.locator('#markup').inputValue();
+      const start = await html();
+      const control = (key: string) => page.locator(`[aria-labelledby="pg-${key}"]`);
+      // Greyed out until there are thumbnails.
+      await expect(page.locator('.pg-row.pg-off', { has: page.locator('#pg-thumbsView') })).toHaveCount(1);
+      const strip = (name: string) => control('strip').getByRole('button', { name, exact: true }).click();
+      await strip('Thumbnails below');
+      for (const key of ['counter', 'form']) await control(key).check();
+      await expect(page.locator('.pg-row.pg-off', { has: page.locator('#pg-thumbsView') })).toHaveCount(0);
       await control('effect').getByRole('button', { name: effect, exact: true }).click();
       for (const kind of ['Photos', 'Cards', 'Text', 'Mixed aspect ratios', 'Wide images']) {
         await control('kind').getByRole('button', { name: kind, exact: true }).click();
@@ -349,14 +350,13 @@ test.describe('gallery parts and typed values', () => {
         await expect(count, `${effect}, ${kind}, both`).toHaveText('2 of 8');
         await expect(page.locator('#live [data-swishy-extra]:not(.swishy__copy)')).toHaveCount(1);
       }
-    }
-    await control('effect').getByRole('button', { name: 'Slide', exact: true }).click();
-    await strip('Off');
-    for (const key of ['counter', 'form']) await control(key).uncheck();
-    expect((await html()).replace(/\s+/g, ' ')).toBe(start.replace(/\s+/g, ' '));
-    await expect(page.locator('#warn')).toBeHidden();
-    expect(errors).toEqual([]);
-  });
+      await control('effect').getByRole('button', { name: 'Slide', exact: true }).click();
+      await strip('Off');
+      for (const key of ['counter', 'form']) await control(key).uncheck();
+      expect((await html()).replace(/\s+/g, ' ')).toBe(start.replace(/\s+/g, ' '));
+      await expect(page.locator('#warn')).toBeHidden();
+      expect(errors).toEqual([]);
+    });
 
   test('playground: gap and round corners reach the slider and every small photo', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
