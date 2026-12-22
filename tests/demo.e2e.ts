@@ -255,3 +255,196 @@ test.describe('playground', () => {
     await expect(page.locator('[data-card="state"] strong')).toHaveText('2 / 4');
   });
 });
+
+test.describe('gallery parts and typed values', () => {
+  const errorsOf = watch;
+  test('demo: thumbnails, counter, preview and full screen follow each other', async ({ page }) => {
+    const errors = errorsOf(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`${SITE}/demo/`);
+    const gallery = page.locator('#gallery-thumbs');
+    await gallery.locator('.g-thumbs > :nth-child(5) a').click();
+    await expect(gallery.locator('.g-count')).toHaveText('4 of 10');
+    await expect(gallery.locator('.g-thumbs > [aria-current]')).toHaveCount(1);
+    // Everything together: one arrow moves all four parts.
+    const all = page.locator('#gallery-full');
+    await all.locator('#car-3 .swishy__arrow--next').click();
+    await expect(all.locator('.v-count')).toHaveText('2 of 10');
+    await expect(all.locator('.v-side [aria-current] img').first()).toHaveAttribute('alt', 'Sample 3');
+    await expect(all.locator('.v-side [aria-current] img').last()).toHaveAttribute('alt', 'Sample 4');
+    await expect(all.locator('.v-thumbs > [aria-current] img')).toHaveAttribute('alt', 'Sample 2');
+    // The other layout: the next two photos on the right, as tall as the big one. A click on one goes there.
+    const two = page.locator('#gallery-previews');
+    await two.scrollIntoViewIfNeeded();
+    const small = two.locator('.p-side > .swishy');
+    await expect(small.first().locator('[aria-current] img')).toHaveAttribute('alt', 'Sample 2');
+    await small.last().click();
+    await expect(two.locator('.p-count')).toHaveText('3 of 10');
+    await expect(small.first().locator('[aria-current] img')).toHaveAttribute('alt', 'Sample 4');
+    await expect(small.last().locator('[aria-current] img')).toHaveAttribute('alt', 'Sample 5');
+    const height = (sel: string) => two.locator(sel).evaluate((el) => el.getBoundingClientRect().height);
+    expect(Math.abs((await height('#car-2')) - (await height('.p-side')))).toBeLessThan(2);
+    // Whole pixels, so no line of the next photo shows at the big photo's edge.
+    expect((await two.locator('#car-2').evaluate((el) => el.getBoundingClientRect().width)) % 1).toBe(0);
+    // On the form slide the counter is invisible but keeps its space: the thumbnails don't jump.
+    const top = () => gallery.locator('.g-thumbs').evaluate((el) => el.getBoundingClientRect().top + scrollY);
+    const before = await top();
+    await gallery.locator('#car').evaluate((el) => {
+      (window as unknown as { Swishy: typeof import('../src/index.js') }).Swishy.swishy(
+        el as HTMLElement,
+      ).goTo(10);
+    });
+    await expect(gallery.locator('.g-count')).toBeHidden();
+    expect(await top()).toBe(before);
+    const full = page.locator('#full-screen');
+    await full.locator('#f-page .swishy__arrow--next').click();
+    await full.locator('#f-page .swishy__arrow--next').click();
+    await full.locator('#f-open').click();
+    const index = (id: string) =>
+      page.evaluate(
+        (id) =>
+          (window as unknown as { Swishy: typeof import('../src/index.js') }).Swishy.swishy(
+            document.getElementById(id) as HTMLElement,
+          ).index(),
+        id,
+      );
+    expect(await index('f-big')).toBe(2);
+    await page.keyboard.press('ArrowRight');
+    await full.getByRole('button', { name: 'Close' }).click();
+    await expect.poll(() => index('f-page')).toBe(3);
+    expect(errors).toEqual([]);
+  });
+
+  test('playground: every gallery part works with every effect and content, and turns off again', async ({
+    page,
+  }) => {
+    const errors = errorsOf(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`${SITE}/playground/`);
+    const html = () => page.locator('#markup').inputValue();
+    const start = await html();
+    const control = (key: string) => page.locator(`[aria-labelledby="pg-${key}"]`);
+    // Greyed out until there are thumbnails.
+    await expect(page.locator('.pg-row.pg-off', { has: page.locator('#pg-thumbsView') })).toHaveCount(1);
+    const strip = (name: string) => control('strip').getByRole('button', { name, exact: true }).click();
+    await strip('Thumbnails below');
+    for (const key of ['counter', 'form']) await control(key).check();
+    await expect(page.locator('.pg-row.pg-off', { has: page.locator('#pg-thumbsView') })).toHaveCount(0);
+    for (const effect of ['Slide', 'Focus', 'Fade', 'Up', 'Zoom*']) {
+      await control('effect').getByRole('button', { name: effect, exact: true }).click();
+      for (const kind of ['Photos', 'Cards', 'Text', 'Mixed aspect ratios', 'Wide images']) {
+        await control('kind').getByRole('button', { name: kind, exact: true }).click();
+        const count = page.locator('#live [data-swishy-count]');
+        await strip('Thumbnails below');
+        await expect(page.locator('#live [data-swishy-offset]')).toHaveCount(0);
+        await page.locator('#live [data-swishy-for] > :nth-child(4)').click();
+        await expect(count, `${effect}, ${kind}, below`).toHaveText('3 of 8');
+        await strip('Next two on the right');
+        await expect(page.locator('#live [data-swishy-for]')).toHaveCount(2);
+        await page.locator('#live [data-swishy-offset="2"]').click();
+        await expect(count, `${effect}, ${kind}, right`).toHaveText('3 of 8');
+        await strip('Both');
+        await expect(page.locator('#live [data-swishy-for]')).toHaveCount(3);
+        await page.locator('#live [data-swishy-offset="1"]').click();
+        await expect(count, `${effect}, ${kind}, both`).toHaveText('2 of 8');
+        await expect(page.locator('#live [data-swishy-extra]:not(.swishy__copy)')).toHaveCount(1);
+      }
+    }
+    await control('effect').getByRole('button', { name: 'Slide', exact: true }).click();
+    await strip('Off');
+    for (const key of ['counter', 'form']) await control(key).uncheck();
+    expect((await html()).replace(/\s+/g, ' ')).toBe(start.replace(/\s+/g, ' '));
+    await expect(page.locator('#warn')).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test('playground: gap and round corners reach the slider and every small photo', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`${SITE}/playground/`);
+    const range = (key: string) => page.locator(`.pg-row:has(#pg-${key}) input[type=range]`);
+    await expect(page.locator('.pg-row.pg-off', { has: page.locator('#pg-partGap') })).toHaveCount(1);
+    await page
+      .locator('[aria-labelledby="pg-strip"]')
+      .getByRole('button', { name: 'Both', exact: true })
+      .click();
+    await range('partGap').fill('20');
+    await range('corners').fill('12');
+    const live = page.locator('#live');
+    await expect
+      .poll(() =>
+        live
+          .locator('.swishy')
+          .evaluateAll((all) =>
+            all.map(
+              (s) => getComputedStyle(s.querySelector(':scope > :not(.swishy__nav)') as Element).clipPath,
+            ),
+          ),
+      )
+      .toEqual(Array(4).fill('inset(0px round 12px)'));
+    expect(await live.locator('.gallery').evaluate((el) => getComputedStyle(el).columnGap)).toBe('20px');
+    const below = live.locator('.swishy').last();
+    expect(await below.evaluate((el) => getComputedStyle(el).columnGap)).toBe('20px');
+    // The big photo stays as tall as the two on the right.
+    const heights = await live
+      .locator('.gallery > *')
+      .evaluateAll((all) => all.map((e) => e.getBoundingClientRect().height));
+    expect(Math.abs((heights[0] ?? 0) - (heights[1] ?? 99))).toBeLessThan(2);
+  });
+
+  test('playground: speed works for Slide, reaches the small photos, and easing waits for a speed', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`${SITE}/playground/`);
+    const off = (key: string) => page.locator('.pg-row.pg-off', { has: page.locator(`#pg-${key}`) });
+    await expect(off('speed')).toHaveCount(0);
+    await expect(off('ease')).toHaveCount(1);
+    await page
+      .locator('[aria-labelledby="pg-strip"]')
+      .getByRole('button', { name: 'Both', exact: true })
+      .click();
+    await page.locator('.pg-row:has(#pg-speed) input[type=range]').fill('1200');
+    await expect(off('ease')).toHaveCount(0);
+    await page
+      .locator('[aria-labelledby="pg-ease"]')
+      .getByRole('button', { name: 'linear', exact: true })
+      .click();
+    await expect
+      .poll(() =>
+        page.locator('#live .swishy').evaluateAll((all) =>
+          all.map((s) => {
+            const css = getComputedStyle(s);
+            return ['--swishy-speed', '--swishy-ease'].map((v) => css.getPropertyValue(v).trim()).join(' ');
+          }),
+        ),
+      )
+      .toEqual(Array(4).fill('1200ms linear'));
+  });
+
+  test('playground: values that cannot work are listed, with the reason, and the slider still moves', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`${SITE}/playground/`);
+    const box = page.locator('#markup');
+    const tag = '<section class="swishy" ';
+    const style =
+      '--swishy-gap: 16; --swishy-per-view: two; --swishy-bg: blurple; --swishy-gapp: 1px; --swishy-peek: 20px; --swishy-align: center; --swishy-dots-bg: none; --swishy-per-view-1: 2.5';
+    await box.fill(
+      (await box.inputValue()).replace(
+        tag,
+        `${tag}style="${style}" data-swishy-loop="no" data-swishy-lop="false" data-swishy-start="2" `,
+      ),
+    );
+    await expect(page.locator('#warn li')).toHaveText([
+      '--swishy-gap: 16 needs a unit: 16px',
+      '--swishy-per-view: two is not a number, such as 3',
+      '--swishy-bg: blurple is not a colour',
+      '--swishy-gapp: 1px is not a Swishy property: check the spelling',
+      'data-swishy-loop="no" is true or false',
+      'data-swishy-lop="false" is not a Swishy option: check the spelling',
+    ]);
+    await page.locator('#live .swishy__arrow--next').click();
+    await expect(page.locator('[data-card="state"] strong')).toHaveText('4 / 8');
+  });
+});

@@ -49,14 +49,6 @@
   outline-offset: -2px;
 }
 
-/* Reduced motion: no animation. A value on the slide itself wins over a --swishy-speed inherited from the set
-   (including the speed option's inline value), so the duration and the visibility delay are both 0. */
-@media (prefers-reduced-motion: reduce) {
-  .swishy__set--live > :not(.swishy__nav, .swishy__toggle) {
-    --swishy-speed: 0s;
-  }
-}
-
 /* Drag-follow: while dragging, nothing transitions and the neighbour on that side peeks in. */
 .swishy__set--drag > :not(.swishy__nav, .swishy__toggle) {
   transition: none;
@@ -77,6 +69,14 @@
 
 .swishy--slide .swishy__slide--leave {
   transform: translateX(calc(var(--swishy-dir, 1) * -100%));
+}
+
+.swishy--up .swishy__slide--enter {
+  transform: translateY(calc(var(--swishy-dir, 1) * 100%));
+}
+
+.swishy--up .swishy__slide--leave {
+  transform: translateY(calc(var(--swishy-dir, 1) * -100%));
 }
 
 .swishy--fade .swishy__slide--enter {
@@ -108,6 +108,91 @@
   }
 }
 
+/* A layout value that can't work (--swishy-gap: 16, no unit) counts as not set, so a typo never breaks the row. */
+@property --swishy-per-view {
+  syntax: "<number> | auto";
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --swishy-gap {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --swishy-peek {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --swishy-min-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: -1px;
+}
+
+@property --swishy-from-1 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1e5px;
+}
+
+@property --swishy-per-view-1 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --swishy-from-2 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1e5px;
+}
+
+@property --swishy-per-view-2 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --swishy-from-3 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1e5px;
+}
+
+@property --swishy-per-view-3 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --swishy-from-4 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1e5px;
+}
+
+@property --swishy-per-view-4 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --swishy-from-5 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1e5px;
+}
+
+@property --swishy-per-view-5 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 /* Card rows: class swishy without data-swishy (banners keep data-swishy). Every direct child is a slide, laid out
    here, so the first paint is final (CLS 0) and the row works without JS. The browser's own scroll moves it, so
    touch swipe, momentum and snapping are native. The site sets cards per view, gap, side peek, alignment and step
@@ -118,20 +203,24 @@
   container-type: inline-size;
   display: flex;
   gap: var(--swishy-gap, 0px);
-  padding-inline: var(--swishy-peek, 0px);
-  scroll-padding-inline: var(--swishy-peek, 0px);
+  padding-inline: min(var(--swishy-peek, 0px), 40%);
+  scroll-padding-inline: min(var(--swishy-peek, 0px), 40%);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   overflow-anchor: none;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
+  /* Animates nothing here: row.ts reads the time and easing of its slides from it, checked by the browser. */
+  transition: none var(--swishy-speed, 0s) var(--swishy-ease, ease);
   scrollbar-width: none;
 }
 
 /* A size container takes no width from its slides, so the row fills the width it is given, also as a flex item or in
-   a centred column. :where(): any width of the site's own wins. */
+   a centred column. The window has the slides' round corners, so they stay round while slides move through it.
+   :where(): any width or corners of the site's own win. */
 :where(.swishy:not([data-swishy])) {
   width: -webkit-fill-available;
+  border-radius: var(--swishy-corners);
 }
 
 .swishy:not([data-swishy])::-webkit-scrollbar {
@@ -143,7 +232,12 @@
   flex: none;
   flex-basis: calc((100% + var(--swishy-gap, 0px)) / var(--swishy-per-view, 1) - var(--swishy-gap, 0px));
   min-width: 0;
+}
+
+/* Only the slides snap and get round corners, whatever is in them (not set: no clip at all), not the controls. */
+.swishy:not([data-swishy]) > :where(:not(.swishy__nav, .swishy__toggle)) {
   scroll-snap-align: var(--swishy-align, start);
+  clip-path: inset(0 round var(--swishy-corners));
 }
 
 /* Responsive per view, in CSS only (no JS, final at first paint), from the row's own width (100cqw). tan(atan2(a, b))
@@ -152,13 +246,14 @@
    to 5, numbered from 1, widths in any order; a step not reached comes out below 0, so max() skips it).
    Shown: as many as fit at --swishy-min-width each, at least 1, at most the wanted count, which keeps its fraction
    (1.25 stays a quarter of a peek). The count is 1 / tan(atan2(min, width)), so a minimum of 0 fits any number (off).
-   The default minimum is 240px, or 960px / per view for 5 and more, so those keep their count on a desktop row.
+   The default minimum is 240px, or 960px / per view for 5 and more, so those keep their count on a desktop row: it
+   applies at -1px, the property's initial value, where tan(atan2(-1px, -1px)) is 1; from 0px up it is 0 or less.
    With steps (--swishy-from-1 set) there is no minimum: the last max() term is then huge, so your steps are exact.
    Browsers without these functions keep a fixed per view (the rule above). */
 @supports (width: mod(1cqw, 1px)) {
   .swishy:not([data-swishy]) > * {
     /* biome-ignore format: a custom property's value is shipped as written, so it has no spaces */
-    --swishy-n: max(var(--swishy-per-view,1),min(var(--swishy-per-view-1,0),tan(atan2(100cqw - var(--swishy-from-1,1e5px),1px))*1e9 + 1e6),min(var(--swishy-per-view-2,0),tan(atan2(100cqw - var(--swishy-from-2,1e5px),1px))*1e9 + 1e6),min(var(--swishy-per-view-3,0),tan(atan2(100cqw - var(--swishy-from-3,1e5px),1px))*1e9 + 1e6),min(var(--swishy-per-view-4,0),tan(atan2(100cqw - var(--swishy-from-4,1e5px),1px))*1e9 + 1e6),min(var(--swishy-per-view-5,0),tan(atan2(100cqw - var(--swishy-from-5,1e5px),1px))*1e9 + 1e6));
+    --swishy-n: max(1,var(--swishy-per-view,1),min(var(--swishy-per-view-1,0),tan(atan2(100cqw - var(--swishy-from-1,1e5px),1px))*1e9 + 1e6),min(var(--swishy-per-view-2,0),tan(atan2(100cqw - var(--swishy-from-2,1e5px),1px))*1e9 + 1e6),min(var(--swishy-per-view-3,0),tan(atan2(100cqw - var(--swishy-from-3,1e5px),1px))*1e9 + 1e6),min(var(--swishy-per-view-4,0),tan(atan2(100cqw - var(--swishy-from-4,1e5px),1px))*1e9 + 1e6),min(var(--swishy-per-view-5,0),tan(atan2(100cqw - var(--swishy-from-5,1e5px),1px))*1e9 + 1e6));
     flex-basis: calc(
       (100% + var(--swishy-gap, 0px)) /
       min(
@@ -170,7 +265,11 @@
             1 /
             tan(
               atan2(
-                var(--swishy-min-width, min(240px, 960px / var(--swishy-n))) +
+                max(
+                  var(--swishy-min-width, -1px),
+                  min(240px, 960px / var(--swishy-n)) *
+                  tan(atan2(var(--swishy-min-width, -1px), -1px))
+                ) +
                 var(--swishy-gap, 0px),
                 100cqw +
                 var(--swishy-gap, 0px)
@@ -179,7 +278,7 @@
             0.499,
             1
           ),
-          tan(atan2(99999px - var(--swishy-from-1, 1e5px), 1px))
+          tan(atan2(1e5px - var(--swishy-from-1, 1e5px), 1px))
         )
       ) -
       var(--swishy-gap, 0px)
@@ -222,6 +321,28 @@
   min-height: 100%;
 }
 
+/* A slide that isn't a photo (data-swishy-extra: a form after the photos) adds nothing to the row's height (contain:
+   size), is stretched to it, and scrolls inside. */
+.swishy > [data-swishy-extra] {
+  overflow-y: auto;
+  contain: size;
+}
+
+/* Thumbnails (data-swishy-for, not a preview that shows one slide at a time): a frame on the current one, drawn over the photo, so a
+   theme's a { position: relative } can't cover it. */
+.swishy[data-swishy-for] > [aria-current] {
+  position: relative;
+}
+
+.swishy[data-swishy-for] > [aria-current]:not(.swishy__slide--active)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--swishy-accent, currentColor);
+  border-radius: var(--swishy-corners);
+  pointer-events: none;
+}
+
 /* Only the buttons in the controls' overlay take clicks. */
 .swishy:not([data-swishy]) > .swishy__nav > * {
   pointer-events: auto;
@@ -240,7 +361,6 @@
   grid-template-rows: 100%;
   flex: 0 0 100%;
   margin-inline-end: calc(-100% - var(--swishy-gap, 0px));
-  scroll-snap-align: none;
   pointer-events: none;
 }
 
@@ -257,9 +377,16 @@
   user-select: none;
 }
 
+/* Reduced motion: no animation. A value on the slide itself wins over a --swishy-speed inherited from the set
+   (including the speed option's inline value), so the duration and the visibility delay are both 0. */
 @media (prefers-reduced-motion: reduce) {
+  .swishy__set--live > :not(.swishy__nav, .swishy__toggle) {
+    --swishy-speed: 0s;
+  }
+
   .swishy:not([data-swishy]) {
     scroll-behavior: auto;
+    transition: none;
   }
 }
 
@@ -272,7 +399,6 @@
   flex: none;
   align-self: end;
   margin: 0 calc(-1 * var(--swishy-size, 44px) - var(--swishy-gap, 0px)) 8px 0;
-  scroll-snap-align: none;
 }
 
 /* Plain HTML with a stacking effect (fade, up, down, or your own): the root is the set, every slide in one grid

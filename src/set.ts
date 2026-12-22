@@ -10,7 +10,7 @@ const LIVE = 'swishy__set--live';
 
 /** A live set: what the root instance calls. */
 export interface Engine {
-  goTo(i: number, back?: boolean): void;
+  goTo(i: number, instant?: boolean): void;
   /** One slide forward, or back; forward stays forward when it wraps. */
   step(back: boolean): void;
   index(): number;
@@ -43,7 +43,7 @@ export const load = (slide: HTMLElement | undefined, low?: boolean): void => {
 };
 
 /**
- * Starts one set at slide 1: marks it live, builds its controls, runs the registered modules and announces it.
+ * Starts one set at slide `start`: marks it live, builds its controls, runs the registered modules and announces it.
  * Does no layout read.
  */
 export const startSet = (
@@ -54,19 +54,19 @@ export const startSet = (
   slides = [...set.querySelectorAll<HTMLElement>(':scope>.swishy__slide')],
 ): Engine => {
   const total = slides.length;
-  let index = 0;
+  let index = o.loop ? wrap(o.start, total) : clamp(o.start, total);
   let leaving: HTMLElement | undefined;
 
   // The effect is a root class, so CSS-only effects need no JS. A name that isn't a valid class fragment
   // ("fade zoom") falls back to slide: classList.add would throw and stop every slider on the page.
-  // Speed is set only when changed, so a --swishy-speed from the site's own CSS keeps working.
+  // Speed is set only when given, so a --swishy-speed from the site's own CSS keeps working.
   const effect = `swishy--${/^[\w-]+$/.test(o.effect) ? o.effect : defaults.effect}`;
-  const speed = o.speed !== defaults.speed;
+  const speed = o.speed >= 0;
   root.classList.add(effect);
   if (speed) set.style.setProperty('--swishy-speed', `${o.speed}ms`);
-  slides[0]?.classList.add(ACTIVE);
+  slides[index]?.classList.add(ACTIVE);
   set.classList.add(LIVE);
-  load(slides[0]);
+  load(slides[index]);
 
   // One AbortController per live set: aborting it removes every listener the set and its modules added.
   const ac = new AbortController();
@@ -137,14 +137,14 @@ export const startSet = (
 
   const step = (back: boolean) => goTo(index + (back ? -1 : 1), back);
   const [nav, sync] = controls(set, total, o, goTo, step, ac.signal) ?? [];
-  sync?.(0);
+  sync?.(index);
   if (total > 1) {
     // ← / → while focus is inside the set, but not while typing in a form field in a slide.
     set.addEventListener(
       'keydown',
       (e) => {
-        // :read-write covers editable inputs, textareas and contenteditable elements.
-        if ((e.target as Element).matches(':read-write,select')) return;
+        // :read-write covers text inputs, textareas and contenteditable elements; `input`, radios and sliders too.
+        if ((e.target as Element).matches(':read-write,select,input')) return;
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') step(e.key === 'ArrowLeft');
       },
       { signal: ac.signal },
@@ -158,6 +158,8 @@ export const startSet = (
     signal: ac.signal,
     index: () => index,
     goTo,
+    // The short way round: from the last slide to the first is forward.
+    show: (i) => goTo(i, wrap(i - index, total) > total / 2),
     load,
     leave,
   };
@@ -194,7 +196,7 @@ export const startSet = (
     );
 
   return {
-    goTo,
+    goTo: (i) => goTo(i),
     step,
     index: () => index,
     pause: (reason, on) => ctx.pause?.(reason, on),

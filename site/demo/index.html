@@ -63,6 +63,16 @@
             <li><a href="#focus">Focus: the centre slide in front</a></li>
             <li><a href="#fade">Fade</a></li>
             <li><a href="#own">Your own effect, CSS only</a></li>
+            <li><a href="#speed">Faster or slower</a></li>
+          </ol>
+        </li>
+        <li>Galleries
+          <ol>
+            <li><a href="#gallery-full">Everything together: a vehicle gallery</a></li>
+            <li><a href="#gallery-thumbs">Thumbnails below, with a counter</a></li>
+            <li><a href="#gallery-previews">The next two photos on the right</a></li>
+            <li><a href="#full-screen">Full screen, on the same photo</a></li>
+            <li><a href="#start">Start on slide 4</a></li>
           </ol>
         </li>
         <li>Autoplay
@@ -441,6 +451,275 @@
   </section>
           </div>
         </article>
+        <article class="demo" id="speed">
+          <h3>Faster or slower</h3>
+          <p>The same slider with <code>data-swishy-speed="250"</code> and <code>data-swishy-speed="1200"</code> (ms). Without it, the browser's own speed. For a whole gallery, set <code>--swishy-speed</code> on the element around it. A finger always swipes at its own speed.</p>
+          <div class="live">
+  <section class="swishy" id="speed-fast" data-swishy-speed="250" style="--swishy-per-view: 2; --swishy-gap: 12px" aria-label="Fast">
+    <div class="photo"><img src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></div>
+    <div class="photo"><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
+    <div class="photo"><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></div>
+    <div class="photo"><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></div>
+    <div class="photo"><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></div>
+    <div class="photo"><img data-src="img/photo-6.svg" width="800" height="600" alt="Sample 6"></div>
+  </section>
+  <br>
+  <section class="swishy" id="speed-slow" data-swishy-speed="1200" style="--swishy-per-view: 2; --swishy-gap: 12px" aria-label="Slow">
+    <div class="photo"><img src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></div>
+    <div class="photo"><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
+    <div class="photo"><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></div>
+    <div class="photo"><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></div>
+    <div class="photo"><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></div>
+    <div class="photo"><img data-src="img/photo-6.svg" width="800" height="600" alt="Sample 6"></div>
+  </section>
+          </div>
+        </article>
+      </section>
+      <section class="demo-group" aria-labelledby="g-gallery">
+        <h2 id="g-gallery">Galleries</h2>
+        <article class="demo" id="gallery-full">
+          <h3>Everything together: a vehicle gallery</h3>
+          <p>One arrow moves it all: the big photo and the thumbnails slide left, the two photos on the right slide up (and back the other way). One gap and one <code>--swishy-corners</code> for every photo.</p>
+          <div class="live">
+  <style>
+    .v-gallery { --gap: 16px; --swishy-corners: 8px; display: grid; gap: var(--gap); }
+    /* The side column is a third, less the gaps, so two 4:3 photos are as tall as the big one; in whole pixels. */
+    .v-main { display: grid; grid-template-columns: minmax(0, 1fr) round((100% - var(--gap) * 7 / 3) / 3, 1px); gap: var(--gap); position: relative; }
+    .v-side { display: grid; gap: var(--gap); align-content: start; cursor: pointer; }
+    .v-thumbs { --swishy-per-view: 6; --swishy-min-width: 64px; --swishy-gap: var(--gap); }
+    .v-count { position: absolute; top: 12px; left: 12px; margin: 0; padding: 6px 12px; border-radius: 8px; background: rgb(0 0 0 / 0.7); color: #fff; }
+  </style>
+  <div class="v-gallery">
+  <div class="v-main">
+  <section class="swishy" id="car-3" data-swishy-dots="false" aria-label="Photos">
+    <div><img src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></div>
+    <div><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
+    <div><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></div>
+    <div><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></div>
+    <div><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></div>
+    <div><img data-src="img/photo-6.svg" width="800" height="600" alt="Sample 6"></div>
+    <div><img data-src="img/photo-7.svg" width="800" height="600" alt="Sample 7"></div>
+    <div><img data-src="img/photo-8.svg" width="800" height="600" alt="Sample 8"></div>
+    <div><img data-src="img/photo-9.svg" width="800" height="600" alt="Sample 9"></div>
+    <div><img data-src="img/photo-10.svg" width="800" height="600" alt="Sample 10"></div>
+  </section>
+  <div class="v-side">
+  <section class="swishy" data-swishy-for="car-3" data-swishy-offset="1" data-swishy-start="1" data-swishy-effect="up" data-swishy-swipe="false" data-swishy-arrows="false" data-swishy-dots="false" aria-label="Next photo">
+    <div><img loading="lazy" src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></div>
+    <div><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
+    <div><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></div>
+    <div><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></div>
+    <div><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></div>
+    <div><img data-src="img/photo-6.svg" width="800" height="600" alt="Sample 6"></div>
+    <div><img data-src="img/photo-7.svg" width="800" height="600" alt="Sample 7"></div>
+    <div><img data-src="img/photo-8.svg" width="800" height="600" alt="Sample 8"></div>
+    <div><img data-src="img/photo-9.svg" width="800" height="600" alt="Sample 9"></div>
+    <div><img data-src="img/photo-10.svg" width="800" height="600" alt="Sample 10"></div>
+  </section>
+  <section class="swishy" data-swishy-for="car-3" data-swishy-offset="2" data-swishy-start="2" data-swishy-effect="up" data-swishy-swipe="false" data-swishy-arrows="false" data-swishy-dots="false" aria-label="The photo after">
+    <div><img loading="lazy" src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></div>
+    <div><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
+    <div><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></div>
+    <div><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></div>
+    <div><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></div>
+    <div><img data-src="img/photo-6.svg" width="800" height="600" alt="Sample 6"></div>
+    <div><img data-src="img/photo-7.svg" width="800" height="600" alt="Sample 7"></div>
+    <div><img data-src="img/photo-8.svg" width="800" height="600" alt="Sample 8"></div>
+    <div><img data-src="img/photo-9.svg" width="800" height="600" alt="Sample 9"></div>
+    <div><img data-src="img/photo-10.svg" width="800" height="600" alt="Sample 10"></div>
+  </section>
+  </div>
+  <p class="v-count" data-swishy-count="car-3" data-swishy-label="{n} of {total}">1 of 10</p>
+  </div>
+  <section class="swishy v-thumbs" data-swishy-for="car-3" data-swishy-loop="false" data-swishy-dots="false" aria-label="Choose a photo">
+    <div><a href="img/photo-1.svg"><img loading="lazy" src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></a></div>
+    <div><a href="img/photo-2.svg"><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></a></div>
+    <div><a href="img/photo-3.svg"><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></a></div>
+    <div><a href="img/photo-4.svg"><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></a></div>
+    <div><a href="img/photo-5.svg"><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></a></div>
+    <div><a href="img/photo-6.svg"><img data-src="img/photo-6.svg" width="800" height="600" alt="Sample 6"></a></div>
+    <div><a href="img/photo-7.svg"><img data-src="img/photo-7.svg" width="800" height="600" alt="Sample 7"></a></div>
+    <div><a href="img/photo-8.svg"><img data-src="img/photo-8.svg" width="800" height="600" alt="Sample 8"></a></div>
+    <div><a href="img/photo-9.svg"><img data-src="img/photo-9.svg" width="800" height="600" alt="Sample 9"></a></div>
+    <div><a href="img/photo-10.svg"><img data-src="img/photo-10.svg" width="800" height="600" alt="Sample 10"></a></div>
+  </section>
+  </div>
+          </div>
+        </article>
+        <article class="demo" id="gallery-thumbs">
+          <h3>Thumbnails below, with a counter</h3>
+          <p>Linked in HTML only: the big slider has an <code>id</code>, and the parts name it. Click thumbnails as fast as you like. Browsing them (drag, arrows) doesn't move the big photo. The last slide is a form: it isn't counted, and typing or dragging inside it never moves the slider.</p>
+          <div class="live">
+  <style>
+    .g-thumbs { --swishy-per-view: 6; --swishy-min-width: 64px; --swishy-gap: 8px; }
+    .g-count { margin: 8px 0; text-align: center; }
+    .g-form { box-sizing: border-box; padding: 16px 48px; background: var(--paper); }
+  </style>
+  <section class="swishy" id="car" data-swishy-dots="false" aria-label="Photos">
+    <div><img src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></div>
+    <div><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
+    <div><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></div>
+    <div><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></div>
+    <div><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></div>
+    <div><img data-src="img/photo-6.svg" width="800" height="600" alt="Sample 6"></div>
+    <div><img data-src="img/photo-7.svg" width="800" height="600" alt="Sample 7"></div>
+    <div><img data-src="img/photo-8.svg" width="800" height="600" alt="Sample 8"></div>
+    <div><img data-src="img/photo-9.svg" width="800" height="600" alt="Sample 9"></div>
+    <div><img data-src="img/photo-10.svg" width="800" height="600" alt="Sample 10"></div>
+    <div class="g-form" data-swishy-extra><form method="dialog"><h3>Ask about this</h3><p><label>Your name <input name="name"></label></p><p><label><input type="radio" name="by" value="mail" checked> Email me</label> <label><input type="radio" name="by" value="phone"> Call me</label></p><button type="submit" class="act">Send</button></form></div>
+  </section>
+  <p class="g-count" data-swishy-count="car" data-swishy-label="{n} of {total}">1 of 10</p>
+  <section class="swishy g-thumbs" data-swishy-for="car" data-swishy-loop="false" data-swishy-dots="false" aria-label="Choose a photo">
+    <div><a href="img/photo-1.svg"><img loading="lazy" src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></a></div>
+    <div><a href="img/photo-2.svg"><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></a></div>
+    <div><a href="img/photo-3.svg"><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></a></div>
+    <div><a href="img/photo-4.svg"><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></a></div>
+    <div><a href="img/photo-5.svg"><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></a></div>
+    <div><a href="img/photo-6.svg"><img data-src="img/photo-6.svg" width="800" height="600" alt="Sample 6"></a></div>
+    <div><a href="img/photo-7.svg"><img data-src="img/photo-7.svg" width="800" height="600" alt="Sample 7"></a></div>
+    <div><a href="img/photo-8.svg"><img data-src="img/photo-8.svg" width="800" height="600" alt="Sample 8"></a></div>
+    <div><a href="img/photo-9.svg"><img data-src="img/photo-9.svg" width="800" height="600" alt="Sample 9"></a></div>
+    <div><a href="img/photo-10.svg"><img data-src="img/photo-10.svg" width="800" height="600" alt="Sample 10"></a></div>
+  </section>
+          </div>
+        </article>
+        <article class="demo" id="gallery-previews">
+          <h3>The next two photos on the right</h3>
+          <p>Instead of thumbnails: two small sliders that stay one and two photos ahead (<code>data-swishy-offset</code>) and slide up or down (<code>data-swishy-effect="up"</code>). Click one to go there. They download only the photos they show.</p>
+          <div class="live">
+  <style>
+    /* The side column is a third, less the gaps, so two 4:3 photos are as tall as the big one. In whole pixels
+       (round), so no line of the next photo shows at the edge. */
+    .p-main { display: grid; grid-template-columns: minmax(0, 1fr) round((100% - 18.67px) / 3, 1px); gap: 8px; }
+    .p-side { display: grid; gap: 8px; align-content: start; cursor: pointer; }
+    .p-count { margin: 8px 0 0; text-align: center; }
+  </style>
+  <div class="p-main">
+  <section class="swishy" id="car-2" data-swishy-dots="false" aria-label="Photos">
+    <div><img src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></div>
+    <div><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
+    <div><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></div>
+    <div><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></div>
+    <div><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></div>
+    <div><img data-src="img/photo-6.svg" width="800" height="600" alt="Sample 6"></div>
+    <div><img data-src="img/photo-7.svg" width="800" height="600" alt="Sample 7"></div>
+    <div><img data-src="img/photo-8.svg" width="800" height="600" alt="Sample 8"></div>
+    <div><img data-src="img/photo-9.svg" width="800" height="600" alt="Sample 9"></div>
+    <div><img data-src="img/photo-10.svg" width="800" height="600" alt="Sample 10"></div>
+  </section>
+  <div class="p-side">
+  <section class="swishy" data-swishy-for="car-2" data-swishy-offset="1" data-swishy-start="1" data-swishy-effect="up" data-swishy-swipe="false" data-swishy-arrows="false" data-swishy-dots="false" aria-label="Next photo">
+    <div><img loading="lazy" src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></div>
+    <div><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
+    <div><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></div>
+    <div><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></div>
+    <div><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></div>
+    <div><img data-src="img/photo-6.svg" width="800" height="600" alt="Sample 6"></div>
+    <div><img data-src="img/photo-7.svg" width="800" height="600" alt="Sample 7"></div>
+    <div><img data-src="img/photo-8.svg" width="800" height="600" alt="Sample 8"></div>
+    <div><img data-src="img/photo-9.svg" width="800" height="600" alt="Sample 9"></div>
+    <div><img data-src="img/photo-10.svg" width="800" height="600" alt="Sample 10"></div>
+  </section>
+  <section class="swishy" data-swishy-for="car-2" data-swishy-offset="2" data-swishy-start="2" data-swishy-effect="up" data-swishy-swipe="false" data-swishy-arrows="false" data-swishy-dots="false" aria-label="The photo after">
+    <div><img loading="lazy" src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></div>
+    <div><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
+    <div><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></div>
+    <div><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></div>
+    <div><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></div>
+    <div><img data-src="img/photo-6.svg" width="800" height="600" alt="Sample 6"></div>
+    <div><img data-src="img/photo-7.svg" width="800" height="600" alt="Sample 7"></div>
+    <div><img data-src="img/photo-8.svg" width="800" height="600" alt="Sample 8"></div>
+    <div><img data-src="img/photo-9.svg" width="800" height="600" alt="Sample 9"></div>
+    <div><img data-src="img/photo-10.svg" width="800" height="600" alt="Sample 10"></div>
+  </section>
+  </div>
+  </div>
+  <p class="p-count" data-swishy-count="car-2" data-swishy-label="{n} of {total}">1 of 10</p>
+          </div>
+        </article>
+        <article class="demo" id="full-screen">
+          <h3>Full screen, on the photo you were looking at</h3>
+          <p>A native dialog with its own slider and thumbnails. Nothing in it downloads until it opens. The arrow keys work wherever the focus is, and the page follows when it closes.</p>
+          <div class="live">
+  <style>
+    .f-page { max-width: 480px; }
+    .f-dialog { width: min(94vw, 900px); }
+    .f-thumbs { --swishy-per-view: 7; --swishy-min-width: 64px; --swishy-gap: 8px; margin: 8px 0; }
+  </style>
+  <section class="swishy f-page" id="f-page" data-swishy-dots="false" aria-label="Photos">
+    <div><img src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></div>
+    <div><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
+    <div><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></div>
+    <div><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></div>
+    <div><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></div>
+    <div><img data-src="img/photo-6.svg" width="800" height="600" alt="Sample 6"></div>
+    <div><img data-src="img/photo-7.svg" width="800" height="600" alt="Sample 7"></div>
+    <div><img data-src="img/photo-8.svg" width="800" height="600" alt="Sample 8"></div>
+    <div><img data-src="img/photo-9.svg" width="800" height="600" alt="Sample 9"></div>
+    <div><img data-src="img/photo-10.svg" width="800" height="600" alt="Sample 10"></div>
+  </section>
+  <p><button type="button" class="act" id="f-open">Full screen</button></p>
+  <dialog class="f-dialog" id="f-dialog">
+    <section class="swishy" id="f-big" data-swishy-dots="false" aria-label="Photos, full screen">
+    <div><img loading="lazy" src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></div>
+    <div><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
+    <div><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></div>
+    <div><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></div>
+    <div><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></div>
+    <div><img data-src="img/photo-6.svg" width="800" height="600" alt="Sample 6"></div>
+    <div><img data-src="img/photo-7.svg" width="800" height="600" alt="Sample 7"></div>
+    <div><img data-src="img/photo-8.svg" width="800" height="600" alt="Sample 8"></div>
+    <div><img data-src="img/photo-9.svg" width="800" height="600" alt="Sample 9"></div>
+    <div><img data-src="img/photo-10.svg" width="800" height="600" alt="Sample 10"></div>
+    </section>
+    <section class="swishy f-thumbs" data-swishy-for="f-big" data-swishy-loop="false" data-swishy-dots="false" aria-label="Choose a photo">
+    <div><a href="img/photo-1.svg"><img loading="lazy" src="img/photo-1.svg" width="800" height="600" alt="Sample 1"></a></div>
+    <div><a href="img/photo-2.svg"><img data-src="img/photo-2.svg" width="800" height="600" alt="Sample 2"></a></div>
+    <div><a href="img/photo-3.svg"><img data-src="img/photo-3.svg" width="800" height="600" alt="Sample 3"></a></div>
+    <div><a href="img/photo-4.svg"><img data-src="img/photo-4.svg" width="800" height="600" alt="Sample 4"></a></div>
+    <div><a href="img/photo-5.svg"><img data-src="img/photo-5.svg" width="800" height="600" alt="Sample 5"></a></div>
+    <div><a href="img/photo-6.svg"><img data-src="img/photo-6.svg" width="800" height="600" alt="Sample 6"></a></div>
+    <div><a href="img/photo-7.svg"><img data-src="img/photo-7.svg" width="800" height="600" alt="Sample 7"></a></div>
+    <div><a href="img/photo-8.svg"><img data-src="img/photo-8.svg" width="800" height="600" alt="Sample 8"></a></div>
+    <div><a href="img/photo-9.svg"><img data-src="img/photo-9.svg" width="800" height="600" alt="Sample 9"></a></div>
+    <div><a href="img/photo-10.svg"><img data-src="img/photo-10.svg" width="800" height="600" alt="Sample 10"></a></div>
+    </section>
+    <form method="dialog"><button type="submit" class="act">Close</button></form>
+  </dialog>
+  <script>
+    const fPage = document.getElementById('f-page');
+    const fBig = document.getElementById('f-big');
+    const fDialog = document.getElementById('f-dialog');
+    document.getElementById('f-open').addEventListener('click', () => {
+      fDialog.showModal();
+      Swishy.swishy(fBig).goTo(Swishy.swishy(fPage).index(), true); // true: at once, no animation
+    });
+    fDialog.addEventListener('close', () => {
+      Swishy.swishy(fPage).goTo(Swishy.swishy(fBig).index(), true);
+    });
+    fDialog.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || e.target.matches('input, select, textarea')) return;
+      if (e.key === 'ArrowRight') Swishy.swishy(fBig).next();
+      if (e.key === 'ArrowLeft') Swishy.swishy(fBig).prev();
+    });
+  </script>
+          </div>
+        </article>
+        <article class="demo" id="start">
+          <h3>Start on slide 4</h3>
+          <p><code>data-swishy-start="3"</code> (0 is the first): it is already there at first paint, and the photos on the way don't download.</p>
+          <div class="live">
+  <style>.s-row { --swishy-per-view: 2; --swishy-gap: 16px; }</style>
+  <section class="swishy s-row" data-swishy-start="3" aria-label="Starts on slide 4">
+    <div class="tile">Slide 1</div>
+    <div class="tile">Slide 2</div>
+    <div class="tile">Slide 3</div>
+    <div class="tile">Slide 4</div>
+    <div class="tile">Slide 5</div>
+    <div class="tile">Slide 6</div>
+  </section>
+          </div>
+        </article>
       </section>
       <section class="demo-group" aria-labelledby="g-autoplay">
         <h2 id="g-autoplay">Autoplay</h2>
@@ -647,7 +926,7 @@
         </article>
         <article class="demo" id="api">
           <h3>The JavaScript API and events</h3>
-          <p>Every slider has <code>next()</code>, <code>prev()</code>, <code>goTo(i)</code>, <code>index()</code> and <code>destroy()</code>. <code>swishy:change</code> fires once per move, after the scroll ends; it is a good place for analytics. The buttons and the log below are part of this page, not the code.</p>
+          <p>Every slider has <code>next()</code>, <code>prev()</code>, <code>goTo(i)</code>, <code>index()</code> and <code>destroy()</code>. Click <code>next()</code> fast: every click counts. <code>swishy:move</code> fires at once, as a move starts; <code>swishy:change</code> once, after the scroll ends, which makes it a good place for analytics. The buttons and the log below are part of this page, not the code.</p>
           <div class="live">
   <style>.api { --swishy-per-view: 2; --swishy-gap: 16px; }</style>
   <section class="swishy api" id="api-row" aria-label="API demo">

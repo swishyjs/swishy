@@ -9,6 +9,9 @@ const DRAG = 'swishy--drag';
 const SEEN = 0.6;
 const ATTRS = ['role', 'aria-roledescription', 'aria-label'];
 
+/** Runs `fn` once the browser has drawn what was just done: two frames. */
+const drawn = (fn: () => void) => requestAnimationFrame(() => requestAnimationFrame(fn));
+
 const rect = (el: Element): DOMRect => el.getBoundingClientRect();
 
 /**
@@ -43,15 +46,24 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
   const source = new Map<Element, number>();
   let before: HTMLElement[] = [];
   const after: HTMLElement[] = [];
-  let index = 0;
+  /** The slide of the last `change` event, and the one the row shows or is moving to (dots, `index()`, `move`). */
+  let index = o.loop ? wrap(o.start, total) : clamp(o.start, total);
+  let shown = index;
   /** The row's width when the loop's copies were last counted: a wider row (resize, rotation) shows more slides. */
   let wide = 0;
   let x0: number | undefined;
   let s0 = 0;
   let dragged = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  /** A move Swishy started is under way: until the row stands still, Next, Prev and autoplay do nothing. */
-  let busy = false;
+  /** Where a move Swishy started is going, until the row stands still: the next click counts on from here. */
+  let aim: Element | undefined;
+  /** When that move started (ms). */
+  let since = 0;
+  /** The slide under way in the site's own time (`--swishy-speed`), and the scroll position where it ends. */
+  let clock: Animation | undefined;
+  let goal = 0;
+  /** Slides in a page, counted when the row last stood still (in the middle of a move fewer are whole). */
+  let page = 1;
 
   const all = () => [...before, ...slides, ...after];
   const real = (el: Element) => source.get(el) ?? slides.indexOf(el as HTMLElement);
@@ -73,20 +85,82 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
     Math.abs(dx) < 1
       ? settle()
       : root.scrollTo({ left: root.scrollLeft + dx, behavior: instant ? 'instant' : 'auto' });
+  /** Ends a timed slide: snapping is on again. `finish`: the browser scrolls the rest, and a user's scroll wins. */
+  const halt = (finish?: boolean) => {
+    if (!clock) return;
+    clock = undefined;
+    root.style.scrollSnapType = '';
+    if (finish) root.scrollTo({ left: goal });
+  };
   /**
-   * Scrolls so `el` starts the view; scroll-snap puts it on its exact snap position (start, centre, peek). The row
-   * is busy until it stands still; if it never scrolls (already there, or an end it can't pass), it is free again
-   * after 150 ms.
+   * Slides to `el`: the browser's own smooth scroll, or with `--swishy-speed` in that time. CSS can't time a scroll,
+   * so then the row is moved here every frame, with snapping off; an Animation without an element does the easing.
    */
-  const show = (el?: Element) => {
-    if (!el) return;
-    busy = true;
+  const slide = (el: Element) => {
+    const css = getComputedStyle(root);
+    const from = root.scrollLeft;
+    const dx = rect(el).left - rect(root).left;
+    halt();
+    const duration = Number.parseFloat(css.transitionDuration) * 1000;
+    if (Math.abs(dx) < 1 || !duration) return to(dx, !!css.getPropertyValue('--swishy-speed'));
+    // Jump there and back before anything is drawn: only the browser knows the exact snap position.
+    const put = (left: number) => root.scrollTo({ left, behavior: 'instant' });
+    put(from + dx);
+    goal = root.scrollLeft;
+    root.style.scrollSnapType = 'none';
+    const mine = new Animation(
+      new KeyframeEffect(null, null, {
+        duration,
+        easing: css.transitionTimingFunction,
+        fill: 'both',
+      }),
+    );
+    clock = mine;
+    mine.play();
+    let last = from;
+    put(from);
+    const frame = () => {
+      if (clock !== mine) return;
+      // Not where it was left: the user scrolls the row (a finger, a trackpad).
+      if (Math.abs(root.scrollLeft - last) > 1) return halt(true);
+      put(from + (goal - from) * (mine.effect?.getComputedTiming().progress ?? 0));
+      last = root.scrollLeft;
+      if (mine.playState !== 'finished') return requestAnimationFrame(frame);
+      halt();
+      settle();
+    };
+    frame();
+  };
+  /**
+   * Scrolls so `el` starts the view; scroll-snap puts it on its exact snap position (start, centre, peek). `aim`
+   * holds until the row stands still; if it never scrolls (already there, or an end it can't pass), 150 ms.
+   * `via`: first jumps there, and slides on to `el` once the browser has drawn the jump (two frames): Firefox drops
+   * a slide that starts sooner, and Chrome lands a jump that cuts off a slide a little beside its place.
+   */
+  const show = (el: Element, via?: Element) => {
+    aim = el;
+    since = performance.now();
     clearTimeout(timer);
     timer = setTimeout(settle, 150);
-    to(rect(el).left - rect(root).left);
+    mark(real(el));
+    if (!via) return slide(el);
+    halt();
+    to(rect(via).left - rect(root).left, true);
+    drawn(() => aim === el && slide(el));
   };
-  /** `--swishy-step`: slides per Next or Prev (0: one page). */
-  const steps = () => +getComputedStyle(root).getPropertyValue('--swishy-step');
+  /** The slide shown changed, or a move to it starts: the dot and the `move` event follow at once, not at the end. */
+  const mark = (i: number) => {
+    if (i === shown) return;
+    shown = i;
+    sync?.(i);
+    ends();
+    emit(root, 'move', { set: root, index: i, total });
+  };
+  /** `--swishy-step`: slides per Next or Prev. 0 (one page) for anything that isn't a whole number from 1. */
+  const steps = () => {
+    const n = +getComputedStyle(root).getPropertyValue('--swishy-step');
+    return n > 0 && n % 1 === 0 ? n : 0;
+  };
 
   const region = !root.hasAttribute('role');
   if (region) root.setAttribute('role', 'region');
@@ -97,10 +171,14 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
         slide.setAttribute(ATTRS[k] as string, v);
   }
 
-  /** A copy of slide i: hidden from screen readers and the keyboard, no ids (they must stay unique). */
+  /**
+   * A copy of slide i: hidden from screen readers and the keyboard. No ids (they must stay unique) and no names, or
+   * a form around the slider would send its fields twice and a copied radio button would uncheck the real one.
+   */
   const copy = (i: number): HTMLElement => {
     const c = slides[i]?.cloneNode(true) as HTMLElement;
-    for (const el of [c, ...c.querySelectorAll('[id]')]) el.removeAttribute('id');
+    for (const el of [c, ...c.querySelectorAll('[id],[name]')])
+      for (const name of ['id', 'name']) el.removeAttribute(name);
     c.setAttribute('aria-hidden', 'true');
     c.inert = true;
     c.classList.add('swishy__copy');
@@ -132,7 +210,7 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
       grow(Math.max(view(true).length, steps()));
     }
     // Never while a move is under way: inserting before the first slide needs an instant scroll, which would stop it.
-    if (end || busy || before.length >= after.length) return;
+    if (end || aim || clock || before.length >= after.length) return;
     const k = total - after.length;
     const x = rect(first).left;
     const more = slides.slice(k, total - before.length).map((_, i) => copy(k + i));
@@ -142,61 +220,72 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
     to(rect(first).left - x, true);
   };
 
-  /** Goes to position `p` in all() (copies included); scrolling stops at the ends by itself. */
-  const go = (p: number) => {
+  /**
+   * One page (the whole slides in view) forward or back, or `--swishy-step` slides. A click during a move is never
+   * ignored: it counts on from where that move is going, and the row carries on from where it is. When the row is
+   * over a page behind the clicks, or the next page is past the loop's copies, it first catches up at once (in
+   * the clicks' direction, to a slide that looks the same), so it never runs long after the last click.
+   */
+  const step = (back: boolean) => {
+    ensure();
+    const v = view();
+    if (!aim) page = v.length || 1;
+    const by = steps() || page;
     const list = all();
-    show(list[clamp(p, list.length)]);
+    const l = rect(root).left;
+    const off = (el?: Element) => Math.abs(rect(el as Element).left - l);
+    // From where the move under way is going, or the first whole slide in view, or (mid-swipe) the nearest one.
+    let at = list.indexOf((aim ?? v[0]) as HTMLElement);
+    if (at < 0) at = list.reduce((a, el, i) => (off(el) < off(list[a]) ? i : a), 0);
+    let via: Element | undefined;
+    if (aim) {
+      const p = at - before.length;
+      const twin = before.length && (back ? p < 0 : p >= total) ? at + (back ? total : -total) : at;
+      if (twin !== at || off(list[at]) > root.clientWidth * 1.5) via = list[twin];
+      at = twin;
+    }
+    const p = at + (back ? -by : by);
+    // From the last slides, the next page can reach past the copies made so far: make the ones it shows.
+    if (after.length && !back) grow(p + page - before.length - total);
+    // Without loop it stops at the ends.
+    show(all()[clamp(p, all().length)] as Element, via);
   };
 
   /**
-   * One page (the whole slides in view) forward or back, or `--swishy-step` slides. Ignored while a move is under
-   * way, like Slick: fast clicks never queue up, aim from a slide the row is passing, or go back.
+   * Goes to slide i. From over a page and a half away it jumps next to it and slides in, so the slides between never
+   * load. `instant`: only the jump.
    */
-  const step = (back: boolean) => {
-    if (busy) return;
+  const goTo = (i: number, instant?: boolean) => {
     ensure();
-    const v = view();
-    const by = steps() || v.length || 1;
+    if (!aim) page = view().length || 1;
+    const p = before.length + (o.loop ? wrap(i, total) : clamp(i, total));
     const list = all();
-    const l = rect(root).left;
-    // From the first whole slide in view, or (mid-swipe, none whole) the one nearest the row's start.
-    const at = v[0]
-      ? list.indexOf(v[0])
-      : list.reduce(
-          (a, el, i) => (Math.abs(rect(el).left - l) < Math.abs(rect(list[a] as Element).left - l) ? i : a),
-          0,
-        );
-    const p = at + (back ? -by : by);
-    // From the last slides, the next page can reach past the copies made so far: make the ones it shows.
-    if (after.length && !back) grow(p + v.length - before.length - total);
-    go(p);
-  };
-
-  const goTo = (i: number) => {
-    ensure();
-    go(before.length + (o.loop ? wrap(i, total) : clamp(i, total)));
+    const el = list[p] as Element;
+    const dx = rect(el).left - rect(root).left;
+    const far = Math.abs(dx) > root.clientWidth * 1.5;
+    show(el, instant ? el : far ? list[p - Math.sign(dx)] : undefined);
   };
 
   // The same arrows and dots as banners. The nav is the row's first child, a sticky overlay of the visible part
   // (base.css), so it adds no width and moves no card.
   const [nav, sync] = controls(root, total, o, goTo, step, signal) ?? [];
   const [prev, next] = nav ? [...nav.querySelectorAll<HTMLButtonElement>('.swishy__arrow')] : [];
-  sync?.(0);
+  sync?.(index);
 
   // Live, while scrolling: the current dot, and without loop the arrow at each end; "everything fits" hides the
   // controls (no copies are made then).
+  const ends = () => {
+    if (!prev || !next || o.loop) return;
+    prev.disabled = seen(first);
+    next.disabled = seen(slides[total - 1] as HTMLElement);
+  };
   const rows = new IntersectionObserver(
     (entries) => {
       for (const e of entries) ratio.set(e.target, e.intersectionRatio);
-      const a = seen(first);
-      const b = seen(slides[total - 1] as HTMLElement);
       const current = all().find(seen);
-      root.classList.toggle(STATIC, !after.length && a && b);
-      if (current) sync?.(real(current));
-      if (prev && next && !o.loop) {
-        prev.disabled = a;
-        next.disabled = b;
-      }
+      root.classList.toggle(STATIC, !after.length && seen(first) && seen(slides[total - 1] as HTMLElement));
+      if (current && !aim) mark(real(current));
+      ends();
     },
     { root, threshold: [0, SEEN] },
   );
@@ -207,8 +296,9 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
   let ready = document.readyState === 'complete';
   const later = new Set<number>();
   const flush = () => {
-    if (ready) for (const i of later) load(slides[i], true);
-    if (ready) later.clear();
+    if (!ready) return;
+    for (const i of later) load(slides[i], true);
+    later.clear();
   };
   const near = new IntersectionObserver(
     (entries) => {
@@ -226,7 +316,8 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
             ensure();
           continue;
         }
-        if (!e.isIntersecting) continue;
+        // A slide that only touches the row's edge (no gap) counts as intersecting: it isn't on screen yet.
+        if (e.intersectionRatio < 0.01) continue;
         const i = real(e.target);
         load(e.target as HTMLElement);
         near.unobserve(e.target);
@@ -234,7 +325,7 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
       }
       flush();
     },
-    { rootMargin: '200px 0px' },
+    { rootMargin: '200px 0px', threshold: [0, 0.01] },
   );
   for (const slide of slides) near.observe(slide);
   if (!ready)
@@ -253,11 +344,11 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
   // the end event of an earlier instant jump (making the copies) can arrive while a smooth scroll is under way.
   const settle = (): void => {
     const x = root.scrollLeft;
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        if (!signal.aborted && x0 === undefined && Math.abs(root.scrollLeft - x) < 1) still();
-      }),
-    );
+    const t = aim;
+    drawn(() => {
+      if (!signal.aborted && !clock && x0 === undefined && aim === t && Math.abs(root.scrollLeft - x) < 1)
+        still();
+    });
   };
   const still = (): void => {
     if (after.length) {
@@ -274,9 +365,12 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
     index = now ? real(now) : index;
     if (index !== was) emit(root, 'change', { set: root, index, prev: was, total });
     ctx.pause?.(MOVING, false);
-    busy = false;
+    aim = undefined;
+    mark(index);
   };
-  if ('onscrollend' in root) on('scrollend', settle);
+  // An end this soon after a move starts belongs to the jump before it (a catch-up, the copies being made); if the
+  // move really is over, the timer below sees it.
+  if ('onscrollend' in root) on('scrollend', (e) => e.timeStamp - since > 150 && settle());
   // Also 150 ms without a scroll event: older Safari has no scrollend, and an end event that comes before the last
   // scroll event must not leave autoplay paused.
   on('scroll', () => {
@@ -288,12 +382,18 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
     timer = setTimeout(settle, 150);
   });
 
+  // The user's own scroll takes over a move: the next click counts from what shows then.
+  on('wheel', () => {
+    aim = undefined;
+  });
+
   if (total > 1) {
     // ← / → while focus is inside the row, but not while typing in a form field in a slide.
     on<KeyboardEvent>(
       'keydown',
       (e) => {
-        if ((e.target as Element).matches(':read-write,select') || !/^Arrow(Left|Right)$/.test(e.key)) return;
+        if ((e.target as Element).matches(':read-write,select,input') || !/^Arrow(Left|Right)$/.test(e.key))
+          return;
         e.preventDefault();
         step(e.key === 'ArrowLeft');
       },
@@ -306,9 +406,12 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
     const move = (e: PointerEvent) => {
       const dx = e.clientX - (x0 ?? 0);
       if (!dragged && Math.abs(dx) < 6) return;
-      if (!dragged) root.setPointerCapture(e.pointerId);
+      if (!dragged) {
+        root.setPointerCapture(e.pointerId);
+        root.classList.add(DRAG);
+        halt();
+      }
       dragged = true;
-      root.classList.add(DRAG);
       root.scrollLeft = s0 - dx;
     };
     const end = (e: PointerEvent) => {
@@ -327,13 +430,16 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
       const at = list.map((el) => rect(el).left - l);
       let k = at.findIndex((x) => x > 2);
       if (k < 0) k = list.length - 1;
-      show(list[dx < -40 ? k : dx > 40 || -(at[k - 1] ?? 0) < (at[k] ?? 0) ? k - 1 : k]);
+      // (With peek and no loop, the first card itself starts right of the edge: nothing before it.)
+      if (k && (dx > 40 || (dx >= -40 && -(at[k - 1] ?? 0) < (at[k] ?? 0)))) k--;
+      show(list[k] as Element);
     };
     on<PointerEvent>('pointerdown', (e) => {
       ensure();
       dragged = false;
-      if (!o.swipe || e.pointerType !== 'mouse' || e.button || (e.target as Element).closest('.swishy__nav'))
-        return;
+      if ((e.target as Element).closest('.swishy__nav,input,select,textarea,[contenteditable]')) return;
+      aim = undefined;
+      if (!o.swipe || e.pointerType !== 'mouse' || e.button) return;
       x0 = e.clientX;
       s0 = root.scrollLeft;
       root.addEventListener('pointermove', move as EventListener, { signal });
@@ -361,11 +467,18 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
     slides,
     options: o,
     signal,
-    index: () => index,
+    index: () => shown,
     goTo: () => (o.loop || root.scrollLeft + root.clientWidth < root.scrollWidth - 1 ? step(false) : goTo(0)),
+    show: goTo,
     load,
     leave() {},
   };
+  if (o.speed >= 0) root.style.setProperty('--swishy-speed', `${o.speed}ms`);
+  // `start`: already there at first paint (one layout read, only then).
+  if (index) {
+    goTo(index, true);
+    index = real(view()[0] ?? first);
+  }
   for (const m of modules) if (!m.row) m(ctx);
   near.observe(root);
   emit(root, 'init', { set: root, total });
@@ -373,10 +486,12 @@ const start = (root: HTMLElement, o: Options, modules: Module[]): Engine => {
   return {
     goTo,
     step,
-    index: () => index,
+    index: () => shown,
     pause: (reason, on) => ctx.pause?.(reason, on),
     stop() {
       ac.abort();
+      halt();
+      if (o.speed >= 0) root.style.removeProperty('--swishy-speed');
       clearTimeout(timer);
       rows.disconnect();
       near.disconnect();

@@ -95,8 +95,8 @@ const ROCKIES = [
 ];
 const KINDS = {
   wide: (n, i) =>
-    `<div><img ${i ? 'data-src' : 'src'}="${IMG}/wide-${n}.svg" width="1200" height="600" alt="Slide ${n}"></div>`,
-  // There are 10 photos: 11 and 12 show photos 1 and 2 again.
+    `<div><img ${i ? 'data-src' : 'src'}="${IMG}/wide-${((n - 1) % 12) + 1}.svg" width="1200" height="600" alt="Slide ${n}"></div>`,
+  // There are 10 photos (and 12 wide images and cards): after them the first ones show again.
   photos: (n, i) =>
     `<div><img ${i ? 'data-src' : 'src'}="${IMG}/photo-${((n - 1) % 10) + 1}.svg" width="800" height="600" alt="Sample ${n}"></div>`,
   // Photos of the Canadian Rockies at different aspect ratios: the first sets the row's height, the others fill it.
@@ -105,14 +105,79 @@ const KINDS = {
     return `<div><img ${i ? 'data-src' : 'src'}="img/rockies-${name}.webp" width="${w}" height="${h}" alt="${alt}"></div>`;
   },
   cards: (n, i) =>
-    `<article class="card"><img ${i ? 'data-src' : 'src'}="${IMG}/card-${n}.svg" width="600" height="400" alt=""><h3>Card ${n}</h3><p>Any HTML: an image, a title, text.</p></article>`,
+    `<article class="card"><img ${i ? 'data-src' : 'src'}="${IMG}/card-${((n - 1) % 12) + 1}.svg" width="600" height="400" alt=""><h3>Card ${n}</h3><p>Any HTML: an image, a title, text.</p></article>`,
   text: (n) => `<div class="tile">Slide ${n}</div>`,
 };
 const slidesHtml = (kind, count) =>
   `${Array.from({ length: count }, (_, i) => `\n  ${KINDS[kind](i + 1, i)}`).join('')}\n`;
+// ---------------------------------------------------------------- the gallery parts, linked to the slider by its id
+const ID = 'photos';
+const FORM = `
+  <div class="pg-form" data-swishy-extra><form method="dialog"><h3>Ask about this</h3><p><label>Your name <input name="name"></label></p><p><label><input type="radio" name="by" value="mail" checked> Email me</label> <label><input type="radio" name="by" value="phone"> Call me</label></p><button type="submit">Send</button></form></div>`;
+const PARTS = {
+  counter: '[data-swishy-count]',
+  form: '[data-swishy-extra]',
+};
+/** The same slides, small, each in a link (so the keyboard reaches them); the form has none. */
+const smallHtml = (el, link) =>
+  `${[...el.children]
+    .filter((s) => !s.matches('style,[data-swishy-extra]'))
+    .map((s, i) => {
+      const img = s.querySelector('img');
+      const src = img?.getAttribute('src') ?? img?.dataset.src;
+      const pic = `<img ${i ? 'data-src' : 'loading="lazy" src'}="${src}" width="${img?.getAttribute('width')}" height="${img?.getAttribute('height')}" alt="Photo ${i + 1}">`;
+      if (!img) return `\n  <div class="tile">${i + 1}</div>`;
+      return `\n  <div>${link ? `<a href="${src}">${pic}</a>` : pic}</div>`;
+    })
+    .join('')}\n`;
+const THUMBS = '[data-swishy-for]:not([data-swishy-offset])';
+/** Adds, removes or refreshes the gallery parts `on` asks for, and gives the slider the id they link to. */
+const writeParts = (f, el, on, perView) => {
+  // The photos on the right sit in a grid with the slider: take the slider out of it first.
+  el.closest('.gallery')?.replaceWith(el);
+  for (const old of f.querySelectorAll(`[data-swishy-for],${PARTS.counter}`)) old.remove();
+  el.querySelector(PARTS.form)?.remove();
+  while (f.lastChild?.nodeType === 3) f.lastChild.remove();
+  const linked = on.strip || on.counter;
+  const gap = on.partGap === '' || on.partGap === undefined ? 8 : num(on.partGap, 8);
+  // Corners, speed and easing are set on the slider: its small photos get the same.
+  const { swishySpeed } = el.dataset;
+  const same = ['corners', 'speed', 'ease']
+    .map((k) => [
+      `--swishy-${k}`,
+      k === 'speed' && swishySpeed ? `${swishySpeed}ms` : el.style.getPropertyValue(`--swishy-${k}`).trim(),
+    ])
+    .filter(([, v]) => v)
+    .map((x) => x.join(': '))
+    .join('; ');
+  if (linked) el.id ||= ID;
+  else if (el.id === ID) el.removeAttribute('id');
+  const add = (html) => f.append('\n', safeHtml(html, INERT).nodes);
+  if (on.counter)
+    add(`<p class="pg-count" data-swishy-count="${el.id}" data-swishy-label="{n} of {total}"></p>`);
+  if (on.strip === 'below' || on.strip === 'both')
+    add(
+      `<section class="swishy" data-swishy-for="${el.id}" data-swishy-loop="false" data-swishy-dots="false" style="--swishy-per-view: ${perView || 6}; --swishy-min-width: 60px; --swishy-gap: ${gap}px; margin-top: ${gap}px${same && `; ${same}`}" aria-label="Choose a slide">${smallHtml(el, true)}</section>`,
+    );
+  if (on.strip === 'right' || on.strip === 'both') {
+    const img = el.querySelector('img');
+    const ratio = img ? img.getAttribute('width') / img.getAttribute('height') : 1.5;
+    const ahead = (n, label) =>
+      `<section class="swishy" data-swishy-for="${el.id}" data-swishy-offset="${n}" data-swishy-start="${n}" data-swishy-effect="${el.dataset.swishyEffect === 'fade' ? 'fade' : 'up'}" data-swishy-swipe="false" data-swishy-arrows="false" data-swishy-dots="false"${same && ` style="${same}"`} aria-label="${label}">${smallHtml(el)}</section>`;
+    // A third of the width, less the gaps: two photos are as tall as the big one.
+    const grid = safeHtml(
+      `<div class="gallery" style="display: grid; grid-template-columns: minmax(0, 1fr) round((100% - ${Math.round(gap + gap * ratio)}px) / 3, 1px); gap: ${gap}px">\n<div style="display: grid; gap: ${gap}px; align-content: start; cursor: pointer">\n${ahead(1, 'Next slide')}\n${ahead(2, 'The slide after')}\n</div>\n</div>`,
+      INERT,
+    ).nodes.firstElementChild;
+    el.replaceWith(grid);
+    grid.prepend('\n', el);
+  }
+  while (el.lastChild?.nodeType === 3) el.lastChild.remove();
+  el.append(on.form ? safeHtml(`${FORM}\n`, INERT).nodes : '\n');
+};
 const START = `<section class="swishy" aria-label="Playground">${slidesHtml('wide', 8)}</section>`;
 const kindOf = (el) => {
-  const first = [...el.children].find((c) => c.tagName !== 'STYLE');
+  const first = [...el.children].find((c) => !c.matches('style,[data-swishy-extra]'));
   const src =
     first?.querySelector('img')?.getAttribute('src') ?? first?.querySelector('img')?.dataset.src ?? '';
   if (first?.classList.contains('card')) return 'cards';
@@ -126,8 +191,8 @@ const kindOf = (el) => {
 // ---------------------------------------------------------------- the controls
 const STACKED = (s) => !['slide', 'focus'].includes(s.effect);
 const WHY = {
-  scroll: 'Fade and your own effects show one slide at a time.',
-  stack: 'Slide and Focus move at the browser’s own scroll speed.',
+  scroll: 'Fade, Up and your own effects show one slide at a time.',
+  speed: 'Slide and Focus: set a speed first.',
   focus: 'Only with the Focus effect.',
   one: 'Focus shows one slide in the centre: change its size with Peek.',
   autoplay: 'Only with autoplay on.',
@@ -138,6 +203,8 @@ const WHY = {
   steps: 'Your own steps are exact: no minimum width.',
   images: 'Only for slides that are just an image: try Mixed aspect ratios.',
   natural: 'Each image keeps its own aspect ratio: nothing is cropped.',
+  thumbs: 'Only with thumbnails below.',
+  strip: 'Only with small photos on.',
 };
 const navOff = (s) => !s.arrows && !s.autoplay && 'arrows';
 const first = (sel) => (el) => el.querySelector(sel);
@@ -162,12 +229,12 @@ const PANEL = [
           ['text', 'Text'],
         ],
       },
-      { k: 'count', type: 'range', label: 'How many', content: true, min: 1, max: 12 },
+      { k: 'count', type: 'range', label: 'How many', content: true, min: 1, max: 36 },
     ],
   ],
   [
     'Effect',
-    'Slide and Focus scroll natively; Fade and your own effects show one slide at a time.',
+    'Slide and Focus scroll natively; Fade, Up and your own effects show one slide at a time.',
     [
       {
         k: 'effect',
@@ -179,6 +246,7 @@ const PANEL = [
           ['slide', 'Slide'],
           ['focus', 'Focus'],
           ['fade', 'Fade'],
+          ['up', 'Up'],
           ['zoom', 'Zoom*'],
         ],
         note: '* your own effect: one CSS rule in the HTML, no JavaScript',
@@ -249,6 +317,17 @@ const PANEL = [
         def: '',
         now: (el) => Math.round(num(getComputedStyle(el).paddingLeft, 0)),
         off: (s) => STACKED(s) && 'scroll',
+      },
+      {
+        k: 'corners',
+        v: '--swishy-corners',
+        label: 'Round corners of the slides (small photos too)',
+        type: 'range',
+        unit: 'px',
+        min: 0,
+        max: 48,
+        def: '',
+        now: () => 0,
       },
       {
         k: 'align',
@@ -326,6 +405,16 @@ const PANEL = [
         def: true,
       },
       {
+        k: 'start',
+        a: 'data-swishy-start',
+        label: 'Start on slide (0 is the first)',
+        type: 'range',
+        min: 0,
+        max: 35,
+        def: '',
+        now: () => 0,
+      },
+      {
         k: 'swipe',
         a: 'data-swishy-swipe',
         label: (s) => (STACKED(s) ? 'Swipe and mouse drag' : 'Mouse drag'),
@@ -346,6 +435,51 @@ const PANEL = [
           ['3', '3'],
         ],
       },
+    ],
+  ],
+  [
+    'Gallery',
+    'Parts that follow the slider, linked in HTML only: the slider gets an id, and each part names it. They work with every effect.',
+    [
+      {
+        k: 'strip',
+        part: true,
+        type: 'seg',
+        def: '',
+        label: 'Small photos (click one to go there)',
+        opts: [
+          ['', 'Off'],
+          ['below', 'Thumbnails below'],
+          ['right', 'Next two on the right'],
+          ['both', 'Both'],
+        ],
+        note: 'One arrow moves it all: thumbnails slide along, the photos on the right slide up (they fade with the Fade effect).',
+      },
+      {
+        k: 'partGap',
+        part: true,
+        type: 'range',
+        unit: 'px',
+        min: 0,
+        max: 48,
+        def: '',
+        label: 'Gap between the photos',
+        now: () => 8,
+        off: (s) => !s.strip && 'strip',
+      },
+      {
+        k: 'thumbsView',
+        part: true,
+        type: 'range',
+        min: 3,
+        max: 12,
+        def: '',
+        label: 'Thumbnails in view',
+        now: () => 6,
+        off: (s) => !/below|both/.test(s.strip) && 'thumbs',
+      },
+      { k: 'counter', part: true, type: 'bool', def: false, label: 'Counter (“3 of 8”)' },
+      { k: 'form', part: true, type: 'bool', def: false, label: 'A form as the last slide (not counted)' },
     ],
   ],
   [
@@ -377,7 +511,7 @@ const PANEL = [
   ],
   [
     'Animation',
-    'For Fade and your own effects.',
+    'For every effect, the small photos too. With no speed set, Slide and Focus move at the browser’s own speed. A finger always scrolls at its own.',
     [
       {
         k: 'speed',
@@ -389,8 +523,8 @@ const PANEL = [
         max: 2000,
         step: 100,
         def: '',
-        now: () => 500,
-        off: (s) => !STACKED(s) && 'stack',
+        // A row with no speed: the browser decides, so no number is shown.
+        now: (el) => (el.matches('.swishy__set--live') ? 500 : undefined),
       },
       {
         k: 'ease',
@@ -398,7 +532,7 @@ const PANEL = [
         label: 'Easing',
         type: 'seg',
         def: '',
-        off: (s) => !STACKED(s) && 'stack',
+        off: (s) => !STACKED(s) && !s.speed && 'speed',
         opts: [
           ['', 'ease'],
           ['linear', 'linear'],
@@ -712,11 +846,11 @@ const PANEL = [
 ];
 const CONTROLS = PANEL.flatMap(([, , list]) => list);
 
-/** Every control's value, read from the slider element in the HTML box. */
-const readAll = (el) => {
+/** Every control's value, read from the HTML box: `f` is all of it, `el` its slider. */
+const readAll = (el, f) => {
   const s = {};
   for (const c of CONTROLS) {
-    if (c.content) continue;
+    if (c.content || c.part) continue;
     if (c.type === 'steps') {
       s[c.k] = readSteps(el);
       continue;
@@ -726,7 +860,14 @@ const readAll = (el) => {
   }
   s.autoplay = s.autoplay && s.autoplay !== '0' ? s.autoplay : '';
   s.kind = kindOf(el);
-  s.count = String([...el.children].filter((c) => c.tagName !== 'STYLE').length);
+  s.count = String([...el.children].filter((c) => !c.matches('style,[data-swishy-extra]')).length);
+  for (const [k, sel] of Object.entries(PARTS)) s[k] = !!f.querySelector(sel);
+  const side = f.querySelector('[data-swishy-offset]');
+  const below = f.querySelector(THUMBS);
+  s.strip = side && below ? 'both' : side ? 'right' : below ? 'below' : '';
+  s.partGap =
+    below?.style.getPropertyValue('--swishy-gap').trim() || side?.closest('.gallery')?.style.columnGap || '';
+  s.thumbsView = f.querySelector(THUMBS)?.style.getPropertyValue('--swishy-per-view').trim() ?? '';
   return s;
 };
 
@@ -798,6 +939,80 @@ const log = (kind, text) => {
   while (logEl.childElementCount > 60) logEl.lastElementChild.remove();
 };
 
+// ---------------------------------------------------------------- values that can't work
+const LENGTHS =
+  'gap peek min-width max-height size arrow-w arrow-h icon dot dots-space radius corners focus-blur from-1 from-2 from-3 from-4 from-5';
+const NUMBERS = 'per-view per-view-1 per-view-2 per-view-3 per-view-4 per-view-5 focus-scale focus-fade';
+const COLORS = 'bg bg-hover color dots-color dots-bg accent dot-hover focus';
+const OTHERS = 'step align fit height speed ease arrow-y ratio';
+const is = (list, name) => list.split(' ').includes(name);
+/** Why a --swishy-* value can't work, or '' when it can (a var() is only known on the page). */
+const wrongValue = (name, value) => {
+  if (value.includes('var(')) return '';
+  const number = /^-?[\d.]+$/.test(value) || /^calc\(/.test(value);
+  if (is(LENGTHS, name))
+    return CSS.supports('border-top-left-radius', value) || (name === 'max-height' && value === 'none')
+      ? ''
+      : number
+        ? `needs a unit: ${value}px`
+        : 'is not a size, such as 16px';
+  if (is(NUMBERS, name))
+    return (number && +value !== 0 && !(+value < 0)) ||
+      (name === 'per-view' && value === 'auto') ||
+      (name.startsWith('focus') && number)
+      ? ''
+      : 'is not a number, such as 3';
+  if (is(COLORS, name)) return CSS.supports('background', value) ? '' : 'is not a colour';
+  if (name === 'step') return /^\d+$/.test(value) ? '' : 'is not a whole number, such as 1';
+  if (name === 'arrow-y') return CSS.supports('top', value) && value !== '0' ? '' : 'needs a unit: 50%';
+  if (name === 'align') return CSS.supports('scroll-snap-align', value) ? '' : 'is start, center or end';
+  return is(OTHERS, name) ? '' : 'is not a Swishy property: check the spelling';
+};
+const NUMBER_OPTIONS = 'speed autoplay preload start';
+const BOOL_OPTIONS = 'loop arrows dots swipe stop-on-focus';
+const TEXT_OPTIONS =
+  'effect height media for offset count extra label label-prev label-next label-play label-pause label-slide label-dot';
+const wrongOption = (name, value) => {
+  if (is(BOOL_OPTIONS, name)) return /^(true|false)$/.test(value) ? '' : 'is true or false';
+  if (is(NUMBER_OPTIONS, name) || name === 'offset')
+    return value.trim() && !Number.isNaN(+value) ? '' : 'is not a number';
+  if (name === 'for' || name === 'count')
+    return parse(box.value).querySelector(`[id="${CSS.escape(value)}"]`)
+      ? ''
+      : 'finds no element with that id';
+  return is(TEXT_OPTIONS, name) ? '' : 'is not a Swishy option: check the spelling';
+};
+const nodesOf = (html) => safeHtml(html, INERT).nodes;
+const warn = document.getElementById('warn');
+/** Lists every --swishy-* value and data-swishy-* option in the HTML that can't work. Swishy skips them. */
+function check(f) {
+  const found = new Set();
+  const css = (text) => {
+    for (const [, name, value] of text.matchAll(/--swishy-([\w-]+)\s*:\s*([^;}]*)/g)) {
+      const why = wrongValue(name, value.trim());
+      if (why) found.add(`--swishy-${name}: ${value.trim()} ${why}`);
+    }
+  };
+  for (const st of f.querySelectorAll('style')) css(st.textContent.replace(/\/\*[\s\S]*?\*\//g, ''));
+  for (const el of f.querySelectorAll('*')) {
+    css(el.getAttribute('style') ?? '');
+    for (const { name, value } of el.attributes) {
+      const option = /^data-swishy-(.+)/.exec(name)?.[1];
+      const why = option && wrongOption(option, value);
+      if (why) found.add(`${name}="${value}" ${why}`);
+    }
+  }
+  warn.hidden = !found.size;
+  warn.replaceChildren(
+    ...(found.size
+      ? [
+          make('strong', {}, 'Not used (the slider keeps its default):'),
+          make('ul', {}, ...[...found].map((t) => make('li', {}, t))),
+        ]
+      : []),
+  );
+}
+
 /** Destroys the slider, puts the HTML from the box in, and starts Swishy on it (timed). */
 function rebuild() {
   clearTimeout(timer);
@@ -813,6 +1028,7 @@ function rebuild() {
       skipped.length ? ` Left out: ${skipped.join(', ')}.` : ''
     }`;
     msg.classList.toggle('bad', !n);
+    check(nodesOf(box.value));
   } catch (e) {
     msg.textContent = `Error: ${e.message}`;
     msg.classList.add('bad');
@@ -830,11 +1046,16 @@ function change(c, value, now = true) {
   const el = target(f);
   if (!el) return;
   if (c.k === 'kind' || c.k === 'count') {
-    const s = readAll(el);
+    const s = readAll(el, f);
     const kind = c.k === 'kind' ? value : s.kind || 'wide';
     const count = c.k === 'count' ? +value : +s.count || 8;
     el.replaceChildren(safeHtml(slidesHtml(kind, count), INERT).nodes);
+    writeParts(f, el, s, s.thumbsView);
     log('option', `slides: ${count} × ${kind}`);
+  } else if (c.part) {
+    const s = { ...readAll(el, f), [c.k]: value };
+    writeParts(f, el, s, s.thumbsView);
+    log('option', `${c.k}: ${value === '' ? 'default' : value}`);
   } else if (c.type === 'steps') {
     writeOne(el, c, value);
     const steps = readSteps(el);
@@ -844,6 +1065,11 @@ function change(c, value, now = true) {
     );
   } else {
     writeOne(el, c, value);
+    // The small photos follow the slider's corners, effect, speed and easing.
+    if (['corners', 'effect', 'speed', 'ease'].includes(c.k)) {
+      const s = readAll(el, f);
+      if (s.strip) writeParts(f, el, s, s.thumbsView);
+    }
     // Arrow width and height override the button size for the arrows, so a new button size clears them: every
     // button follows it again, and the arrow controls show the size the arrows now have.
     if (c.k === 'size') for (const k of ['arrowW', 'arrowH']) if (views[k]) writeOne(el, views[k].c, '');
@@ -1068,10 +1294,12 @@ for (const [title, about, list] of PANEL) {
 
 /** Shows the HTML box's values in the controls, and greys out what can't apply (with the reason). */
 function refresh() {
-  const el = target(parse(box.value));
+  const f = parse(box.value);
+  const el = target(f);
   const now = live.querySelector('.swishy');
   if (!el) return;
-  const s = readAll(el);
+  const s = readAll(el, f);
+  views.start.input.querySelector('input').max = Math.max(0, +s.count - 1);
   for (const { c, row, name, input, show, why } of Object.values(views)) {
     name.textContent = typeof c.label === 'function' ? c.label(s) : c.label;
     show(s[c.k], now ? c.now?.(now) : undefined);
@@ -1248,17 +1476,21 @@ function perf() {
 }
 setInterval(() => document.visibilityState === 'visible' && perf(), 500);
 
-for (const type of ['init', 'change', 'play', 'pause', 'destroy'])
+for (const type of ['init', 'move', 'change', 'play', 'pause', 'destroy'])
   live.addEventListener(
     `swishy:${type}`,
     (e) => {
+      // The slider itself, not the thumbnails or the preview that follow it.
+      if (e.target.dataset.swishyFor) return;
       const { index, prev, total } = e.detail ?? {};
       const text =
         type === 'change'
           ? `slide ${index + 1} (was ${prev + 1}) of ${total}`
-          : type === 'init'
-            ? `${total} slides`
-            : '';
+          : type === 'move'
+            ? `to slide ${index + 1}`
+            : type === 'init'
+              ? `${total} slides`
+              : '';
       log(`swishy:${type}`, text);
     },
     true,

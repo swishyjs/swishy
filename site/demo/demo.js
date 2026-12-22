@@ -158,14 +158,16 @@ const note = (text) => {
   log.prepend(make('div', {}, `${new Date().toLocaleTimeString()}  ${text}`));
   while (log.childElementCount > 40) log.lastElementChild.remove();
 };
-for (const type of ['init', 'change', 'play', 'pause', 'destroy']) {
+for (const type of ['init', 'move', 'change', 'play', 'pause', 'destroy']) {
   // Capture: Swishy's events don't bubble.
   document.addEventListener(
     `swishy:${type}`,
     (e) => {
       if (e.target.id !== 'api-row') return;
       const { index, prev } = e.detail ?? {};
-      note(`swishy:${type}${index === undefined ? '' : `  index ${index}, was ${prev}`}`);
+      note(
+        `swishy:${type}${index === undefined ? '' : `  index ${index}`}${prev === undefined ? '' : `, was ${prev}`}`,
+      );
     },
     true,
   );

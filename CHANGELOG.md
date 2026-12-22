@@ -4,10 +4,30 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Galleries, linked in HTML only (the `sync` module, included in `swishy.iife.js`): thumbnails (`data-swishy-for`), a preview of the next slide (`data-swishy-offset`), a counter (`data-swishy-count`), and slides that aren't photos, such as a form (`data-swishy-extra`).
+- The `up` effect: slides go up on next and down on previous.
+- `--swishy-corners`: round corners for a plain HTML slider and its slides, also while they move, thumbnails included.
+- Speed and easing for rows too (the Slide and Focus effects): `data-swishy-speed` or `--swishy-speed`, and `--swishy-ease`. Not set, the browser's own speed, as before.
+- `data-swishy-start`: the slide a slider starts on.
+- `goTo(i, true)`: go there at once, with no animation (rows).
+- `swishy:move` on rows: fires as a move starts. The dots, `index()`, thumbnails and counters follow the click at once.
+- Playground: gallery parts, a start slide, up to 36 slides, and a list of the values in your HTML that can't work, with the reason.
+
+### Changed
+
+- Fast clicks on a row's arrows all count: a click during a move goes on from where that move is heading, and the row catches up when it falls behind. (They could move the row back, or get lost.)
+- For a slide more than a page and a half away, a row jumps next to it and slides in, so the images between don't download.
+- A layout value that can't work (`--swishy-gap: 16`, `--swishy-per-view: 0`) counts as not set and no longer breaks the row, and `--swishy-peek` is at most 40% a side.
+
 ### Fixed
 
-- Fast clicks on a row's arrows could move it back, or lose clicks. Like Slick, a click while the row is still moving now does nothing: it never queues moves or goes back, and stops as soon as the clicks stop.
-- A looping row made one more copy with every click; it now makes one page of copies at each end, once (2 on a row of one slide).
+- A looping row made one more copy with every click; it now makes one page of copies at each end.
+- A row with no gap loaded two images ahead instead of one, and the first of them before the page had loaded.
+- The arrow keys moved the slider while a radio button or range input in a slide had the focus, and a mouse drag that started in a form field dragged the row.
+- With a form around a looping row, the copies could uncheck a radio button and send fields twice.
+- `destroy()` left `aria-live` on a row with autoplay.
 
 ## [0.2.0] - 2026-12-21
 

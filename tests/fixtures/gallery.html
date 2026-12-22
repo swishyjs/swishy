@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fixture: gallery with thumbnails</title>
+  <link rel="stylesheet" href="/dist/swishy.css">
+  <script defer src="/dist/swishy.iife.js"></script>
+  <style>
+    body { margin: 0; }
+    .box { width: 800px; }
+    .thumbs { --swishy-per-view: 5; --swishy-min-width: 0px; --swishy-gap: 8px; }
+    form { box-sizing: border-box; height: 900px; padding: 40px; background: #eef; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <!-- 12 photos and a form -->
+    <section class="swishy" id="photos" data-photos="p" data-swishy-dots="false" aria-label="Photos"></section>
+    <section class="swishy thumbs" id="thumbs" data-photos="t" data-links data-swishy-for="photos" data-swishy-loop="false" data-swishy-dots="false" aria-label="Choose a photo"></section>
+    <section class="swishy" id="ahead" data-photos="a" data-swishy-for="photos" data-swishy-offset="1" data-swishy-start="1" data-swishy-effect="up" data-swishy-swipe="false" data-swishy-arrows="false" data-swishy-dots="false" aria-label="Next photo"></section>
+    <p><span id="count" data-swishy-count="photos" data-swishy-label="{n} of {total}">1 of 12</span></p>
+  </div>
+
+  <dialog id="dialog">
+    <button type="button" id="close">Close</button>
+    <div class="box">
+      <section class="swishy" id="full" data-photos="f" data-swishy-dots="false" aria-label="Photos, full screen"></section>
+      <section class="swishy thumbs" id="full-thumbs" data-photos="s" data-links data-swishy-for="full" data-swishy-loop="false" data-swishy-dots="false" aria-label="Choose a photo, full screen"></section>
+    </div>
+  </dialog>
+  <script>
+    // Photos 1 to 12 in every row (data-links: in links, as thumbnails), then the form in the first one.
+    for (const row of document.querySelectorAll('[data-photos]'))
+      for (let i = 1; i <= 12; i++) {
+        const slide = document.createElement('div');
+        const img = Object.assign(new Image(160, 90), { alt: `Photo ${i}` });
+        // Photo 1 has a real src: it sets the height. The others load when they show.
+        if (i === 1) img.loading = 'lazy';
+        (i === 1 ? img : img.dataset).src = `/img/${row.dataset.photos}${i}.jpg`;
+        const link = Object.assign(document.createElement('a'), { href: `#photo-${i}` });
+        if (row.hasAttribute('data-links')) link.append(img);
+        slide.append(row.hasAttribute('data-links') ? link : img);
+        row.append(slide);
+      }
+    photos.insertAdjacentHTML('beforeend', '<div data-swishy-extra><form id="form"><input id="text" value="some text"> <input type="radio" name="r" id="r1" checked> <input type="radio" name="r" id="r2"> <button>Send</button></form></div>');
+  </script>
+</body>
+</html>

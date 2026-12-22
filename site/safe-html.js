@@ -5,13 +5,13 @@
 
 {
   const TAGS = new Set(
-    'a article aside b br button code dd details dialog div dl dt em figcaption figure footer form h2 h3 h4 header hr i iframe img li main nav ol output p picture section small source span strong style summary time u ul'.split(
+    'a article aside b br button code dd details dialog div dl dt em figcaption figure footer form h2 h3 h4 header hr i iframe img input label li main nav ol output p picture section small source span strong style summary time u ul'.split(
       ' ',
     ),
   );
-  const VOID = new Set(['br', 'hr', 'img', 'source']);
+  const VOID = new Set(['br', 'hr', 'img', 'input', 'source']);
   const ATTRS = new Set(
-    'alt class decoding fetchpriority height hidden href id loading media method name open sizes src srcset style title type value width data-src data-srcset'.split(
+    'alt checked class decoding fetchpriority for height hidden href id loading media method name open placeholder sizes src srcset style title type value width data-src data-srcset'.split(
       ' ',
     ),
   );

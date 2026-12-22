@@ -36,10 +36,11 @@ describe('clamp (loop: false)', () => {
 describe('parseOptions', () => {
   const DEFAULTS = {
     effect: 'slide',
-    speed: 500,
+    speed: -1,
     autoplay: 0,
     stopOnFocus: false,
     preload: 1,
+    start: 0,
     loop: true,
     arrows: true,
     dots: true,

@@ -265,8 +265,9 @@
   height: auto;
 }
 
-.pg-live .swishy > div > img {
-  border-radius: 8px;
+/* Cards and tiles are round by themselves: their slider too, also while they move. Photos: the Round corners option. */
+.pg-live .swishy:has(> .card, > .tile) {
+  --swishy-corners: 10px;
 }
 
 .pg-live .card {
@@ -496,4 +497,30 @@
     justify-content: flex-end;
     margin-bottom: 0;
   }
+}
+
+/* Values in the HTML box that can't work. */
+.pg-warn {
+  margin-top: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid #b45309;
+  background: rgb(180 83 9 / 0.08);
+  font-size: 0.85rem;
+}
+
+.pg-warn ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
+}
+
+/* The gallery parts. */
+.pg-count {
+  margin: 0.5rem 0 0;
+  text-align: center;
+}
+
+.pg-form {
+  box-sizing: border-box;
+  padding: 1rem 3rem;
+  background: var(--surface);
 }
