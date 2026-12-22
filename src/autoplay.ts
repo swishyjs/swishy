@@ -80,5 +80,6 @@ export const autoplay: Module = (ctx) => {
   signal.addEventListener('abort', () => {
     clearTimeout(timer);
     toggle.remove();
+    set.removeAttribute('aria-live');
   });
 };

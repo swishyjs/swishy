@@ -36,6 +36,7 @@
         <li><a href="#markup">Banners</a></li>
         <li><a href="#sets">Desktop and mobile sets</a></li>
         <li><a href="#images">Images and loading</a></li>
+        <li><a href="#gallery">Galleries</a></li>
         <li><a href="#options">Options</a></li>
         <li><a href="#methods">Methods</a></li>
         <li><a href="#events">Events</a></li>
@@ -80,7 +81,7 @@
         <tbody>
           <tr><td>Only banners and fades, with arrows, dots and keys (no plain rows)</td><td><code>swishy.core.iife.js</code></td><td><code>swishy.css</code></td></tr>
           <tr><td>Your own look for the arrows, dots and play button</td><td>either one</td><td><code>base.css</code>, plus your own styles</td></tr>
-          <tr><td>ES modules for your bundler</td><td><code>swishy.js</code> + <code>row.js</code>, <code>swipe.js</code>, <code>autoplay.js</code></td><td><code>base.css</code> + <code>controls.css</code></td></tr>
+          <tr><td>ES modules for your bundler</td><td><code>swishy.js</code> + <code>row.js</code>, <code>swipe.js</code>, <code>autoplay.js</code>, <code>sync.js</code></td><td><code>base.css</code> + <code>controls.css</code></td></tr>
         </tbody>
       </table>
       <p>A <code>&lt;script&gt;</code> file sets <code>window.Swishy = { swishy, init, use }</code>; call <code>Swishy.init()</code> for sliders added later. With ES modules, register the modules you need, then start:</p>
@@ -88,10 +89,12 @@
 import { row } from './row.js';
 import { swipe } from './swipe.js';
 import { autoplay } from './autoplay.js';
+import { sync } from './sync.js';
 
 use(row);
 use(swipe);
 use(autoplay);
+use(sync);
 init();</code></pre>
 
       <h2 id="rows">Plain HTML sliders</h2>
@@ -194,7 +197,7 @@ init();</code></pre>
           <tr><td><code>--swishy-dots-color</code></td><td><code>#333</code>; <code>#fff</code> over image-only slides</td><td>The row's dots (set it light below a row on a dark page)</td></tr>
         </tbody>
       </table>
-      <p>The slider fills the width it is given, also as a flex item or in a centred column; a <code>width</code> or <code>max-width</code> of yours wins. Lengths need a unit: <code>16px</code>, not <code>16</code>.</p>
+      <p>The slider fills the width it is given, also as a flex item or in a centred column; a <code>width</code> or <code>max-width</code> of yours wins. Lengths need a unit: <code>16px</code>, not <code>16</code>. A layout value that can't work (<code>16</code>, <code>0</code> per view, a word) counts as not set, so a typo never breaks the slider; the <a href="playground/">Playground</a> tells you which value it is.</p>
 
       <h2 id="effects">Effects</h2>
       <p>Set the effect with <code>data-swishy-effect</code> on the slider.</p>
@@ -204,6 +207,7 @@ init();</code></pre>
           <tr><td><code>slide</code> (default)</td><td>A scrolling row, with every layout property above</td></tr>
           <tr><td><code>focus</code></td><td>One slide in the centre with its neighbours at both sides (15% peek). The neighbours get smaller, fainter and blurred as they move away, following your finger while swiping. Pure CSS (scroll-driven animations): browsers without them show a plain row.</td></tr>
           <tr><td><code>fade</code></td><td>One slide at a time, cross-faded. Time it with <code>data-swishy-speed</code>.</td></tr>
+          <tr><td><code>up</code></td><td>One slide at a time: up on next, down on previous. Made for the small photos beside a gallery.</td></tr>
           <tr><td>Any other name</td><td>Your own effect, CSS only. Swishy adds the class <code>swishy--{name}</code> and marks the entering slide <code>swishy__slide--enter</code>.</td></tr>
         </tbody>
       </table>
@@ -290,16 +294,66 @@ init();</code></pre>
       <p>Swishy sizes only the banner image: an <code>img</code> or <code>picture &gt; img</code> directly in the slide or in a link that is directly in the slide. Icons and logos deeper inside keep your styles. The banner fills the slide with <code>object-fit: var(--swishy-fit, cover)</code>:</p>
       <pre><code>.my-hero .swishy__set--mobile { --swishy-fit: contain; }</code></pre>
 
+      <h2 id="gallery">Galleries: thumbnails, counter, full screen</h2>
+      <p>Give the big slider an <code>id</code>, and name it in the parts that belong to it. No JavaScript of your own:</p>
+      <pre><code>&lt;section class="swishy" id="photos" data-swishy-dots="false" aria-label="Photos"&gt;
+  &lt;div&gt;&lt;img src="1.jpg" width="1200" height="900" alt="…"&gt;&lt;/div&gt;
+  &lt;div&gt;&lt;img data-src="2.jpg" width="1200" height="900" alt="…"&gt;&lt;/div&gt;
+  …
+&lt;/section&gt;
+
+&lt;p data-swishy-count="photos" data-swishy-label="{n} of {total}"&gt;1 of 35&lt;/p&gt;
+
+&lt;section class="swishy thumbs" data-swishy-for="photos" data-swishy-loop="false" data-swishy-dots="false" aria-label="Choose a photo"&gt;
+  &lt;div&gt;&lt;a href="1.jpg"&gt;&lt;img loading="lazy" src="1-small.jpg" width="160" height="120" alt="Photo 1"&gt;&lt;/a&gt;&lt;/div&gt;
+  …
+&lt;/section&gt;</code></pre>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Attribute</th><th>On</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>data-swishy-for="photos"</code></td><td>a slider</td><td>Follows the slider with that id. A click on one of its slides goes there; the current one gets <code>aria-current="true"</code> (a frame in <code>--swishy-accent</code>; change it with <code>[aria-current]::after</code>), and it slides along with every move, until its last slides show. Dragging it or using its arrows doesn't move the big slider.</td></tr>
+          <tr><td><code>data-swishy-offset="1"</code></td><td>the same slider</td><td>Follows one slide ahead: a preview of the next photo. Use <code>data-swishy-effect="up"</code> (or <code>fade</code>) and <code>data-swishy-swipe="false"</code>: a click goes to the photo it shows. With <code>data-swishy-start="1"</code> it starts on the right photo.</td></tr>
+          <tr><td><code>data-swishy-count="photos"</code></td><td>any element</td><td>A counter, from <code>data-swishy-label</code> (<code>{n} / {total}</code>). Put the first text in your HTML, so nothing moves when it starts.</td></tr>
+          <tr><td><code>data-swishy-extra</code></td><td>a slide</td><td>A slide that isn't a photo, such as a form at the end. It isn't counted and hides the counter; it takes the height of the photos and scrolls inside.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>In every part, give photo 1 a real <code>src</code> (it sets the height; <code>loading="lazy"</code> keeps it from loading too early) and the others <code>data-src</code>. Put each thumbnail in a link, as above: it works from the keyboard, and opens the photo without JavaScript. Use <code>data-swishy-loop="false"</code> on thumbnails, so they need no copies.</p>
+      <h3>The next photos beside it</h3>
+      <p>Instead of thumbnails, or together with them (see <a href="demo/#gallery-full">the full gallery</a>), small sliders can stay one and two photos ahead. A click on one goes there. Put them in a grid next to the big slider, with a column in whole pixels (<code>round((100% - 20px) / 3, 1px)</code>), or a hairline of the next photo can show at the edge (see the <a href="demo/#gallery-previews">Demo</a>):</p>
+      <pre><code>&lt;section class="swishy" data-swishy-for="photos" data-swishy-offset="1" data-swishy-start="1" data-swishy-effect="up" data-swishy-swipe="false" data-swishy-arrows="false" data-swishy-dots="false" aria-label="Next photo"&gt;…&lt;/section&gt;
+&lt;section class="swishy" data-swishy-for="photos" data-swishy-offset="2" data-swishy-start="2" data-swishy-effect="up" data-swishy-swipe="false" data-swishy-arrows="false" data-swishy-dots="false" aria-label="The photo after"&gt;…&lt;/section&gt;</code></pre>
+      <h3>Full screen</h3>
+      <p>A slider in a closed <code>&lt;dialog&gt;</code> costs nothing: it downloads its photos when the dialog opens.</p>
+      <pre><code>const page = Swishy.swishy(document.querySelector('#photos'));        // in the page
+const big = Swishy.swishy(document.querySelector('#photos-large'));   // in the dialog
+
+open.addEventListener('click', () =&gt; {
+  dialog.showModal();
+  big.goTo(page.index(), true);   // true: at once, no animation
+});
+dialog.addEventListener('close', () =&gt; page.goTo(big.index(), true));
+dialog.addEventListener('keydown', (e) =&gt; {   // wherever the focus is in the dialog
+  if (e.defaultPrevented || e.target.matches('input, select, textarea')) return;
+  if (e.key === 'ArrowRight') big.next();
+  if (e.key === 'ArrowLeft') big.prev();
+});</code></pre>
+      <p>If your popup script moves the slider to another place in the page, call <code>goTo()</code> after that: a moved element loses its scroll position. See it run in the <a href="demo/#full-screen">Demo</a>.</p>
+      <h3>Videos and embeds in a loop</h3>
+      <p>The loop copies the slides at both ends. A copied <code>&lt;iframe&gt;</code> loads again, so show a poster image and add the <code>iframe</code> on click, or turn the loop off.</p>
+
       <h2 id="options">Options</h2>
       <p>Options set how the slider behaves; its layout is CSS (see <a href="#layout">Layout</a>). Set options as attributes on the root, one per option in kebab-case (<code>data-swishy-stop-on-focus="true"</code>), as attributes on a set to override the root for that set, or in JavaScript with <code>swishy(el, { … })</code>, which applies to every set.</p>
       <table>
         <thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead>
         <tbody>
           <tr><td><code>effect</code></td><td><code>'slide'</code></td><td><code>'slide'</code>, <code>'focus'</code> (rows), <code>'fade'</code> or a name of your own. Becomes the class <code>swishy--{effect}</code>, so your own CSS-only effects need no JavaScript. See <a href="#effects">Effects</a>.</td></tr>
-          <tr><td><code>speed</code></td><td><code>500</code></td><td>Transition time in ms for fades and your own effects. <code>0</code> changes the slide at once. Rows move at the browser's scroll speed.</td></tr>
+          <tr><td><code>speed</code></td><td>not set</td><td>How long a move takes, in ms: <code>250</code> is fast, <code>1200</code> slow. <code>0</code> changes the slide at once. Not set: 500 ms for fades and your own effects, the browser's own speed for rows (the smoothest). A finger always swipes a row at its own speed.</td></tr>
           <tr><td><code>autoplay</code></td><td><code>0</code></td><td>Time per slide in ms; <code>0</code> is off. Needs the autoplay module. Shows a play/pause button.</td></tr>
           <tr><td><code>stopOnFocus</code></td><td><code>false</code></td><td><code>false</code>: autoplay pauses while keyboard focus is inside and resumes after. <code>true</code>: it stops until the user presses play.</td></tr>
           <tr><td><code>preload</code></td><td><code>1</code></td><td>How many slides ahead download in advance; <code>0</code> is only the ones in view.</td></tr>
+          <tr><td><code>start</code></td><td><code>0</code></td><td>The slide it starts on, from 0. It is there at first paint, and the slides between the first and this one don't download. A slider that starts hidden (a closed tab) starts on the first slide: call <code>goTo(i, true)</code> when it shows.</td></tr>
           <tr><td><code>loop</code></td><td><code>true</code></td><td>Go from the last slide to the first (rows loop seamlessly). Without it, the arrows are disabled at the ends, and autoplay scrolls back to the first slide after the last.</td></tr>
           <tr><td><code>arrows</code>, <code>dots</code></td><td><code>true</code></td><td>Show the arrows and the dots.</td></tr>
           <tr><td><code>swipe</code></td><td><code>true</code></td><td>Banners and fades: swipe or drag past 40 px to change the slide. Rows: mouse drag (touch swipe is the browser's own scrolling and always works). Needs the swipe module.</td></tr>
@@ -314,9 +368,9 @@ init();</code></pre>
       <table>
         <thead><tr><th>Method</th><th>What it does</th></tr></thead>
         <tbody>
-          <tr><td><code>next()</code>, <code>prev()</code></td><td>Go one slide forward or back</td></tr>
-          <tr><td><code>goTo(i)</code></td><td>Go to slide <code>i</code> (from 0)</td></tr>
-          <tr><td><code>index()</code></td><td>The active slide, or <code>-1</code> when no set is live</td></tr>
+          <tr><td><code>next()</code>, <code>prev()</code></td><td>Go a page (or <code>--swishy-step</code>) forward or back. Every call counts, also during a move.</td></tr>
+          <tr><td><code>goTo(i)</code><br><code>goTo(i, true)</code></td><td>Go to slide <code>i</code> (from 0). A row scrolls to a slide near by. For one further away it jumps next to it and slides in, so the photos between don't download. <code>true</code>: only jump, no animation (rows).</td></tr>
+          <tr><td><code>index()</code></td><td>The active slide (during a move, the one it goes to), or <code>-1</code> when no set is live</td></tr>
           <tr><td><code>play()</code>, <code>pause()</code></td><td>The user's play and pause, like the button</td></tr>
           <tr><td><code>destroy()</code></td><td>Stop the slider and remove everything Swishy added</td></tr>
           <tr><td><code>on(name, fn)</code>, <code>off(name, fn)</code></td><td>Listen to an event without the <code>swishy:</code> prefix</td></tr>
@@ -330,6 +384,7 @@ init();</code></pre>
         <thead><tr><th>Event</th><th><code>detail</code></th><th>When</th></tr></thead>
         <tbody>
           <tr><td><code>init</code></td><td><code>{ set, total }</code></td><td>A slider or set starts (at load or after crossing the breakpoint). For a row, <code>set</code> is the slider itself.</td></tr>
+          <tr><td><code>move</code></td><td><code>{ set, index, total }</code></td><td>Rows: a move to a slide starts, or a swipe reaches it. Use it for text that must follow at once.</td></tr>
           <tr><td><code>change</code></td><td><code>{ set, index, prev, total }</code></td><td>The slide changes; in a row, once per move, after the scroll ends. <code>index()</code> already returns the new slide.</td></tr>
           <tr><td><code>play</code>, <code>pause</code></td><td><code>{ set }</code></td><td>The user plays or pauses. Automatic pauses, such as hover, don't fire.</td></tr>
           <tr><td><code>destroy</code></td><td><code>{ set }</code></td><td>A set stops</td></tr>
@@ -341,7 +396,7 @@ init();</code></pre>
 });</code></pre>
 
       <h2 id="modules">Modules</h2>
-      <p><code>row</code>, <code>swipe</code> and <code>autoplay</code> are optional modules, included in <code>swishy.iife.js</code>. Without <code>row</code>, a plain HTML slider can still fade. A module of your own is a function that runs each time a set starts:</p>
+      <p><code>row</code>, <code>swipe</code>, <code>autoplay</code> and <code>sync</code> (thumbnails, previews and counters) are optional modules, included in <code>swishy.iife.js</code>. Without <code>row</code>, a plain HTML slider can still fade. A module of your own is a function that runs each time a set starts:</p>
       <pre><code>use(({ root, set, slides, index, goTo, signal }) =&gt; {
   root.addEventListener('swishy:change', (e) =&gt; {
     if (e.detail.set !== set) return; // a root can hold two sets
@@ -366,7 +421,8 @@ init();</code></pre>
         <thead><tr><th>Custom property</th><th>Default</th><th>What it sets</th></tr></thead>
         <tbody>
           <tr><td><code>--swishy-ratio</code></td><td><code>16 / 9</code></td><td>A banner set's aspect ratio, which reserves its height. Set it per set.</td></tr>
-          <tr><td><code>--swishy-speed</code>, <code>--swishy-ease</code></td><td><code>500ms</code>, <code>ease</code></td><td>Transition time and timing</td></tr>
+          <tr><td><code>--swishy-speed</code>, <code>--swishy-ease</code></td><td>not set, <code>ease</code></td><td>How long a move takes (<code>800ms</code>) and its timing, for every effect. On an element around a gallery, all its sliders move in the same time. On a row, the timing needs a speed too.</td></tr>
+          <tr><td><code>--swishy-corners</code></td><td>none</td><td>Round corners for a plain HTML slider and its slides, also while they move: <code>8px</code>. They clip, so a shadow outside the slide is cut off. Set it on a wrapper to round a whole gallery.</td></tr>
           <tr><td><code>--swishy-fit</code></td><td><code>cover</code></td><td>How the banner fills the slide, and how images after the first fill a row's height</td></tr>
           <tr><td><code>--swishy-max-height</code></td><td><code>none</code></td><td>The tallest a row of images gets: a taller first image is cut to it, cropped from the centre, and the others follow</td></tr>
           <tr><td><code>--swishy-color</code>, <code>--swishy-bg</code></td><td><code>#fff</code>, <code>rgb(0 0 0 / .6)</code></td><td>Control icons and the buttons' background</td></tr>
@@ -389,7 +445,7 @@ init();</code></pre>
         <li>The root is a region announced as a carousel; each slide is a group labelled "2 / 3" (from <code>labelSlide</code>).</li>
         <li>New slides are announced while the slider is paused, and not while autoplay is running, so a screen reader isn't interrupted every few seconds.</li>
         <li>Autoplay always has a play/pause button, first in the tab order. It pauses while the mouse is over the slider, while keyboard focus is inside, in a hidden tab and off screen.</li>
-        <li>← and → change the slide while focus is inside (not while typing in a form field). If focus is on a link in the slide that leaves, it moves to the new slide, so the next key press still works. Focus is never moved in from outside the slider.</li>
+        <li>← and → change the slide while focus is inside (not in a form field, where they move the cursor or pick a radio button). If focus is on a link in the slide that leaves, it moves to the new slide, so the next key press still works. Focus is never moved in from outside the slider.</li>
         <li>With reduced motion turned on, slides change without animation and autoplay doesn't start; the user can still press play.</li>
       </ul>
 

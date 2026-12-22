@@ -54,7 +54,8 @@ test('#2 expired slide: removed before Swishy runs; the new first banner loads d
     };
   });
   expect(timing.d1).toBeGreaterThanOrEqual(0);
-  expect(timing.d1).toBeLessThan(timing.pluginStart);
+  // Firefox rounds these to whole milliseconds, so the same number is fine.
+  expect(timing.d1).toBeLessThanOrEqual(timing.pluginStart);
 });
 
 test('#2 on a phone: the desktop set downloads nothing', async ({ page }) => {

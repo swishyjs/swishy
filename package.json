@@ -51,6 +51,10 @@
       "types": "./dist/row.d.ts",
       "default": "./dist/row.js"
     },
+    "./sync": {
+      "types": "./dist/sync.d.ts",
+      "default": "./dist/sync.js"
+    },
     "./css": "./dist/swishy.css",
     "./css/base": "./dist/base.css",
     "./css/controls": "./dist/controls.css",

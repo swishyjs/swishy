@@ -24,7 +24,7 @@ export const swishy = (root: HTMLElement, options: Partial<Options> = {}): Insta
   // A set with 0 slides never starts: no classes, listener, observer or events.
   const sets = [...root.querySelectorAll<HTMLElement>(':scope>.swishy__set')];
   // Plain HTML (class swishy, no data-swishy, no sets): every direct child is a slide. Effects that scroll (slide,
-  // focus) need the row module (swishy/row); any other effect (fade, up, down, or a CSS-only one of your own)
+  // focus) need the row module (swishy/row); any other effect (fade, up, or a CSS-only one of your own)
   // stacks the slides like a banner set, with the root as the set, and needs only the core.
   const plain = !sets.length && root.matches('.swishy:not([data-swishy])');
   if (plain) {
@@ -63,7 +63,7 @@ export const swishy = (root: HTMLElement, options: Partial<Options> = {}): Insta
   const instance: Instance = {
     next: () => live?.step(false),
     prev: () => live?.step(true),
-    goTo: (i) => live?.goTo(i),
+    goTo: (i, instant) => live?.goTo(i, instant),
     index: () => (live ? live.index() : -1),
     play: () => live?.pause(STOPPED, false),
     pause: () => live?.pause(USER, true),

@@ -57,6 +57,7 @@
           <p class="pg-small">Plus, once per page: <code>&lt;link rel="stylesheet" href="swishy.css"&gt;</code> and <code>&lt;script defer src="swishy.iife.js"&gt;&lt;/script&gt;</code>. No JavaScript of your own.</p>
           <textarea id="markup" class="pg-code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-labelledby="h-html"></textarea>
           <output class="pg-msg" id="msg" aria-live="polite">Starting…</output>
+          <div class="pg-warn" id="warn" role="status" hidden></div>
         </section>
 
         <section class="pg-box" aria-labelledby="h-perf">
@@ -84,7 +85,7 @@
             <h2 id="h-log">What Swishy is doing</h2>
             <button type="button" class="pg-btn" id="clear-log">Clear</button>
           </div>
-          <p class="pg-small">Every event Swishy sends (<code>swishy:init</code>, <code>change</code>, <code>play</code>, <code>pause</code>, <code>destroy</code>), every image as it loads, and every option you change. Newest first.</p>
+          <p class="pg-small">Every event Swishy sends (<code>swishy:init</code>, <code>move</code>, <code>change</code>, <code>play</code>, <code>pause</code>, <code>destroy</code>), every image as it loads, and every option you change. Newest first.</p>
           <ul class="pg-log" id="log"><li>Waiting for the first event…</li></ul>
         </section>
       </div>

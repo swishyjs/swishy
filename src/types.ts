@@ -2,9 +2,12 @@ import type { Engine } from './set.js';
 
 /** Options for one slider. Each one can also be set as a `data-swishy-{option}` attribute (kebab-case). */
 export interface Options {
-  /** Becomes the class `swishy--{effect}`: 'slide', 'fade', 'up', 'down', or a CSS-only effect of your own. */
+  /** Becomes the class `swishy--{effect}`: 'slide', 'fade', 'up', or a CSS-only effect of your own. */
   effect: string;
-  /** Transition duration in ms (sets `--swishy-speed`). */
+  /**
+   * How long a move takes, in ms (sets `--swishy-speed`). Below 0, the default: not set, so the CSS decides (500 ms
+   * for effects, the browser's own scroll speed for rows).
+   */
   speed: number;
   /** Delay per slide in ms; 0 = off. Never starts under `prefers-reduced-motion`. */
   autoplay: number;
@@ -12,6 +15,8 @@ export interface Options {
   stopOnFocus: boolean;
   /** How many banners ahead load in advance; 0 = only the active one. */
   preload: number;
+  /** The slide it starts on, from 0. */
+  start: number;
   loop: boolean;
   arrows: boolean;
   dots: boolean;
@@ -32,13 +37,13 @@ export interface Instance {
   next(): void;
   /** Previous slide of the live set. */
   prev(): void;
-  /** Goes to slide `i` of the live set: wrapped when `loop`, clamped otherwise. */
-  goTo(i: number): void;
+  /** Goes to slide `i` of the live set: wrapped when `loop`, clamped otherwise. `instant` (rows): no animation. */
+  goTo(i: number, instant?: boolean): void;
   /** Starts autoplay (also under reduced motion: the user asked). Needs the autoplay module. */
   play(): void;
   /** Stops autoplay until play(). */
   pause(): void;
-  /** Active index in the live set; -1 if none is live. */
+  /** Active index in the live set (in a move, where it is going); -1 if none is live. */
   index(): number;
   /** Stops all sets and removes every listener, class and attribute Swishy added. */
   destroy(): void;
@@ -61,6 +66,8 @@ export interface Context {
   index(): number;
   /** Goes to slide i; `dragged` means the new slide already sits where a drag left it (no start position). */
   goTo(i: number, back?: boolean, dragged?: boolean): void;
+  /** Goes to slide i, on rows too (where goTo is autoplay's: one page on). `instant` (rows): no animation. */
+  show(i: number, instant?: boolean): void;
   /** Loads a slide's lazy images now (`low`: at low priority). */
   load(slide: HTMLElement | undefined, low?: boolean): void;
   /** Makes a slide the leaving slide, moving out backwards or forwards; without arguments ends the current one. */

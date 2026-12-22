@@ -84,7 +84,9 @@ export const swipe: Module = ({ root, set, slides, options: o, signal, index, go
   };
   on('pointerdown', (e) => {
     swiped = moved = false;
-    if (!e.isPrimary || e.button) return;
+    // Not from a form field: selecting text there must not move the slide.
+    if (!e.isPrimary || e.button || (e.target as Element).closest('input,select,textarea,[contenteditable]'))
+      return;
     x = e.clientX;
     y = e.clientY;
     on('pointermove', move);

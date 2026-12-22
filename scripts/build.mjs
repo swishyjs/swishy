@@ -1,6 +1,6 @@
 // Builds ESM + IIFE + CSS + .d.ts into dist/, then fails if a size budget is exceeded.
 // Files (sites load only what they use):
-//   swishy.js (ESM core) + swipe.js, autoplay.js and row.js (ESM optional modules), registered with use()
+//   swishy.js (ESM core) + swipe.js, autoplay.js, row.js and sync.js (ESM optional modules), registered with use()
 //   swishy.iife.js (<script>, core + every module) and swishy.core.iife.js (<script>, core only)
 //   swishy.css (all) = base.css (layout, effects, sets, swipe) + controls.css (ready-styled arrows, dots, toggle)
 // --serve: watch and serve the repo root on :8000 (or $PORT) for tests/fixtures/ (no .d.ts, no budgets).
@@ -13,7 +13,7 @@ import { gzipSync } from 'node:zlib';
 import * as esbuild from 'esbuild';
 
 // min+gzip budgets in bytes (1 kB = 1000 B). See CONTRIBUTING.md.
-const BUDGETS = { core: 3200, all: 6100, css: 2300 };
+const BUDGETS = { core: 3200, all: 7200, css: 2520 };
 
 /**
  * esbuild keeps some spaces it could drop: in a var() fallback and a custom property's value, which it writes as
@@ -58,6 +58,7 @@ const builds = [
       { in: 'src/swipe.ts', out: 'swipe' },
       { in: 'src/autoplay.ts', out: 'autoplay' },
       { in: 'src/row.ts', out: 'row' },
+      { in: 'src/sync.ts', out: 'sync' },
       { in: 'src/swishy.css', out: 'swishy' },
       { in: 'src/base.css', out: 'base' },
       { in: 'src/controls.css', out: 'controls' },
@@ -98,6 +99,7 @@ function checkSizes(dir = 'dist') {
     ['  module: swipe.js', file('swipe.js'), BUDGETS.all],
     ['  module: autoplay.js', file('autoplay.js'), BUDGETS.all],
     ['  module: row.js', file('row.js'), BUDGETS.all],
+    ['  module: sync.js', file('sync.js'), BUDGETS.all],
     ['CSS (all, swishy.css)', file('swishy.css'), BUDGETS.css],
     ['  CSS base.css', file('base.css'), BUDGETS.css],
     ['  CSS controls.css', file('controls.css'), BUDGETS.css],
