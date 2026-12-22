@@ -2,7 +2,9 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-22
+
+Photo galleries in HTML only, a speed for every slider, and arrows that count every click.
 
 ### Added
 
@@ -13,11 +15,13 @@ All notable changes to this project are documented here. The format follows [Kee
 - `data-swishy-start`: the slide a slider starts on.
 - `goTo(i, true)`: go there at once, with no animation (rows).
 - `swishy:move` on rows: fires as a move starts. The dots, `index()`, thumbnails and counters follow the click at once.
+- A new comparison page: ten slider libraries, with Lighthouse scores, Core Web Vitals and features side by side, measured again with today's versions.
 - Playground: gallery parts, a start slide, up to 36 slides, and a list of the values in your HTML that can't work, with the reason.
 
 ### Changed
 
 - Fast clicks on a row's arrows all count: a click during a move goes on from where that move is heading, and the row catches up when it falls behind. (They could move the row back, or get lost.)
+- Sizes, minified and gzipped: `swishy.iife.js` 6.9 kB (was 5.7 kB), `swishy.core.iife.js` 2.8 kB, `swishy.css` 2.5 kB (was 2.2 kB).
 - For a slide more than a page and a half away, a row jumps next to it and slides in, so the images between don't download.
 - A layout value that can't work (`--swishy-gap: 16`, `--swishy-per-view: 0`) counts as not set and no longer breaks the row, and `--swishy-peek` is at most 40% a side.
 

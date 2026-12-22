@@ -56,7 +56,7 @@ const parse = (html) => {
   return body;
 };
 const serialize = (body) => body.innerHTML;
-const kb = (b) => (b >= 1024 ? `${(b / 1024).toFixed(1)} kB` : `${b} B`);
+const kb = (b) => (b >= 1000 ? `${(b / 1000).toFixed(1)} kB` : `${b} B`);
 /** rgb()/rgba() → #rrggbb for the colour picker. */
 const toHex = (c) => {
   const m = /rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(c ?? '');

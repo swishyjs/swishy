@@ -268,11 +268,11 @@ test.describe('gallery parts and typed values', () => {
     await expect(gallery.locator('.g-thumbs > [aria-current]')).toHaveCount(1);
     // Everything together: one arrow moves all four parts.
     const all = page.locator('#gallery-full');
-    await all.locator('#car-3 .swishy__arrow--next').click();
-    await expect(all.locator('.v-count')).toHaveText('2 of 10');
-    await expect(all.locator('.v-side [aria-current] img').first()).toHaveAttribute('alt', 'Sample 3');
-    await expect(all.locator('.v-side [aria-current] img').last()).toHaveAttribute('alt', 'Sample 4');
-    await expect(all.locator('.v-thumbs > [aria-current] img')).toHaveAttribute('alt', 'Sample 2');
+    await all.locator('#photos-3 .swishy__arrow--next').click();
+    await expect(all.locator('.all-count')).toHaveText('2 of 10');
+    await expect(all.locator('.all-side [aria-current] img').first()).toHaveAttribute('alt', 'Sample 3');
+    await expect(all.locator('.all-side [aria-current] img').last()).toHaveAttribute('alt', 'Sample 4');
+    await expect(all.locator('.all-thumbs > [aria-current] img')).toHaveAttribute('alt', 'Sample 2');
     // The other layout: the next two photos on the right, as tall as the big one. A click on one goes there.
     const two = page.locator('#gallery-previews');
     await two.scrollIntoViewIfNeeded();
@@ -283,13 +283,13 @@ test.describe('gallery parts and typed values', () => {
     await expect(small.first().locator('[aria-current] img')).toHaveAttribute('alt', 'Sample 4');
     await expect(small.last().locator('[aria-current] img')).toHaveAttribute('alt', 'Sample 5');
     const height = (sel: string) => two.locator(sel).evaluate((el) => el.getBoundingClientRect().height);
-    expect(Math.abs((await height('#car-2')) - (await height('.p-side')))).toBeLessThan(2);
+    expect(Math.abs((await height('#photos-2')) - (await height('.p-side')))).toBeLessThan(2);
     // Whole pixels, so no line of the next photo shows at the big photo's edge.
-    expect((await two.locator('#car-2').evaluate((el) => el.getBoundingClientRect().width)) % 1).toBe(0);
+    expect((await two.locator('#photos-2').evaluate((el) => el.getBoundingClientRect().width)) % 1).toBe(0);
     // On the form slide the counter is invisible but keeps its space: the thumbnails don't jump.
     const top = () => gallery.locator('.g-thumbs').evaluate((el) => el.getBoundingClientRect().top + scrollY);
     const before = await top();
-    await gallery.locator('#car').evaluate((el) => {
+    await gallery.locator('#photos-1').evaluate((el) => {
       (window as unknown as { Swishy: typeof import('../src/index.js') }).Swishy.swishy(
         el as HTMLElement,
       ).goTo(10);

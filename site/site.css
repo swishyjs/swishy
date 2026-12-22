@@ -460,8 +460,100 @@ td code {
   font-size: 1.1rem;
 }
 
-.chart {
-  margin: 2.5rem 0 0;
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+  margin: 2rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tiles li {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.tiles strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--cobalt);
+  font-size: 1.7rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  gap: 2.5rem 3rem;
+}
+
+.charts > * {
+  margin: 0;
+}
+
+.compare .cols {
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+
+.why h3 {
+  margin-top: 0;
+}
+
+.why ul {
+  padding-left: 1.2rem;
+}
+
+.why li {
+  margin: 0.6rem 0;
+}
+
+.score {
+  display: inline-block;
+  min-width: 3rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #0a7a3d;
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+}
+
+.score-mid {
+  background: #ffd27a;
+  color: #4a2f00;
+}
+
+.features .us,
+.features td:nth-child(2) {
+  background: var(--cobalt-soft);
+  color: var(--ink);
+}
+
+.features :is(td, thead th:not(:first-child)) {
+  padding-inline: 0.4rem;
+  text-align: center;
+}
+
+.features .yes {
+  color: var(--cobalt);
+  font-weight: 700;
+}
+
+.features .us th,
+.features td.yes:nth-child(2) {
+  color: var(--ink);
+}
+
+.features .no,
+.features .opt {
+  color: var(--muted);
 }
 
 .chart figcaption {
@@ -536,68 +628,10 @@ pre {
   font-size: 0.9rem;
 }
 
-.wins {
-  max-width: 70ch;
-  padding-left: 1.2rem;
-}
-
-.wins li {
-  margin: 0.3rem 0;
-}
-
 /* Dates and numbers stay on one line in the comparison tables. */
 .compare td:nth-child(2),
 .compare td:nth-child(3) {
   white-space: nowrap;
-}
-
-/* Split size bars: JavaScript solid, CSS lighter; Swishy in cobalt, the others in grey. */
-.chart .js-us {
-  fill: var(--cobalt);
-}
-
-.chart .css-us {
-  fill: var(--cobalt);
-  opacity: 0.45;
-}
-
-.chart .js {
-  fill: #8a99ab;
-}
-
-.chart .css {
-  fill: var(--line);
-}
-
-.legend {
-  display: flex;
-  gap: 0.4rem 1rem;
-  align-items: center;
-  margin: 0 0 0.5rem;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.key {
-  display: inline-block;
-  width: 0.9rem;
-  height: 0.9rem;
-  margin-right: 0.35rem;
-  vertical-align: -0.1rem;
-  border-radius: 2px;
-}
-
-.key-js {
-  background: #8a99ab;
-}
-
-.key-css {
-  background: var(--line);
-}
-
-.chart .bar-us-light {
-  fill: var(--cobalt);
-  opacity: 0.5;
 }
 
 /* Home: the focus-effect row */

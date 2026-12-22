@@ -12,7 +12,7 @@ if (ledger && 'PerformanceObserver' in window) {
     for (const [name, { n, bytes }] of Object.entries(sets)) {
       const item = ledger.querySelector(`[data-set="${name}"]`);
       item.querySelector('dd').textContent = n
-        ? `${n} of 3${bytes ? `, ${(bytes / 1024).toFixed(1)} kB` : ''}`
+        ? `${n} of 3${bytes ? `, ${(bytes / 1000).toFixed(1)} kB` : ''}`
         : '0 B';
       item.classList.toggle('zero', !n);
     }
