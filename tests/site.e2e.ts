@@ -46,6 +46,17 @@ test('every link between the pages resolves', async ({ page, request }) => {
   expect(broken).toEqual([]);
 });
 
+test('home: every size shown is within the budget shown', async ({ page }) => {
+  await page.goto(`${SITE}/`);
+  const lines = await page.locator('.bars small').allTextContents();
+  expect(lines).toHaveLength(3);
+  for (const line of lines) {
+    const [size = 0, budget = 0] = (line.match(/[\d,]+(?= B)/g) ?? []).map((n) => +n.replace(',', ''));
+    expect(size, line).toBeGreaterThan(0);
+    expect(size, line).toBeLessThanOrEqual(budget);
+  }
+});
+
 test('home: the ledger shows what this screen downloaded, and the other set costs 0 B', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(`${SITE}/`);

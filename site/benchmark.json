@@ -342,7 +342,7 @@
       "slick": true,
       "owl": false
     },
-    "Screen readers hear a carousel and “1 of 6”": {
+    "Screen readers hear a carousel and the slide number": {
       "swishy": true,
       "blaze": false,
       "keen": false,

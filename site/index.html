@@ -74,7 +74,7 @@
 
     <section class="wrap" aria-labelledby="rows">
       <h2 id="rows">One class, any slider</h2>
-      <p>Every direct child is a slide. Slides per view, gap, peek and centring are CSS variables, so breakpoints are your own media queries. Effects are one attribute: Slide, Focus, Fade or one of your own in a CSS rule.</p>
+      <p>Every direct child is a slide. Slides per view, gap, peek and centring are CSS variables, so breakpoints are your own media queries. Effects are one attribute: Slide, Focus, Fade, Up or one of your own in a CSS rule.</p>
       <section class="swishy home-row" data-swishy-effect="focus" aria-label="Photos">
         <div><img src="demo/img/photo-1.svg" width="800" height="600" alt="Sample 1" loading="lazy"></div>
         <div><img data-src="demo/img/photo-2.svg" width="800" height="600" alt="Sample 2"></div>
@@ -121,11 +121,11 @@
         </div>
         <div>
           <h3>Safe under a strict CSP</h3>
-          <p>No <code>eval</code>, no <code>innerHTML</code> and no inline styles. Swishy builds its few controls with <code>createElement</code> and works under <code>script-src 'self'; style-src 'self'</code>.</p>
+          <p>No <code>eval</code> and no <code>innerHTML</code>. Swishy builds its few controls with <code>createElement</code> and works under <code>script-src 'self'; style-src 'self'</code>.</p>
         </div>
         <div>
           <h3>Small and modular</h3>
-          <p>The core has arrows, dots, keys, lazy loading and the desktop/mobile banner sets. Rows, swipe and autoplay are separate modules, so a site can load only what it uses.</p>
+          <p>The core has arrows, dots, keys, lazy loading and the desktop/mobile banner sets. Rows, galleries, swipe and autoplay are separate modules, so a site can load only what it uses.</p>
         </div>
       </div>
     </section>
@@ -133,9 +133,9 @@
     <section class="wrap" aria-labelledby="sizes">
       <h2 id="sizes">Sizes, measured by every build</h2>
       <ul class="bars">
-        <li><span>Core <code>swishy.core.iife.js</code></span><svg class="bar" aria-hidden="true"><rect class="track" width="100%" height="100%" rx="5"/><rect class="fill" width="{{core.pct}}%" height="100%" rx="5"/></svg><small>{{core}} B of a 3,200 B budget, minified and gzipped</small></li>
-        <li><span>Everything <code>swishy.iife.js</code></span><svg class="bar" aria-hidden="true"><rect class="track" width="100%" height="100%" rx="5"/><rect class="fill" width="{{all.pct}}%" height="100%" rx="5"/></svg><small>{{all}} B of a 6,000 B budget, with swipe, autoplay and rows</small></li>
-        <li><span>CSS <code>swishy.css</code></span><svg class="bar" aria-hidden="true"><rect class="track" width="100%" height="100%" rx="5"/><rect class="fill" width="{{css.pct}}%" height="100%" rx="5"/></svg><small>{{css}} B of a 2,000 B budget</small></li>
+        <li><span>Core <code>swishy.core.iife.js</code></span><svg class="bar" aria-hidden="true"><rect class="track" width="100%" height="100%" rx="5"/><rect class="fill" width="{{core.pct}}%" height="100%" rx="5"/></svg><small>{{core}} B of a {{core.max}} B budget, minified and gzipped</small></li>
+        <li><span>Everything <code>swishy.iife.js</code></span><svg class="bar" aria-hidden="true"><rect class="track" width="100%" height="100%" rx="5"/><rect class="fill" width="{{all.pct}}%" height="100%" rx="5"/></svg><small>{{all}} B of a {{all.max}} B budget, with rows, galleries, swipe and autoplay</small></li>
+        <li><span>CSS <code>swishy.css</code></span><svg class="bar" aria-hidden="true"><rect class="track" width="100%" height="100%" rx="5"/><rect class="fill" width="{{css.pct}}%" height="100%" rx="5"/></svg><small>{{css}} B of a {{css.max}} B budget</small></li>
       </ul>
       <p>No dependencies. The build fails when a file goes over its budget.</p>
     </section>

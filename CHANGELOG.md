@@ -21,6 +21,7 @@ Photo galleries in HTML only, a speed for every slider, and arrows that count ev
 ### Changed
 
 - Fast clicks on a row's arrows all count: a click during a move goes on from where that move is heading, and the row catches up when it falls behind. (They could move the row back, or get lost.)
+- Sizes, minified and gzipped: `swishy.iife.js` 6.9 kB (was 5.7 kB), `swishy.core.iife.js` 2.8 kB, `swishy.css` 2.5 kB (was 2.2 kB).
 - For a slide more than a page and a half away, a row jumps next to it and slides in, so the images between don't download.
 - A layout value that can't work (`--swishy-gap: 16`, `--swishy-per-view: 0`) counts as not set and no longer breaks the row, and `--swishy-peek` is at most 40% a side.
 

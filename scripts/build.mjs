@@ -5,7 +5,7 @@
 //   swishy.css (all) = base.css (layout, effects, sets, swipe) + controls.css (ready-styled arrows, dots, toggle)
 // --serve: watch and serve the repo root on :8000 (or $PORT) for tests/fixtures/ (no .d.ts, no budgets).
 // --site: build, then assemble the site into _site/ (site/, with its demo/ and playground/, + dist/), with the sizes filled
-//   into the pages' {{core}}, {{all}}, {{css}} and {{…pct}} tokens. --site --serve then serves _site/ on :8000.
+//   into the pages' {{core}}, {{all}}, {{css}}, {{…pct}} and {{…max}} tokens. --site --serve then serves _site/ on :8000.
 // A running --serve keeps the build config it started with: restart it after editing this file.
 import { execFileSync } from 'node:child_process';
 import { cpSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -129,6 +129,9 @@ function fillSizes(sizes) {
     'core.pct': ((sizes.core / BUDGETS.core) * 100).toFixed(1),
     'all.pct': ((sizes.all / BUDGETS.all) * 100).toFixed(1),
     'css.pct': ((sizes.css / BUDGETS.css) * 100).toFixed(1),
+    'core.max': BUDGETS.core.toLocaleString('en'),
+    'all.max': BUDGETS.all.toLocaleString('en'),
+    'css.max': BUDGETS.css.toLocaleString('en'),
   };
   for (const page of readdirSync('_site', { recursive: true }).filter((f) => f.endsWith('.html'))) {
     const path = `_site/${page}`;
