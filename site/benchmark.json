@@ -1,19 +1,17 @@
 {
-  "date": "2026-11-18",
+  "date": "2026-12-22",
   "method": {
-    "browser": "Chromium (Playwright 1.65)",
-    "phone": "390×844, slow 4G (150 ms latency, 1.6 Mbps), CPU 4× slower",
-    "desktop": "1366×768, same network and CPU",
-    "runs": "9 on the phone, 5 on the desktop",
-    "statistic": "median",
-    "window": "6 s after the load event",
-    "jquery": "3.7.1 for Slick and Owl Carousel"
+    "page": "3 photo banners, arrows, dots, loop, autoplay every 5 s",
+    "lighthouse": "13.9.1, standard phone and desktop settings, median of 3 runs",
+    "slow_phone": "Chrome, 390×844, slow 4G (150 ms latency, 1.6 Mbps), CPU 4× slower, up to 6 s after the load event, median of 7 runs",
+    "click_response": "the slowest of 5 clicks on Next on the slow phone, in steps of 8 ms; 0 means under 16 ms",
+    "features": "true: out of the box; \"Option\": with an extra setting or your own HTML"
   },
   "libraries": {
     "swishy": {
       "name": "Swishy",
-      "version": "0.1.0",
-      "released": "2026-11-18",
+      "version": "0.3.0",
+      "released": "2026-12-22",
       "runtime_dependencies": "None",
       "license": "MIT"
     },
@@ -31,17 +29,17 @@
       "runtime_dependencies": "None",
       "license": "MIT"
     },
-    "glide": {
-      "name": "Glide",
-      "version": "3.7.1",
-      "released": "2024-11-22",
-      "runtime_dependencies": "None",
-      "license": "MIT"
-    },
     "embla": {
       "name": "Embla Carousel",
       "version": "8.6.0",
       "released": "2025-04-04",
+      "runtime_dependencies": "None",
+      "license": "MIT"
+    },
+    "glide": {
+      "name": "Glide",
+      "version": "3.7.1",
+      "released": "2024-11-22",
       "runtime_dependencies": "None",
       "license": "MIT"
     },
@@ -61,8 +59,8 @@
     },
     "swiper": {
       "name": "Swiper",
-      "version": "14.4.0",
-      "released": "2026-10-30",
+      "version": "14.5.0",
+      "released": "2026-11-27",
       "runtime_dependencies": "None",
       "license": "MIT"
     },
@@ -81,210 +79,364 @@
       "license": "MIT"
     }
   },
-  "sizes_gzip_bytes": {
+  "lighthouse_phone": {
     "swishy": {
-      "js": 3709,
-      "css": 1000
-    },
-    "swiper": {
-      "js": 26261,
-      "css": 2110
-    },
-    "splide": {
-      "js": 13836,
-      "css": 1305
-    },
-    "embla": {
-      "js": 8595,
-      "css": 20
-    },
-    "glide": {
-      "js": 8115,
-      "css": 752
-    },
-    "keen": {
-      "js": 6413,
-      "css": 258
+      "performance": 100,
+      "accessibility": 100,
+      "best_practices": 100,
+      "lcp_ms": 1653,
+      "cls": 0,
+      "tbt_ms": 0
     },
     "blaze": {
-      "js": 2907,
-      "css": 245
+      "performance": 100,
+      "accessibility": 94,
+      "best_practices": 100,
+      "lcp_ms": 1877,
+      "cls": 0.016,
+      "tbt_ms": 0
+    },
+    "keen": {
+      "performance": 86,
+      "accessibility": 100,
+      "best_practices": 100,
+      "lcp_ms": 1952,
+      "cls": 0.266,
+      "tbt_ms": 0
+    },
+    "embla": {
+      "performance": 100,
+      "accessibility": 88,
+      "best_practices": 100,
+      "lcp_ms": 1877,
+      "cls": 0,
+      "tbt_ms": 0
+    },
+    "glide": {
+      "performance": 99,
+      "accessibility": 82,
+      "best_practices": 100,
+      "lcp_ms": 2028,
+      "cls": 0,
+      "tbt_ms": 0
     },
     "flickity": {
-      "js": 11950,
-      "css": 697
+      "performance": 79,
+      "accessibility": 100,
+      "best_practices": 100,
+      "lcp_ms": 1953,
+      "cls": 0.474,
+      "tbt_ms": 0
+    },
+    "splide": {
+      "performance": 81,
+      "accessibility": 100,
+      "best_practices": 100,
+      "lcp_ms": 1954,
+      "cls": 0.385,
+      "tbt_ms": 0
+    },
+    "swiper": {
+      "performance": 99,
+      "accessibility": 95,
+      "best_practices": 100,
+      "lcp_ms": 2028,
+      "cls": 0,
+      "tbt_ms": 0
     },
     "slick": {
-      "js": 40270,
-      "css": 1054
+      "performance": 80,
+      "accessibility": 100,
+      "best_practices": 100,
+      "lcp_ms": 2105,
+      "cls": 0.416,
+      "tbt_ms": 0
     },
     "owl": {
-      "js": 41351,
-      "css": 1150
+      "performance": 79,
+      "accessibility": 88,
+      "best_practices": 100,
+      "lcp_ms": 2103,
+      "cls": 0.47,
+      "tbt_ms": 0
     }
   },
-  "phone": {
+  "lighthouse_desktop": {
     "swishy": {
-      "kB": 18.2,
-      "requests": 7,
-      "lcp": 408,
+      "performance": 100,
+      "accessibility": 100,
+      "best_practices": 100,
+      "lcp_ms": 403,
       "cls": 0,
-      "tbt": 0,
-      "scriptMs": 5.3
+      "tbt_ms": 0
     },
     "blaze": {
-      "kB": 22.6,
-      "requests": 7,
-      "lcp": 404,
-      "cls": 0.01,
-      "tbt": 0,
-      "scriptMs": 5.4
+      "performance": 100,
+      "accessibility": 94,
+      "best_practices": 100,
+      "lcp_ms": 463,
+      "cls": 0.007,
+      "tbt_ms": 0
     },
     "keen": {
-      "kB": 26.2,
-      "requests": 7,
-      "lcp": 424,
-      "cls": 0.326,
-      "tbt": 0,
-      "scriptMs": 13
-    },
-    "glide": {
-      "kB": 28.3,
-      "requests": 7,
-      "lcp": 412,
-      "cls": 0,
-      "tbt": 0,
-      "scriptMs": 12.1
+      "performance": 87,
+      "accessibility": 100,
+      "best_practices": 100,
+      "lcp_ms": 463,
+      "cls": 0.252,
+      "tbt_ms": 0
     },
     "embla": {
-      "kB": 28.1,
-      "requests": 7,
-      "lcp": 412,
+      "performance": 100,
+      "accessibility": 88,
+      "best_practices": 100,
+      "lcp_ms": 443,
       "cls": 0,
-      "tbt": 0,
-      "scriptMs": 15.9
+      "tbt_ms": 0
+    },
+    "glide": {
+      "performance": 100,
+      "accessibility": 82,
+      "best_practices": 100,
+      "lcp_ms": 483,
+      "cls": 0,
+      "tbt_ms": 0
     },
     "flickity": {
-      "kB": 31.9,
-      "requests": 7,
-      "lcp": 416,
-      "cls": 0.422,
-      "tbt": 0,
-      "scriptMs": 16.8
+      "performance": 84,
+      "accessibility": 100,
+      "best_practices": 100,
+      "lcp_ms": 483,
+      "cls": 0.315,
+      "tbt_ms": 0
     },
     "splide": {
-      "kB": 34.3,
-      "requests": 7,
-      "lcp": 476,
-      "cls": 1.256,
-      "tbt": 0,
-      "scriptMs": 19.4
+      "performance": 83,
+      "accessibility": 100,
+      "best_practices": 100,
+      "lcp_ms": 483,
+      "cls": 0.338,
+      "tbt_ms": 0
     },
     "swiper": {
-      "kB": 47.3,
-      "requests": 7,
-      "lcp": 420,
+      "performance": 100,
+      "accessibility": 95,
+      "best_practices": 100,
+      "lcp_ms": 505,
       "cls": 0,
-      "tbt": 0,
-      "scriptMs": 44.9
+      "tbt_ms": 0
     },
     "slick": {
-      "kB": 63.5,
-      "requests": 9,
-      "lcp": 412,
-      "cls": 0.382,
-      "tbt": 26,
-      "scriptMs": 63.2
+      "performance": 85,
+      "accessibility": 100,
+      "best_practices": 100,
+      "lcp_ms": 484,
+      "cls": 0.293,
+      "tbt_ms": 0
     },
     "owl": {
-      "kB": 61.1,
-      "requests": 7,
-      "lcp": 644,
-      "cls": 0.651,
-      "tbt": 16,
-      "scriptMs": 66.9
+      "performance": 82,
+      "accessibility": 88,
+      "best_practices": 100,
+      "lcp_ms": 484,
+      "cls": 0.385,
+      "tbt_ms": 0
     }
   },
-  "desktop": {
+  "slow_phone": {
     "swishy": {
-      "kB": 18.3,
-      "requests": 7,
-      "lcp": 412,
-      "cls": 0,
-      "tbt": 0,
-      "scriptMs": 5
+      "javascript_ms": 6.2,
+      "main_thread_ms": 71.1,
+      "click_response_ms": 32,
+      "downloaded_kB": 278.3
     },
     "blaze": {
-      "kB": 22.8,
-      "requests": 7,
-      "lcp": 412,
-      "cls": 0.004,
-      "tbt": 0,
-      "scriptMs": 5.5
+      "javascript_ms": 6,
+      "main_thread_ms": 75.3,
+      "click_response_ms": 16,
+      "downloaded_kB": 272.2
     },
     "keen": {
-      "kB": 26.3,
-      "requests": 7,
-      "lcp": 424,
-      "cls": 0.219,
-      "tbt": 0,
-      "scriptMs": 12.3
-    },
-    "glide": {
-      "kB": 28.4,
-      "requests": 7,
-      "lcp": 412,
-      "cls": 0,
-      "tbt": 0,
-      "scriptMs": 11.9
+      "javascript_ms": 11.7,
+      "main_thread_ms": 86.9,
+      "click_response_ms": 0,
+      "downloaded_kB": 276.2
     },
     "embla": {
-      "kB": 28.3,
-      "requests": 7,
-      "lcp": 412,
-      "cls": 0,
-      "tbt": 0,
-      "scriptMs": 17.7
+      "javascript_ms": 14.3,
+      "main_thread_ms": 102.1,
+      "click_response_ms": 16,
+      "downloaded_kB": 278
+    },
+    "glide": {
+      "javascript_ms": 10.5,
+      "main_thread_ms": 80.7,
+      "click_response_ms": 32,
+      "downloaded_kB": 278.4
     },
     "flickity": {
-      "kB": 32,
-      "requests": 7,
-      "lcp": 412,
-      "cls": 0.216,
-      "tbt": 0,
-      "scriptMs": 16.3
+      "javascript_ms": 19.2,
+      "main_thread_ms": 108.7,
+      "click_response_ms": 16,
+      "downloaded_kB": 502.3
     },
     "splide": {
-      "kB": 34.4,
-      "requests": 7,
-      "lcp": 476,
-      "cls": 0.629,
-      "tbt": 0,
-      "scriptMs": 19.1
+      "javascript_ms": 35,
+      "main_thread_ms": 142.5,
+      "click_response_ms": 16,
+      "downloaded_kB": 283.4
     },
     "swiper": {
-      "kB": 47.4,
-      "requests": 7,
-      "lcp": 420,
-      "cls": 0,
-      "tbt": 0,
-      "scriptMs": 48.8
+      "javascript_ms": 39,
+      "main_thread_ms": 139.8,
+      "click_response_ms": 32,
+      "downloaded_kB": 317
     },
     "slick": {
-      "kB": 63.6,
-      "requests": 9,
-      "lcp": 412,
-      "cls": 0.174,
-      "tbt": 26,
-      "scriptMs": 63.1
+      "javascript_ms": 50.6,
+      "main_thread_ms": 155,
+      "click_response_ms": 32,
+      "downloaded_kB": 315.3
     },
     "owl": {
-      "kB": 61.2,
-      "requests": 7,
-      "lcp": 644,
-      "cls": 0.462,
-      "tbt": 15,
-      "scriptMs": 67.4
+      "javascript_ms": 49.4,
+      "main_thread_ms": 114,
+      "click_response_ms": 16,
+      "downloaded_kB": 312.9
+    }
+  },
+  "features": {
+    "Every fast click on an arrow counts": {
+      "swishy": true,
+      "blaze": false,
+      "keen": false,
+      "embla": true,
+      "glide": "Option",
+      "flickity": true,
+      "splide": true,
+      "swiper": "Option",
+      "slick": "Option",
+      "owl": true
+    },
+    "Arrows work with the keyboard": {
+      "swishy": true,
+      "blaze": true,
+      "keen": false,
+      "embla": true,
+      "glide": true,
+      "flickity": true,
+      "splide": true,
+      "swiper": true,
+      "slick": true,
+      "owl": true
+    },
+    "← and → keys": {
+      "swishy": true,
+      "blaze": false,
+      "keen": false,
+      "embla": false,
+      "glide": true,
+      "flickity": true,
+      "splide": "Option",
+      "swiper": "Option",
+      "slick": true,
+      "owl": false
+    },
+    "Screen readers hear a carousel and “1 of 6”": {
+      "swishy": true,
+      "blaze": false,
+      "keen": false,
+      "embla": false,
+      "glide": false,
+      "flickity": false,
+      "splide": true,
+      "swiper": false,
+      "slick": false,
+      "owl": false
+    },
+    "Respects “reduce motion”": {
+      "swishy": true,
+      "blaze": false,
+      "keen": false,
+      "embla": false,
+      "glide": false,
+      "flickity": false,
+      "splide": true,
+      "swiper": false,
+      "slick": false,
+      "owl": false
+    },
+    "Autoplay comes with a pause button": {
+      "swishy": true,
+      "blaze": false,
+      "keen": false,
+      "embla": false,
+      "glide": false,
+      "flickity": false,
+      "splide": "Option",
+      "swiper": false,
+      "slick": false,
+      "owl": false
+    },
+    "Autoplay stops off screen": {
+      "swishy": true,
+      "blaze": false,
+      "keen": false,
+      "embla": false,
+      "glide": false,
+      "flickity": false,
+      "splide": false,
+      "swiper": false,
+      "slick": false,
+      "owl": false
+    },
+    "First slide at its final size without JavaScript": {
+      "swishy": true,
+      "blaze": true,
+      "keen": false,
+      "embla": true,
+      "glide": true,
+      "flickity": false,
+      "splide": false,
+      "swiper": true,
+      "slick": false,
+      "owl": false
+    },
+    "No layout shift on a phone": {
+      "swishy": true,
+      "blaze": false,
+      "keen": false,
+      "embla": true,
+      "glide": true,
+      "flickity": false,
+      "splide": false,
+      "swiper": true,
+      "slick": false,
+      "owl": false
+    },
+    "No JavaScript to write": {
+      "swishy": true,
+      "blaze": false,
+      "keen": false,
+      "embla": false,
+      "glide": false,
+      "flickity": true,
+      "splide": false,
+      "swiper": true,
+      "slick": false,
+      "owl": false
+    },
+    "Zero dependencies": {
+      "swishy": true,
+      "blaze": true,
+      "keen": true,
+      "embla": true,
+      "glide": true,
+      "flickity": false,
+      "splide": true,
+      "swiper": true,
+      "slick": false,
+      "owl": false
     }
   }
 }

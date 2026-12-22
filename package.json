@@ -1,6 +1,6 @@
 {
   "name": "swishy",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Tiny, fast sliders from plain HTML: rows of images or cards with one class, and hero banners with separate desktop and mobile slides. Zero dependencies.",
   "license": "MIT",

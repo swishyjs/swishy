@@ -2,7 +2,9 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-22
+
+Photo galleries in HTML only, a speed for every slider, and arrows that count every click.
 
 ### Added
 
@@ -13,6 +15,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - `data-swishy-start`: the slide a slider starts on.
 - `goTo(i, true)`: go there at once, with no animation (rows).
 - `swishy:move` on rows: fires as a move starts. The dots, `index()`, thumbnails and counters follow the click at once.
+- A new comparison page: ten slider libraries, with Lighthouse scores, Core Web Vitals and features side by side, measured again with today's versions.
 - Playground: gallery parts, a start slide, up to 36 slides, and a list of the values in your HTML that can't work, with the reason.
 
 ### Changed

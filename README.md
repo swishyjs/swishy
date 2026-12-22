@@ -47,7 +47,7 @@ Add `data-swishy-effect="focus"`, `"fade"` or an effect of your own, and `data-s
 
 ## How it compares
 
-The same hero banner with nine popular sliders, loaded like a phone on slow 4G: Swishy downloads the least, spends the least JavaScript time and causes no layout shift. See the [comparison](https://swishyjs.github.io/swishy/compare.html).
+The same banner with ten slider libraries: Swishy is the only one with 100 / 100 / 100 in Lighthouse on a phone and on a desktop, shows its banner first and causes no layout shift. See the [comparison](https://swishyjs.github.io/swishy/compare.html).
 
 ## Browser support
 
