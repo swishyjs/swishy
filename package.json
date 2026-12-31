@@ -77,10 +77,10 @@
     }
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
-    "@playwright/test": "1.66.0",
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
     "esbuild": "0.28.2",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vitest": "5.1.2"
   }
 }
